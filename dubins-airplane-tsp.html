@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins airplane inspection tour | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time 3D Dubins airplane inspection tours through target visibility volumes with pitch bounds, occlusion, dwell time, and interactive 3D visualizer.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-airplane-tsp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins airplane inspection tour | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time 3D Dubins airplane inspection tours through target visibility volumes with pitch bounds, occlusion, dwell time, and interactive 3D visualizer.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-airplane-tsp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-airplane-tsp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Isometric view of a 3D Dubins airplane closed tour connecting straight-and-level dwell segments inside three target visibility volumes above ground and rooftop targets.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins airplane inspection tour | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time 3D Dubins airplane inspection tours through target visibility volumes with pitch bounds, occlusion, dwell time, and interactive 3D visualizer.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-airplane-tsp.png">
+<meta name="twitter:image:alt" content="Isometric view of a 3D Dubins airplane closed tour connecting straight-and-level dwell segments inside three target visibility volumes above ground and rooftop targets.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-airplane-tsp.html#webpage", "name": "Dubins airplane inspection tour", "description": "Minimum-time 3D Dubins airplane inspection tours through target visibility volumes with pitch bounds, occlusion, dwell time, and interactive 3D visualizer.", "url": "https://dubinspaths.com/dubins-airplane-tsp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-airplane-tsp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins airplane inspection tour", "item": "https://dubinspaths.com/dubins-airplane-tsp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins airplane inspection tour</h1>
+  <p class="lede">Closed three-dimensional tours for a fixed-wing aircraft inspecting ground and rooftop targets from line-of-sight visibility volumes, with a constant-altitude planar baseline.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The aircraft follows the Dubins airplane model, and the tour is a Dubins traveling salesman problem with visibility volumes around the targets.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a three-dimensional Dubins airplane flying at constant speed \(v\) with inertial position \((x, y, z)\), heading \(\psi\), and flight-path pitch angle \(\gamma\) (Hague, Willis, Maity, and Wolek, 2026):</p>
+  <p>$$ \begin{aligned} \dot{x} &= v\cos\psi\cos\gamma, \quad \dot{y} = v\sin\psi\cos\gamma, \\ \dot{z} &= v\sin\gamma, \quad \dot{\psi} = u_\psi, \quad \dot{\gamma} = u_\gamma \end{aligned} $$</p>
+  <p>$$ \begin{aligned} \gamma &\in [\gamma_{\min}, \gamma_{\max}], \\ \rho_{\min} &\le \frac{v}{\sqrt{u_\psi^2 \cos^2\gamma + u_\gamma^2}}. \end{aligned} $$</p>
+  <p>The aircraft flies above extruded buildings of maximum height \(h_{\max}\) inside a feasible airspace \(F = D \times [z_{\min}, z_{\max}]\) with \(z_{\min} &gt; h_{\max} + 2\rho_{\min}\). Each target \(p_i = (x_i, y_i, z_i)\) on the ground or a rooftop has a 3D visibility volume \(V(p_i) \subset F\) of points with an unobstructed line of sight to \(p_i\), within maximum camera range \(d_{\max}\), and at least \(h_{\mathrm{view}}\) above \(p_i\). For a downward-facing camera, \(V(p_i)\) is intersected with a vertical cone of field-of-view half-angle \(\epsilon/2\). When \(t_{\mathrm{dwell}} &gt; 0\), the aircraft flies a straight-and-level (\(\gamma = 0\)) chord of length \(d_{\mathrm{dwell}} = v t_{\mathrm{dwell}}\) contained in \(V(p_i)\).</p>
+
+  <h2>2. Method</h2>
+  <p>Point-to-point 3D legs use <a href="dubins-3d-curvature.html">decoupled 3D Dubins paths</a> (V&aacute;&#328;a et al., 2020, Algorithm 2): a horizontal Dubins path of radius \(\rho_h &gt; \rho_{\min}\) and a vertical Dubins path of radius \(\rho_v = (\rho_{\min}^{-2} - \rho_h^{-2})^{-1/2}\), where \(\rho_h\) is doubled until the vertical CSC curve satisfies \(\gamma(s) \in [\gamma_{\min}, \gamma_{\max}]\) and then refined by continuous hill-climbing optimization.</p>
+  <figure class="method-fig"><img src="img/method/dubins-airplane-tsp.svg" alt="Isometric view of a 3D Dubins airplane closed tour connecting straight-and-level dwell segments inside three target visibility volumes above ground and rooftop targets." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A closed 3D Dubins airplane tour connects straight-and-level dwell segments inside three target visibility volumes.</figcaption></figure>
+  <p>Hague et al. formulate the inspection tour as a Generalized Traveling Salesperson Problem (GTSP) over sampled visibility configurations. When \(t_{\mathrm{dwell}} &gt; 0\), straight-and-level (\(\gamma = 0\)) dwell headings are computed via ray&ndash;polygon intersection (Algorithm 6), with dwell length \(d_{g,\mathrm{dwell}}(n_{\mathrm{vol}}) = n_{\mathrm{vol}} v t_{\mathrm{dwell}}\) for a gimballed camera and \(d_{d,\mathrm{dwell}}(n_{\mathrm{vol}}) = v t_{\mathrm{dwell}}\) for a fixed downward camera. Overlapping visibility volumes are identified by proximity screening and clique enumeration up to size \(3\) (Algorithm 7) so a single dwell pass can inspect multiple targets simultaneously. They also introduce a heuristic based on the modified Euclidean lower bound</p>
+  <p>$$ \begin{aligned} \hat{D}(q_i, q_j) &= \max\!\left(\frac{|z_j - z_i|}{|\sin\gamma_{\mathrm{limit}}|},\right. \\ &\qquad \left.\|s_i - s_j\|\right) \le D(q_i, q_j), \end{aligned} $$</p>
+  <p>where \(s_i = (x_i, y_i, z_i)\) and \(\gamma_{\mathrm{limit}} = \gamma_{\max}\) for climbs or \(\gamma_{\min}\) for descents. Four selectable methods are provided:</p>
+  <ul>
+    <li><strong>3D-Edge sampling</strong> (Hague et al., 2026, Algorithm 3): samples inward entry poses or Algorithm 6 dwell chords on the lowest feasible line-of-sight slice of each visibility volume (and of overlapping cliques when enabled) and solves the GTSP over V&aacute;&#328;a 3D Dubins legs.</li>
+    <li><strong>Global-weighted-face sampling</strong> (Hague et al., 2026, Algorithm 4): slices all visibility volumes across global altitude levels, allocates each volume&rsquo;s samples in proportion to the global slice perimeter distribution, and solves the GTSP over V&aacute;&#328;a 3D Dubins legs.</li>
+    <li><strong>Bisecting angle heuristic (METSPN)</strong> (Hague et al., 2026, Algorithm 5, \(t_{\mathrm{dwell}} = 0\)): solves the modified-Euclidean GTSP with \(\hat{D}\), sets heading and pitch along 3D angle bisectors (aligning pairs closer than \(4\rho_{\min}\)), and joins them with 3D Dubins legs.</li>
+    <li><strong>Constant-altitude entry-pose sampling</strong> (Obermeyer, 2009; Obermeyer, Oberlin, and Darbha, 2012; Hague et al., 2026, Sec. IV.B): fixes the operating altitude \(z^*\) maximizing total horizontal visibility polygon area, samples inward entry poses (or Algorithm 6 dwell chords when \(t_{\mathrm{dwell}} &gt; 0\)) around each 2D line-of-sight polygon at \(z^*\), and solves the planar Dubins GTSP of radius \(\rho_{\min}\).</li>
+  </ul>
+  <p>On this page the GTSP is solved exactly (up to seven targets), and the stop poses from the three sampling-based methods are then refined inside their visibility regions to compensate for coarse sampling.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag empty space to rotate the 3D view; drag any target (blue) or building (gray) to move it and watch the line-of-sight visibility volumes, teal horizontal slice, and tour update. Orange curves show 3D Dubins legs (with ground projections and vertical drop lines), green segments show straight-and-level dwell passes, and the altitude profile below tracks \(z(s)\) along the tour.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div class="viz-stage" style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="alt-canvas" style="width:100%;height:165px;background:var(--bg);border:1px solid var(--panel-border);border-radius:8px;display:block;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset"><span>Scene preset</span></label>
+          <select id="preset">
+            <option value="clustered">Overlapping volumes</option>
+            <option value="elevated">Elevated targets</option>
+            <option value="skyline">Skyline canyon</option>
+            <option value="urban" selected>Urban blocks</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="method"><span>Method</span></label>
+          <select id="method">
+            <option value="edge" selected>3D-Edge sampling (Alg. 3)</option>
+            <option value="gwf">Global-weighted-face (Alg. 4)</option>
+            <option value="bisect">Bisecting angle / METSPN (Alg. 5)</option>
+            <option value="obermeyer">Constant-altitude 2D entry-pose</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="camera"><span>Camera visibility volume</span></label>
+          <select id="camera">
+            <option value="downward">Downward-facing camera</option>
+            <option value="gimballed" selected>Gimballed camera</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Min turning radius \(\rho_{\min}\)</span> <span class="val" id="rho-val"></span></label>
+          <input type="range" id="rho" min="25" max="70" step="5" value="40">
+        </div>
+        <div class="control">
+          <label><span>Max climb pitch \(\gamma_{\max}\)</span> <span class="val" id="gmax-val"></span></label>
+          <input type="range" id="gmax" min="10" max="30" step="2" value="20">
+        </div>
+        <div class="control">
+          <label><span>Max camera range \(d_{\max}\)</span> <span class="val" id="dmax-val"></span></label>
+          <input type="range" id="dmax" min="220" max="300" step="5" value="235">
+        </div>
+        <div class="control">
+          <label><span>Dwell length \(v t_{\mathrm{dwell}}\)</span> <span class="val" id="dwell-val"></span></label>
+          <input type="range" id="dwell" min="0" max="80" step="5" value="35">
+        </div>
+        <div class="control">
+          <label><span>Horizontal slice \(z_{\mathrm{slice}}\)</span> <span class="val" id="zslice-val"></span></label>
+          <input type="range" id="zslice" min="160" max="295" step="1" value="218">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="use-cliques" checked> <span>Exploit overlapping volume cliques (Alg. 7)</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-vol" checked> <span>Show visibility volumes</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-slice" checked> <span>Show horizontal LOS slice</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-lb"> <span>Show METSPN lower-bound chords</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">tour length: <span id="len-out">&ndash;</span></div>
+          <div>altitude range: <span id="alt-out">&ndash;</span></div>
+          <div>pitch range: <span id="pitch-out">&ndash;</span></div>
+          <div>METSPN bound: <span id="lb-out">&ndash;</span></div>
+          <div>dwell distance: <span id="dwell-out">&ndash;</span></div>
+          <div>visit order: <span id="order-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Minimum turning radius \(\rho_{\min}\)</td><td>\(40\,\mathrm{m}\) by default</td><td>Hague et al., Fig. 2</td></tr>
+    <tr><td>Pitch limits \([\gamma_{\min}, \gamma_{\max}]\)</td><td>\([-15^\circ, 20^\circ]\) (\([-\pi/12, \pi/9]\)) by default (\(\gamma_{\min} = -0.75\gamma_{\max}\))</td><td>Hague et al., Fig. 2</td></tr>
+    <tr><td>Airspace altitude bounds \([z_{\min}, z_{\max}]\)</td><td>\([160, 300]\,\mathrm{m}\) (\(z_{\min} &gt; h_{\max} + 2\rho_{\min}\) for \(h_{\max} = 75\,\mathrm{m}\))</td><td>Hague et al., Eq. (5)</td></tr>
+    <tr><td>Minimum viewing height \(h_{\mathrm{view}}\) and range \(d_{\max}\)</td><td>\(140\,\mathrm{m}\) and \(235\,\mathrm{m}\) by default (\(h_{\max} + h_{\mathrm{view}} \le d_{\max}\))</td><td>chosen for this page</td></tr>
+    <tr><td>Downward-facing camera FOV half-angle \(\epsilon/2\)</td><td>\(35^\circ\)</td><td>chosen for this page</td></tr>
+    <tr><td>Samples per visibility polygon</td><td>\(6\) perimeter points, \(4\) inward or dwell headings (\(72\) rays in Algorithm 6), plus continuous visibility-volume pose refinement</td><td>chosen for interactive speed and accuracy</td></tr>
+  </table>
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/robotics-uncc/VisualTour3DDubins">github.com/robotics-uncc/VisualTour3DDubins</a> (Apache License 2.0), <a href="https://github.com/karlobermeyer/VisiLibity1">github.com/karlobermeyer/VisiLibity1</a> (LGPL-3.0). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">C. Hague, A. Willis, D. Maity, and A. Wolek, &ldquo;Minimum-Time Dubins Airplane Inspection Tours with Visibility and Dwell Time Constraints,&rdquo; <em>Journal of Aerospace Information Systems</em>, vol. 23, no. 6, pp. 507&ndash;528, June 2026. <a href="https://doi.org/10.2514/1.I011541" target="_blank" rel="noopener">doi:10.2514/1.I011541</a></div></li>
+    <li><div class="cite">K. J. Obermeyer, &ldquo;Path Planning for a UAV Performing Reconnaissance of Static Ground Targets in Terrain,&rdquo; <em>AIAA Guidance, Navigation, and Control Conference</em>, Chicago, IL, Aug. 2009, AIAA 2009-5888. <a href="https://doi.org/10.2514/6.2009-5888" target="_blank" rel="noopener">doi:10.2514/6.2009-5888</a></div></li>
+    <li><div class="cite">K. J. Obermeyer, P. Oberlin, and S. Darbha, &ldquo;Sampling-Based Path Planning for a Visual Reconnaissance Unmanned Air Vehicle,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 35, no. 2, pp. 619&ndash;631, Mar.&ndash;Apr. 2012. <a href="https://doi.org/10.2514/1.48949" target="_blank" rel="noopener">doi:10.2514/1.48949</a></div></li>
+    <li><div class="cite">P. V&aacute;&#328;a, A. Alves Neto, J. Faigl, and D. G. Macharet, &ldquo;Minimal 3D Dubins Path with Bounded Curvature and Pitch Angle,&rdquo; <em>2020 IEEE International Conference on Robotics and Automation (ICRA)</em>, pp. 8497&ndash;8503, 2020. <a href="https://doi.org/10.1109/ICRA40945.2020.9197084" target="_blank" rel="noopener">doi:10.1109/ICRA40945.2020.9197084</a></div>
+    <div class="meta">Decoupled horizontal and vertical 2D Dubins construction used for point-to-point 3D airplane legs.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-airplane-tsp.js?v=20261228b"></script>
+<script src="js/dubins-airplane-tsp-app.js?v=202612301000"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

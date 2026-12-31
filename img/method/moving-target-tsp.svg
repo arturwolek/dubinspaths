@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<rect width="640" height="360" fill="#faf8f2"/>
+
+<!-- Title -->
+<text x="235" y="28" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#1c1c1c" text-anchor="middle">Iterated Random Generalized TSP for moving targets</text>
+
+<!-- Subtle grid box -->
+<rect x="34" y="44" width="402" height="292" fill="none" stroke="#d8d2c4" stroke-width="1.2"/>
+<line x1="134" y1="44" x2="134" y2="336" stroke="#eae5da" stroke-width="1"/>
+<line x1="235" y1="44" x2="235" y2="336" stroke="#eae5da" stroke-width="1"/>
+<line x1="335" y1="44" x2="335" y2="336" stroke="#eae5da" stroke-width="1"/>
+<line x1="34" y1="117" x2="436" y2="117" stroke="#eae5da" stroke-width="1"/>
+<line x1="34" y1="190" x2="436" y2="190" stroke="#eae5da" stroke-width="1"/>
+<line x1="34" y1="263" x2="436" y2="263" stroke="#eae5da" stroke-width="1"/>
+
+<!-- Static circular obstacle with clearance ring -->
+<circle cx="222" cy="196" r="36" fill="#827666" fill-opacity="0.12" stroke="#9a8f80" stroke-width="1.2" stroke-dasharray="4,3"/>
+<circle cx="222" cy="196" r="28" fill="#cbc3b4" stroke="#6f675a" stroke-width="1.6"/>
+<text x="222" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#3f3a32" text-anchor="middle">obstacle</text>
+
+<!-- Target 1 trajectory (teal) -->
+<line x1="68" y1="146" x2="192" y2="82" stroke="#1d6f7a" stroke-opacity="0.3" stroke-width="1.8" stroke-dasharray="4,4"/>
+<line x1="92" y1="134" x2="176" y2="90" stroke="#1d6f7a" stroke-width="4.0" stroke-linecap="round"/>
+<circle cx="104" cy="128" r="2.6" fill="#1d6f7a" fill-opacity="0.55"/>
+<circle cx="122" cy="118" r="2.6" fill="#1d6f7a" fill-opacity="0.55"/>
+<circle cx="152" cy="103" r="2.6" fill="#1d6f7a" fill-opacity="0.55"/>
+<circle cx="168" cy="94" r="2.6" fill="#1d6f7a" fill-opacity="0.55"/>
+<circle cx="68" cy="146" r="4.5" fill="#faf8f2" stroke="#1d6f7a" stroke-width="2"/>
+<text x="58" y="136" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#1d6f7a">T1</text>
+
+<!-- Target 2 trajectory (forest green) -->
+<line x1="252" y1="74" x2="398" y2="128" stroke="#2e6b30" stroke-opacity="0.3" stroke-width="1.8" stroke-dasharray="4,4"/>
+<line x1="278" y1="84" x2="378" y2="121" stroke="#2e6b30" stroke-width="4.0" stroke-linecap="round"/>
+<circle cx="292" cy="89" r="2.6" fill="#2e6b30" fill-opacity="0.55"/>
+<circle cx="312" cy="96" r="2.6" fill="#2e6b30" fill-opacity="0.55"/>
+<circle cx="348" cy="110" r="2.6" fill="#2e6b30" fill-opacity="0.55"/>
+<circle cx="366" cy="116" r="2.6" fill="#2e6b30" fill-opacity="0.55"/>
+<circle cx="252" cy="74" r="4.5" fill="#faf8f2" stroke="#2e6b30" stroke-width="2"/>
+<text x="242" y="66" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#2e6b30">T2</text>
+
+<!-- Target 3 trajectory (purple) -->
+<line x1="404" y1="212" x2="314" y2="306" stroke="#6e4c9a" stroke-opacity="0.3" stroke-width="1.8" stroke-dasharray="4,4"/>
+<line x1="388" y1="229" x2="326" y2="294" stroke="#6e4c9a" stroke-width="4.0" stroke-linecap="round"/>
+<circle cx="378" cy="239" r="2.6" fill="#6e4c9a" fill-opacity="0.55"/>
+<circle cx="352" cy="266" r="2.6" fill="#6e4c9a" fill-opacity="0.55"/>
+<circle cx="336" cy="283" r="2.6" fill="#6e4c9a" fill-opacity="0.55"/>
+<circle cx="404" cy="212" r="4.5" fill="#faf8f2" stroke="#6e4c9a" stroke-width="2"/>
+<text x="410" y="210" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#6e4c9a">T3</text>
+
+<!-- Target 4 trajectory (ochre) -->
+<line x1="116" y1="312" x2="254" y2="292" stroke="#8c5a14" stroke-opacity="0.3" stroke-width="1.8" stroke-dasharray="4,4"/>
+<line x1="142" y1="308" x2="236" y2="295" stroke="#8c5a14" stroke-width="4.0" stroke-linecap="round"/>
+<circle cx="156" cy="306" r="2.6" fill="#8c5a14" fill-opacity="0.55"/>
+<circle cx="176" cy="303" r="2.6" fill="#8c5a14" fill-opacity="0.55"/>
+<circle cx="218" cy="297" r="2.6" fill="#8c5a14" fill-opacity="0.55"/>
+<circle cx="116" cy="312" r="4.5" fill="#faf8f2" stroke="#8c5a14" stroke-width="2"/>
+<text x="98" y="324" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#8c5a14">T4</text>
+
+<!-- Smooth curvature-constrained Dubins tour (orange) -->
+<path d="M 76,268 C 72,216 96,154 136,111 C 166,78 242,74 330,103 C 392,124 416,192 365,253 C 324,302 256,312 196,300" fill="none" stroke="#a4450f" stroke-width="3.0" stroke-linecap="round"/>
+
+<!-- Direction arrows along Dubins tour -->
+<polygon points="103,164 95,176 105,179" fill="#a4450f"/>
+<polygon points="244,86 231,82 232,92" fill="#a4450f"/>
+<polygon points="396,184 399,171 389,173" fill="#a4450f"/>
+<polygon points="282,302 295,305 294,295" fill="#a4450f"/>
+
+<!-- Depot -->
+<line x1="76" y1="268" x2="76" y2="246" stroke="#0b5394" stroke-width="2.2"/>
+<circle cx="76" cy="268" r="6.5" fill="#0b5394" stroke="#faf8f2" stroke-width="1.8"/>
+<text x="64" y="290" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#0b5394" stroke="#faf8f2" stroke-width="3.5" paint-order="stroke">Depot q0</text>
+
+<!-- Interception markers 1..4 -->
+<circle cx="136" cy="111" r="7.5" fill="#a4450f" stroke="#faf8f2" stroke-width="1.8"/>
+<text x="136" y="114.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#faf8f2" text-anchor="middle">1</text>
+<text x="148" y="128" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#1d6f7a" stroke="#faf8f2" stroke-width="3.5" paint-order="stroke">t1</text>
+
+<circle cx="330" cy="103" r="7.5" fill="#a4450f" stroke="#faf8f2" stroke-width="1.8"/>
+<text x="330" y="106.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#faf8f2" text-anchor="middle">2</text>
+<text x="342" y="96" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#2e6b30" stroke="#faf8f2" stroke-width="3.5" paint-order="stroke">t2</text>
+
+<circle cx="365" cy="253" r="7.5" fill="#a4450f" stroke="#faf8f2" stroke-width="1.8"/>
+<text x="365" y="256.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#faf8f2" text-anchor="middle">3</text>
+<text x="378" y="266" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#6e4c9a" stroke="#faf8f2" stroke-width="3.5" paint-order="stroke">t3</text>
+
+<circle cx="196" cy="300" r="7.5" fill="#a4450f" stroke="#faf8f2" stroke-width="1.8"/>
+<text x="196" y="303.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#faf8f2" text-anchor="middle">4</text>
+<text x="196" y="286" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#8c5a14" text-anchor="middle" stroke="#faf8f2" stroke-width="3.5" paint-order="stroke">t4</text>
+
+<!-- Legend (right side) -->
+<line x1="464" y1="92" x2="494" y2="92" stroke="#a4450f" stroke-width="3.0" stroke-linecap="round"/>
+<text x="502" y="97" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">Dubins tour</text>
+
+<line x1="464" y1="128" x2="494" y2="128" stroke="#1d6f7a" stroke-width="4.0" stroke-linecap="round"/>
+<text x="502" y="133" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">time window</text>
+
+<line x1="464" y1="164" x2="494" y2="164" stroke="#1d6f7a" stroke-opacity="0.45" stroke-width="2.0" stroke-dasharray="4,4"/>
+<text x="502" y="169" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">target track</text>
+
+<circle cx="479" cy="200" r="3.4" fill="#1d6f7a" fill-opacity="0.65"/>
+<text x="502" y="205" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">IRG samples</text>
+
+<circle cx="479" cy="236" r="7.0" fill="#a4450f" stroke="#faf8f2" stroke-width="1.6"/>
+<text x="479" y="239.5" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" fill="#faf8f2" text-anchor="middle">k</text>
+<text x="502" y="241" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">interception</text>
+
+<circle cx="479" cy="272" r="8.5" fill="#cbc3b4" stroke="#6f675a" stroke-width="1.5"/>
+<text x="502" y="277" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">static obstacle</text>
+
+<circle cx="479" cy="308" r="6.0" fill="#0b5394" stroke="#faf8f2" stroke-width="1.6"/>
+<text x="502" y="313" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#1c1c1c">start depot</text>
+</svg>

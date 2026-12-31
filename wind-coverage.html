@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wind-aware polygon survey coverage | Dubins Paths Explorer</title>
+<meta name="description" content="Optimal non-convex polygon decomposition and trochoidal survey coverage path planning for a fixed-wing UAV in steady wind (Coombes, Fletcher, Chen, and Liu, 2018), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/wind-coverage.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wind-aware polygon survey coverage | Dubins Paths Explorer">
+<meta property="og:description" content="Optimal non-convex polygon decomposition and trochoidal survey coverage path planning for a fixed-wing UAV in steady wind (Coombes, Fletcher, Chen, and Liu, 2018), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/wind-coverage.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/wind-coverage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wind-aware non-convex polygon decomposition with crosswind sweeps and trochoidal turns">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wind-aware polygon survey coverage | Dubins Paths Explorer">
+<meta name="twitter:description" content="Optimal non-convex polygon decomposition and trochoidal survey coverage path planning for a fixed-wing UAV in steady wind (Coombes, Fletcher, Chen, and Liu, 2018), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/wind-coverage.png">
+<meta name="twitter:image:alt" content="Wind-aware non-convex polygon decomposition with crosswind sweeps and trochoidal turns">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/wind-coverage.html#webpage", "name": "Wind-aware polygon survey coverage", "description": "Optimal non-convex polygon decomposition and trochoidal survey coverage path planning for a fixed-wing UAV in steady wind (Coombes, Fletcher, Chen, and Liu, 2018), with an interactive visualization.", "url": "https://dubinspaths.com/wind-coverage.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/wind-coverage.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Wind-aware polygon survey coverage", "item": "https://dubinspaths.com/wind-coverage.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Wind-aware polygon survey coverage</h1>
+  <p class="lede">Optimal non-convex polygon decomposition and exact trochoidal turns for minimum-time fixed-wing aerial surveys in steady wind.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The turns between survey passes are Dubins turns as distorted by wind.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a fixed-wing unmanned aerial vehicle flying at constant airspeed \(v_a &gt; 0\) and constant altitude in a steady, uniform horizontal wind vector \(\mathbf{w} = (w \cos\psi_w, w \sin\psi_w)\) with wind speed \(w &lt; v_a\). Let \((x, y)\) denote the ground-frame position and \(\psi\) the air-relative heading. With maximum turn rate \(\omega_{\max} = v_a / R\), where \(R\) is the minimum air-relative turning radius, the ground-frame kinematics are</p>
+  <p>$$ \begin{aligned} \dot{x} &= v_a \cos\psi + w \cos\psi_w, \qquad \dot{y} = v_a \sin\psi + w \sin\psi_w, \\ \dot{\psi} &= \omega, \qquad |\omega| \le \frac{v_a}{R} \end{aligned} $$</p>
+  <p>Equivalently, the signed air-relative path curvature \(\kappa_a = \omega / v_a\) satisfies \(|\kappa_a| \le 1 / R\). The aircraft carries a downward-looking sensor of swath width \(d_s\) and must sweep every point of a simple, possibly non-convex polygonal region of interest \(P \subset \mathbb{R}^2\) in minimum total flight time \(T\), while turns and transits are allowed to extend outside \(P\).</p>
+  <p>To follow a straight ground-track sweep leg at course angle \(\chi\) (either outbound \(\theta_s\) or return \(\theta_s + \pi\)), the aircraft must point into the crosswind by the crab angle (wind correction angle) \(\beta(\chi)\) so that cross-track drift cancels:</p>
+  <p>$$ \beta(\chi) = \arcsin\!\left(\frac{w}{v_a}\sin(\psi_w - \chi)\right), \qquad \psi = \chi - \beta(\chi), $$</p>
+  <p>yielding constant along-track ground speed</p>
+  <p>$$ v_g(\chi) = v_a \cos\beta(\chi) + w \cos(\psi_w - \chi). $$</p>
+  <p>Coombes, Fletcher, Chen, and Liu (2018) show that for any opposing pair of parallel sweep tracks of equal length \(d\), the combined straight-leg flight time is</p>
+  <p>$$ t_{\mathrm{pair}}(\theta_s) = d\left(\frac{1}{v_g(\theta_s)} + \frac{1}{v_g(\theta_s + \pi)}\right) = \frac{2d\sqrt{v_a^2 - w^2 \sin^2(\psi_w - \theta_s)}}{v_a^2 - w^2}, $$</p>
+  <p>which attains its minimum when the sweep direction is perpendicular to the wind (\(\theta_s = \psi_w \pm \pi / 2\)) and its maximum when sweeping directly parallel to the wind.</p>
+
+  <h2>2. Method</h2>
+  <p>Coombes et al. (2018) minimize total survey flight time in wind (FTIW) by coupling wind-aware polygon decomposition, bottom-up dynamic programming recombination, and exact trochoidal turn planning across candidate polygon rotation angles \(\psi_p \in [0, \pi)\).</p>
+  <p>First, for each candidate rotation angle, the polygon \(P\) is partitioned into convex trapezoids by slicing vertically through every polygon vertex. On this page, all cells, including those of the zero-wind comparison below, share a single sweep direction \(\theta_s\) aligned with the slice lines. Because a fixed-wing aircraft may fly outside the region of interest during turns or corner shortcuts, optional external trapezoids are also extracted from the difference \(\operatorname{conv}(P) \setminus P\) along the same slice lines.</p>
+  <p>Second, adjacent trapezoids are recombined into convex super-cells using dynamic programming. Each candidate super-cell \(G\) is checked for convexity via consecutive edge cross products, and pure external subsets are excluded. For each convex cell \(G\), parallel tracks spaced by at most \(d_s\) are evaluated from all four corner entry choices, and consecutive tracks are joined by trochoidal turns computed in the air-relative frame following Techy and Woolsey (2009) and mapped back to the ground frame by \(\mathbf{p}(t) = \mathbf{p}_{\mathrm{air}}(t) + \mathbf{w}t\) (Coombes et al., 2018 use analytical same-side LSL and RSR turns). The dynamic program chooses the minimum-time convex partition covering all internal trapezoids while optionally absorbing external cells whenever bridging a narrow notch is faster than turning inside it.</p>
+  <p>Third, the chosen convex cells are ordered and their entry and exit corners selected by minimizing total mission time across all cells and inter-cell transfers (Coombes et al., 2018 weight adjacent-cell transfers by straight-line wind-corrected flight time from a fixed launch point, whereas this page uses exact trochoidal transfers). Optimizing over \(\theta_s \in [0, \pi)\) balances geometric turn count against the crosswind speed advantage. For comparison, the visualizer also computes a zero-wind minimum sum of altitudes (MSA) decomposition (Huang, 2001) without optional external cells and evaluates that zero-wind plan in the actual wind field.</p>
+  <figure class="method-fig"><img src="img/method/wind-coverage.svg" alt="Left: an L-shaped survey polygon decomposed into two convex cells with vertical crosswind sweep legs, wind-drifted orange trochoidal turns outside the boundary, a purple inter-cell transit, and an optional external pocket. Right: the wind triangle relating crabbed airspeed vector, wind vector, and ground velocity vector." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Left: wind-aware decomposition of a non-convex survey polygon with crosswind sweeps and exact trochoidal turns. Right: the wind triangle aligns the ground velocity \(\mathbf{v}_g\) along the sweep track by crabbing the aircraft heading \(\psi\) into the wind by angle \(\beta\).</figcaption></figure>
+  <p>For related formulations, see <a href="dubins-wind.html">convected Dubins paths</a> for point-to-point trochoids in wind, <a href="dubins-coverage.html">coverage of a region with holes</a> for zero-wind boustrophedon cell decomposition, and <a href="field-coverage.html">field coverage with headland turns</a> for convex agricultural fields.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag any corner of the survey polygon to reshape it (moves that cause self-intersection are ignored). Outbound sweep tracks are dark blue, return tracks are teal, intra-cell trochoidal turns are orange, inter-cell transits are dashed purple, and decomposed convex cells are shaded with dashed green borders. Select <strong>Play</strong> or scrub time to watch the fixed-wing aircraft crab into the wind: the orange nose arrow shows air-relative heading \(\psi\), and the blue arrow shows ground velocity \(\mathbf{v}_g\). Click or drag on the flight-time curve below the map to test any manual sweep angle \(\theta_s\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="angle-canvas" style="display:block;width:100%;height:152px;margin-top:10px;border:1px solid var(--panel-border);border-radius:2px;touch-action:none;cursor:ew-resize;" aria-label="Mission flight time versus sweep angle"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Survey polygon</label>
+          <select id="preset">
+            <option value="notched-orchard">Concave orchard with notch</option>
+            <option value="l-field" selected>L-shaped agricultural field</option>
+            <option value="multi-reflex">Multi-reflex survey field</option>
+            <option value="u-bay">U-shaped coastal cove</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Wind ratio \(w / v_a\)</span> <span class="val" id="wind-ratio-val"></span></label>
+          <input type="range" id="wind-ratio" min="0" max="0.75" step="0.05" value="0.5">
+        </div>
+        <div class="control">
+          <label><span>Wind direction \(\psi_w\)</span> <span class="val" id="wind-dir-val"></span></label>
+          <input type="range" id="wind-dir" min="-180" max="180" step="5" value="0">
+        </div>
+        <div class="control">
+          <label><span>Turn radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="8" max="40" step="1" value="15">
+        </div>
+        <div class="control">
+          <label><span>Swath width \(d_s\)</span> <span class="val" id="swath-val"></span></label>
+          <input type="range" id="swath" min="22" max="64" step="2" value="38">
+        </div>
+        <div class="control">
+          <label for="angle-mode">Sweep angle mode</label>
+          <select id="angle-mode">
+            <option value="auto" selected>Auto-optimal (FTIW)</option>
+            <option value="manual">Manual sweep angle</option>
+          </select>
+        </div>
+        <div class="control" id="manual-angle-wrap">
+          <label><span>Sweep angle \(\theta_s\)</span> <span class="val" id="manual-angle-val"></span></label>
+          <input type="range" id="manual-angle" min="0" max="179" step="1" value="90">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="allow-external" checked> <span>Allow optional external cells</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-baseline"> <span>Show zero-wind MSA baseline</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-cells" checked> <span>Show decomposed cells</span></label>
+        </div>
+        <div class="control">
+          <label><span>Mission time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-slider" min="0" max="300" step="0.1" value="0">
+        </div>
+        <div class="readout">
+          <div class="len">flight time \(T\): <span id="time-out">&ndash;</span></div>
+          <div>breakdown: <span id="split-out">&ndash;</span></div>
+          <div>decomposition: <span id="cells-out">&ndash;</span></div>
+          <div>sweep angle \(\theta_s\): <span id="angle-out">&ndash;</span></div>
+          <div>vs. zero-wind MSA: <span id="savings-out">&ndash;</span></div>
+          <div>aircraft: <span id="veh-out">&ndash;</span></div>
+          <div>compute: <span id="solve-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">Airspeed is fixed at \(v_a = 10\text{ m/s}\) (grid spacing \(100\text{ m}\)). Wind direction \(\psi_w\) is the direction the wind blows toward, measured counterclockwise from East (\(+x\)).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words" style="position:relative">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Airspeed \(v_a\)</td><td>\(10\text{ m/s}\)</td><td>Coombes et al. (2018), Sec. 6.1</td></tr>
+    <tr><td>Default wind speed ratio \(w / v_a\)</td><td>\(0.50\) (\(w = 5\text{ m/s}\), slider \([0, 0.75]\))</td><td>Coombes et al. (2018), Sec. 6.1</td></tr>
+    <tr><td>Default turning radius \(R\)</td><td>\(15\text{ m}\) (\(\omega_{\max} = 0.67\text{ rad/s}\), slider \([8, 40]\text{ m}\))</td><td>Coombes et al. (2018), Sec. 6.1 (\(14.3\text{ m}\))</td></tr>
+    <tr><td>Default swath width \(d_s\)</td><td>\(38\text{ m}\) (slider \([22, 64]\text{ m}\))</td><td>chosen for interactive polygon scale</td></tr>
+    <tr><td>Sweep angle search</td><td>\(5^\circ\) scan plus polygon-edge directions and sub-degree refinement (shared \(\theta_s\))</td><td>adapted from Coombes et al. (2018), Sec. 6.1 (40 slicing rotations \(\psi_p\))</td></tr>
+  </table>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Coombes, T. Fletcher, W.-H. Chen, and C. Liu, &ldquo;Optimal Polygon Decomposition for UAV Survey Coverage Path Planning in Wind,&rdquo; <em>Sensors</em>, vol. 18, no. 7, 2132, 2018. <a href="https://doi.org/10.3390/s18072132" target="_blank" rel="noopener">doi:10.3390/s18072132</a></div></li>
+    <li><div class="cite">W. H. Huang, &ldquo;Optimal line-sweep-based decompositions for coverage algorithms,&rdquo; <em>Proceedings 2001 ICRA. IEEE International Conference on Robotics and Automation</em>, vol. 1, pp. 27&ndash;32, 2001. <a href="https://doi.org/10.1109/ROBOT.2001.932525" target="_blank" rel="noopener">doi:10.1109/ROBOT.2001.932525</a></div></li>
+    <li><div class="cite">L. Techy and C. A. Woolsey, &ldquo;Minimum-Time Path Planning for Unmanned Aerial Vehicles in Steady Uniform Winds,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 32, no. 6, pp. 1736&ndash;1746, 2009. <a href="https://doi.org/10.2514/1.44580" target="_blank" rel="noopener">doi:10.2514/1.44580</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/wind-coverage.js?v=20261227a"></script>
+<script src="js/wind-coverage-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

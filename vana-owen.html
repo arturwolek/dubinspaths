@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Dubins paths from horizontal and vertical curves | Dubins Paths Explorer</title>
+<meta name="description" content="3D Dubins paths with bounded turn radius and pitch angle (the VanaOwenStateSpace of OMPL), with an interactive visualization, code, and reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/vana-owen.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D Dubins paths from horizontal and vertical curves | Dubins Paths Explorer">
+<meta property="og:description" content="3D Dubins paths with bounded turn radius and pitch angle (the VanaOwenStateSpace of OMPL), with an interactive visualization, code, and reference.">
+<meta property="og:url" content="https://dubinspaths.com/vana-owen.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/vana-owen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top view of a horizontal turning path next to a side view of the climb.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D Dubins paths from horizontal and vertical curves | Dubins Paths Explorer">
+<meta name="twitter:description" content="3D Dubins paths with bounded turn radius and pitch angle (the VanaOwenStateSpace of OMPL), with an interactive visualization, code, and reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/vana-owen.png">
+<meta name="twitter:image:alt" content="Top view of a horizontal turning path next to a side view of the climb.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/vana-owen.html#webpage", "name": "3D Dubins paths from horizontal and vertical curves", "description": "3D Dubins paths with bounded turn radius and pitch angle (the VanaOwenStateSpace of OMPL), with an interactive visualization, code, and reference.", "url": "https://dubinspaths.com/vana-owen.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/vana-owen.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "3D Dubins paths from horizontal and vertical curves", "item": "https://dubinspaths.com/vana-owen.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>3D Dubins paths from horizontal and vertical curves</h1>
+  <p class="lede">Paths with a bounded turn radius and a bounded pitch angle, following Moll (2024) and the <code>VanaOwenStateSpace</code> of the Open Motion Planning Library (OMPL). The method was presented for underwater vehicles. It uses only a turn radius and a pitch limit, so it also applies to aircraft.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Two Dubins paths, one horizontal and one vertical, form a three-dimensional path.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle with unit speed, position \((x, y, z)\), pitch angle \(\gamma\), and yaw (heading) angle \(\psi\). The kinematics are</p>
+  <p>$$\begin{gathered} dx/dt = \cos\gamma \cos\psi, \\ dy/dt = \cos\gamma \sin\psi, \\ dz/dt = \sin\gamma \end{gathered}$$</p>
+  <p>where \(z\) is the altitude (positive upward). The pitch angle satisfies \(|\gamma| \le \gamma_{\max}\) and \(\rho\) is the minimum turn radius, and a state is \((x, y, z, \gamma, \psi)\).</p>
+
+  <h2>2. Method</h2>
+  <p>This section summarizes the algorithm of Moll (2024). The split into horizontal and vertical Dubins paths follows V&aacute;&#328;a et al. (2020), and the low, intermediate, and high altitude cases follow Owen et al. (2015). The path is decoupled into a horizontal Dubins path in \((x, y, \psi)\) with radius \(R_h\) and a vertical Dubins path in \((s, z, \gamma)\) with radius \(R_v\), where \(s\) is the horizontal distance. The two radii are related by</p>
+  <p>$$1/R_h^2 + 1/R_v^2 = 1/\rho^2$$</p>
+  <p>so that the curvature of the 3D path does not exceed \(1/\rho\). The path length is the length of the vertical path. For a fixed \(R_h\), three cases are considered:</p>
+  <ol>
+    <li><strong>Low altitude change.</strong> The vertical path to the end of the horizontal path is turn-straight-turn and the pitch of its straight segment is within the limit.</li>
+    <li><strong>Intermediate altitude change.</strong> An initial horizontal turn through an angle \(\phi\) is added to lengthen the horizontal path.</li>
+    <li><strong>High altitude change.</strong> Full horizontal turns (a helix) are added, and \(R_h\) is then increased (up to twice its value) to match the goal altitude.</li>
+  </ol>
+  <figure class="method-fig"><img src="img/method/vana-owen.svg" alt="Top view of a horizontal turning path next to a side view of the climb." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The path is computed as two planar Dubins paths, one for the ground track and one for height against distance along the ground.</figcaption></figure>
+  <p>The search begins at \(R_h = 2\rho\) (the value is doubled until a feasible path is found) and a local search over \(R_h\) then reduces the path length.</p>
+  <p>The result is a local solution and is not in general the shortest 3D path.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Select an example or move the goal with the sliders. The start is at the origin with zero yaw.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Turn radius \(\rho = 1\), pitch limit \(30^\circ\), and start pitch \(0^\circ\).</li>
+      <li>Goals \((x, y, z, \text{yaw}, \text{pitch})\): low \((-5, 4, 4, -15^\circ, 0^\circ)\), intermediate \((5, -1, 5, -90^\circ, 0^\circ)\), high \((3, -1, 10, -45^\circ, 0^\circ)\).</li>
+    </ul>
+    <div><strong>Source:</strong> These settings were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0">
+        <canvas id="canvas" aria-label="3D view of the path"></canvas>
+        <canvas id="profile" style="width:100%;height:160px;display:block" aria-label="Altitude versus horizontal distance"></canvas>
+        <canvas id="pitch-plot" style="width:100%;height:160px;display:block" aria-label="Pitch angle versus horizontal distance"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Example</label>
+          <select id="preset">
+            <option value="custom">Custom</option>
+            <option value="high">High altitude change (helix)</option>
+            <option value="medium">Intermediate altitude change</option>
+            <option value="low" selected>Low altitude change</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="view-select">View (drag to rotate)</label>
+          <select id="view-select">
+            <option value="oblique" selected>3D</option>
+            <option value="side">Side</option>
+            <option value="top">Top</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-first"> Path before radius search (dotted)</span></label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-ground" checked> Ground projection</span></label>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div>type: <span class="word" id="type-out">&ndash;</span></div>
+          <div class="len" id="len-out"></div>
+          <div id="rad-out"></div>
+        </div>
+        <div class="control">
+          <label for="gx"><span>Goal \(x\)</span> <span class="val" id="gx-val">3</span></label>
+          <input type="range" id="gx" min="-10" max="10" step="0.5" value="3">
+        </div>
+        <div class="control">
+          <label for="gy"><span>Goal \(y\)</span> <span class="val" id="gy-val">-3</span></label>
+          <input type="range" id="gy" min="-10" max="10" step="0.5" value="-3">
+        </div>
+        <div class="control">
+          <label for="gz"><span>Goal \(z\) (altitude)</span> <span class="val" id="gz-val">4</span></label>
+          <input type="range" id="gz" min="-10" max="10" step="0.5" value="4">
+        </div>
+        <div class="control">
+          <label for="gyaw">Goal yaw (deg) <span class="val" id="gyaw-val">-135</span></label>
+          <input type="range" id="gyaw" min="-180" max="180" step="15" value="-135">
+        </div>
+        <div class="control">
+          <label for="gpitch">Goal pitch (deg) <span class="val" id="gpitch-val">0</span></label>
+          <input type="range" id="gpitch" min="-30" max="30" step="1" value="0">
+        </div>
+        <div class="control">
+          <label for="spitch">Start pitch (deg) <span class="val" id="spitch-val">0</span></label>
+          <input type="range" id="spitch" min="-30" max="30" step="1" value="0">
+        </div>
+        <div class="control">
+          <label for="rho"><span>Turn radius \(\rho\)</span> <span class="val" id="rho-val">1</span></label>
+          <input type="range" id="rho" min="0.5" max="3" step="0.1" value="1">
+        </div>
+        <div class="control">
+          <label for="gmax">Pitch limit (deg) <span class="val" id="gmax-val">30</span></label>
+          <input type="range" id="gmax" min="5" max="60" step="1" value="30">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Adapted unofficially from <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/VanaOwenStateSpace.cpp">OMPL VanaOwenStateSpace</a> (BSD 3-Clause).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Moll, &ldquo;3D Dubins paths for underwater vehicles,&rdquo; in <em>OCEANS 2024 &ndash; Halifax</em>, Halifax, NS, Canada, 2024, pp. 1&ndash;6. <a href="https://doi.org/10.1109/OCEANS55160.2024.10754581">doi:10.1109/OCEANS55160.2024.10754581</a></div>
+    <div class="meta"><strong>Code:</strong> <code>VanaOwenStateSpace</code> in <a href="https://github.com/ompl/ompl">OMPL</a> by Mark Moll (BSD 3-clause license, Copyright &copy; 2024, Metron, Inc.). The JavaScript on this page follows Algorithms 1 and 2 of the paper and is partly adapted from that source. The JavaScript file contains the license text.</div></li>
+    <li><div class="cite">M. Owen, R. W. Beard, and T. W. McLain, &ldquo;Implementing Dubins Airplane Paths on Fixed-Wing UAVs,&rdquo; in <em>Handbook of Unmanned Aerial Vehicles</em>, pp. 1677&ndash;1701, Springer, 2015. <a href="https://doi.org/10.1007/978-90-481-9707-1_120">doi:10.1007/978-90-481-9707-1_120</a> (see also <a href="dubins-airplane.html">Dubins airplane</a>)</div></li>
+    <li><div class="cite">P. V&aacute;&ncaron;a, A. Alves Neto, J. Faigl, and D. G. Macharet, &ldquo;Minimal 3D Dubins Path with Bounded Curvature and Pitch Angle,&rdquo; <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, pp. 8497&ndash;8503, 2020. <a href="https://doi.org/10.1109/ICRA40945.2020.9197084">doi:10.1109/ICRA40945.2020.9197084</a> (see also <a href="dubins-3d-curvature.html">3D paths with bounded curvature and pitch angle</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/vana-owen.js?v=20261228p"></script>
+<script src="js/vana-owen-app.js?v=20261228p"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

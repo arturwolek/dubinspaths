@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#1c1c1c"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#0b5394"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#a4450f"/>
+    </marker>
+    <radialGradient id="obs-grad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e28d7f" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#b54337" stop-opacity="0.54"/>
+      <stop offset="100%" stop-color="#84271f" stop-opacity="0.62"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Canvas background & two clean panels -->
+  <rect width="640" height="360" fill="#faf8f2"/>
+  <rect x="10" y="10" width="298" height="340" fill="#f5f2ea" stroke="#c9c3b5" stroke-width="1"/>
+  <rect x="320" y="10" width="310" height="340" fill="#f5f2ea" stroke="#c9c3b5" stroke-width="1"/>
+
+  <!-- Panel titles -->
+  <text x="22" y="32" font-family="Georgia, serif" font-size="13.5" font-weight="600" fill="#1c1c1c">3D circular-arc primitive in SE(3)</text>
+  <text x="332" y="32" font-family="Georgia, serif" font-size="13.5" font-weight="600" fill="#1c1c1c">Multi-resolution RCS search</text>
+
+  <!-- LEFT PANEL: Bevel-tip needle frame + curving plane + circular arc primitive -->
+  <!-- Curving plane quadrilateral tilted by roll angle theta -->
+  <polygon points="88,244 252,190 258,76 94,130" fill="#0b5394" fill-opacity="0.08" stroke="#0b5394" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="116" y="70" font-family="Georgia, serif" font-size="11.5" fill="#0b5394">curving plane (roll &#952;)</text>
+
+  <!-- Reference roll disk around tangent axis at start pose -->
+  <ellipse cx="92" cy="242" rx="22" ry="34" transform="rotate(-18 92 242)" fill="none" stroke="#8b8579" stroke-width="1.1" stroke-dasharray="3 3"/>
+
+  <!-- Center of curvature and radius lines -->
+  <circle cx="118" cy="134" r="3.2" fill="#6b6b6b"/>
+  <line x1="118" y1="134" x2="92" y2="242" stroke="#8b8579" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <line x1="118" y1="134" x2="218" y2="162" stroke="#8b8579" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <text x="125" y="131" font-family="Georgia, serif" font-size="11.5" fill="#444444">center (r = 1/&#954;)</text>
+
+  <!-- Straight zero-curvature dashed reference (duty-cycled k = 0) -->
+  <line x1="92" y1="242" x2="242" y2="194" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="216" y="216" font-family="Georgia, serif" font-size="11.5" fill="#6b6b6b">&#954; = 0</text>
+
+  <!-- Circular arc motion primitive M = (kappa, dl, theta) -->
+  <path d="M 92,242 A 112 112 0 0 0 218,162" fill="none" stroke="#a4450f" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="186" y="256" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#a4450f">arc (&#954;, &#8467;, &#952;)</text>
+
+  <!-- Start tip frame (ex, ey, ez) -->
+  <line x1="92" y1="242" x2="146" y2="225" stroke="#1c1c1c" stroke-width="2.1" marker-end="url(#arr-k)"/>
+  <line x1="92" y1="242" x2="104" y2="192" stroke="#0b5394" stroke-width="2.1" marker-end="url(#arr-b)"/>
+  <line x1="92" y1="242" x2="54" y2="262" stroke="#2e6b30" stroke-width="1.8"/>
+  <circle cx="92" cy="242" r="4.2" fill="#0b5394"/>
+
+  <text x="128" y="206" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#1c1c1c">t (e_z)</text>
+  <text x="58" y="196" font-family="Georgia, serif" font-size="12" font-weight="600" fill="#0b5394">u(&#952;)</text>
+  <text x="28" y="276" font-family="Georgia, serif" font-size="11.5" fill="#2e6b30">b(&#952;)</text>
+
+  <!-- End tip pose after primitive -->
+  <line x1="218" y1="162" x2="252" y2="122" stroke="#a4450f" stroke-width="2.2" marker-end="url(#arr-o)"/>
+  <circle cx="218" cy="162" r="4.2" fill="#a4450f"/>
+  <text x="227" y="168" font-family="Georgia, serif" font-size="12" fill="#1c1c1c">x_u</text>
+  <text x="108" y="278" font-family="Georgia, serif" font-size="12" fill="#1c1c1c">x_v</text>
+
+  <!-- Roll angle arc indicator -->
+  <path d="M 86,214 A 24 24 0 0 1 101,210" fill="none" stroke="#0b5394" stroke-width="1.5"/>
+  <text x="80" y="210" font-family="Georgia, serif" font-size="11.5" fill="#0b5394">&#952;</text>
+
+  <text x="22" y="316" font-family="Georgia, serif" font-size="11.5" fill="#444444">Duty cycling blends &#954; = 0 and &#954; = &#954;_max</text>
+  <text x="22" y="334" font-family="Georgia, serif" font-size="11.5" fill="#6b6b6b">so effective curvature spans [0, &#954;_max].</text>
+
+  <!-- RIGHT PANEL: Multi-resolution RCS tree navigating around 3D anatomical obstacles -->
+  <!-- Trumpet reachability cone faint outline from start -->
+  <path d="M 352,250 Q 438,246 530,96" fill="none" stroke="#c9c3b5" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <path d="M 352,250 Q 432,262 500,294" fill="none" stroke="#c9c3b5" stroke-width="1.1" stroke-dasharray="3 3"/>
+
+  <!-- Coarse pruned / colliding tree branches (gray) -->
+  <path d="M 352,250 Q 396,246 436,220" fill="none" stroke="#a8a296" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <path d="M 352,250 Q 398,258 446,278" fill="none" stroke="#a8a296" stroke-width="1.4"/>
+  <path d="M 446,278 Q 492,288 536,286" fill="none" stroke="#a8a296" stroke-width="1.2"/>
+  <path d="M 352,250 Q 388,224 416,174" fill="none" stroke="#0b5394" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M 416,174 Q 446,138 492,126" fill="none" stroke="#0b5394" stroke-opacity="0.45" stroke-width="1.4"/>
+  <path d="M 446,278 Q 486,258 518,224" fill="none" stroke="#0b5394" stroke-opacity="0.45" stroke-width="1.4"/>
+
+  <!-- Obstacles with clearance margins -->
+  <!-- Obstacle 1 (central vessel) -->
+  <circle cx="456" cy="212" r="34" fill="none" stroke="#b54337" stroke-opacity="0.4" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <circle cx="456" cy="212" r="26" fill="url(#obs-grad)" stroke="#84271f" stroke-width="1.3"/>
+  <text x="456" y="216" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#ffffff" font-weight="600">vessel 1</text>
+
+  <!-- Obstacle 2 (upper-right vessel) -->
+  <circle cx="536" cy="198" r="28" fill="none" stroke="#b54337" stroke-opacity="0.4" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <circle cx="536" cy="198" r="21" fill="url(#obs-grad)" stroke="#84271f" stroke-width="1.3"/>
+  <text x="536" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#ffffff" font-weight="600">vessel 2</text>
+
+  <!-- Fixed-curvature comparison dashed curve -->
+  <path d="M 352,250 Q 402,268 454,264 Q 512,260 554,238 Q 582,220 584,122" fill="none" stroke="#6c6860" stroke-width="1.7" stroke-dasharray="5 4"/>
+
+  <!-- Optimal RCS* solution path (bold orange) -->
+  <path d="M 352,250 Q 388,224 416,174 Q 446,138 492,126 L 584,122" fill="none" stroke="#a4450f" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Tree knot markers along valid path -->
+  <circle cx="416" cy="174" r="3.4" fill="#faf8f2" stroke="#a4450f" stroke-width="1.8"/>
+  <circle cx="492" cy="126" r="3.4" fill="#faf8f2" stroke="#a4450f" stroke-width="1.8"/>
+
+  <!-- Start entry pose -->
+  <line x1="352" y1="250" x2="386" y2="250" stroke="#0b5394" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <circle cx="352" cy="250" r="4.5" fill="#0b5394"/>
+  <text x="334" y="272" font-family="Georgia, serif" font-size="12" fill="#0b5394">entry</text>
+
+  <!-- Target tolerance ball -->
+  <circle cx="584" cy="122" r="14" fill="#2e6b30" fill-opacity="0.18" stroke="#2e6b30" stroke-width="1.6"/>
+  <circle cx="584" cy="122" r="3.8" fill="#2e6b30"/>
+  <text x="562" y="102" font-family="Georgia, serif" font-size="12" fill="#2e6b30">target (&#964;)</text>
+
+  <!-- Annotations with generous spacing -->
+  <text x="412" y="114" font-family="Georgia, serif" font-size="11.5" fill="#a4450f" font-weight="600">RCS* optimal plan</text>
+  <text x="498" y="282" font-family="Georgia, serif" font-size="11.5" fill="#6c6860">fixed &#954;_max detour</text>
+  <text x="336" y="168" font-family="Georgia, serif" font-size="11.5" fill="#0b5394">refined tree</text>
+
+  <!-- Bottom legend in right panel -->
+  <text x="332" y="316" font-family="Georgia, serif" font-size="11.5" fill="#444444">Coarse primitives expand first; finer (&#8467;, &#952;)</text>
+  <text x="332" y="334" font-family="Georgia, serif" font-size="11.5" fill="#6b6b6b">refinements and direct arcs connect to target.</text>
+</svg>

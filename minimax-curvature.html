@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curves of minimax curvature | Dubins Paths Explorer</title>
+<meta name="description" content="Planar curves of fixed length between two oriented endpoints that minimize the pointwise maximum curvature, with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/minimax-curvature.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Curves of minimax curvature | Dubins Paths Explorer">
+<meta property="og:description" content="Planar curves of fixed length between two oriented endpoints that minimize the pointwise maximum curvature, with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/minimax-curvature.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/minimax-curvature.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A fixed-length minimax-curvature curve of three wide circular arcs between start and goal poses, contrasted with the shorter Dubins path at the same curvature bound.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Curves of minimax curvature | Dubins Paths Explorer">
+<meta name="twitter:description" content="Planar curves of fixed length between two oriented endpoints that minimize the pointwise maximum curvature, with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/minimax-curvature.png">
+<meta name="twitter:image:alt" content="A fixed-length minimax-curvature curve of three wide circular arcs between start and goal poses, contrasted with the shorter Dubins path at the same curvature bound.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/minimax-curvature.html#webpage", "name": "Curves of minimax curvature", "description": "Planar curves of fixed length between two oriented endpoints that minimize the pointwise maximum curvature, with an interactive visualization.", "url": "https://dubinspaths.com/minimax-curvature.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/minimax-curvature.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Curves of minimax curvature", "item": "https://dubinspaths.com/minimax-curvature.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Curves of minimax curvature</h1>
+  <p class="lede">Planar curves of fixed length between two oriented endpoints that minimize the pointwise maximum curvature.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This exchanges the roles in the Dubins problem. The length is fixed, and the largest curvature is minimized.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>In the classical Markov&ndash;Dubins problem, the curvature bound \(a\) is fixed and the path length \(t_f\) is minimized. Interchanging objective and constraint yields the minimax curvature problem (<a href="https://arxiv.org/abs/2404.12574">Kaya, Noakes, and Schrader</a>): given a fixed arc length \(t_f > \|z_f - z_0\|\), initial pose \((x_0, y_0, \theta_0)\), and final pose \((x_f, y_f, \theta_f)\), find a unit-speed curve \(z : [0, t_f] \to \mathbb{R}^2\) that minimizes the \(L^\infty\)-norm of its curvature,</p>
+  <p>$$ \begin{gathered} \min_{a,\, u(\cdot)}\; a \quad \text{subject to} \\ \dot{x} = \cos\theta, \quad \dot{y} = \sin\theta, \quad \dot{\theta} = u, \\ |u(t)| \le a \text{ a.e. on } [0, t_f] \end{gathered} $$</p>
+  <p>with boundary conditions \((x(0), y(0), \theta(0)) = (x_0, y_0, \theta_0)\) and \((x(t_f), y(t_f), \theta(t_f)) = (x_f, y_f, \theta_f)\). Here \(a > 0\) is the unknown curvature bound (equivalently, turning radius \(r = 1/a\)) and \(u(t)\) is the signed curvature.</p>
+  <p>Every Markov&ndash;Dubins shortest path of length \(t_f^*\) for curvature bound \(a^*\) is also a minimax curvature curve of curvature \(a^*\) for fixed length \(t_f = t_f^*\) (Theorem 4 of Kaya, Noakes, and Schrader). The converse does not hold: for a given minimax solution with curvature \(a^*\), the shortest Dubins path with bound \(a^*\) can be strictly shorter than \(t_f\) (Remark 5).</p>
+
+  <h2>2. Method</h2>
+  <p>Applying Pontryagin&rsquo;s maximum principle and geometric elimination arguments, Kaya, Noakes, and Schrader prove that every solution is normal (Lemma 8), has no chattering arcs (Proposition 14 and Remark 15), and consists of at most three segments (Theorem 21):</p>
+  <p>$$ \begin{gathered} \mathrm{CSC}, \quad \mathrm{CCC}, \quad \mathrm{COC}, \quad \mathrm{SOS}, \\ \text{or a substring thereof,} \end{gathered} $$</p>
+  <p>where \(\mathrm{C}\) is a circular arc (left \(\mathrm{L}\) or right \(\mathrm{R}\)), \(\mathrm{S}\) is a straight line segment, \(\mathrm{O}\) is a closed circular loop of length \(2\pi/a\), and all circular arcs share the same curvature \(a\). Unlike Markov&ndash;Dubins paths, minimax curves can include a full loop \(\mathrm{O}\) in two special geometries: collinear aligned poses (\(\mathrm{SOS}\) or \(\mathrm{OS}\), which can be optimal only when \(\|z_f - z_0\| / t_f \le b \approx 0.31997\), Proposition 22), and concyclic poses separated by angle \(\beta \le \pi/2\) with \(t_f = r(\beta + 2\pi)\) (\(\mathrm{COC}\) or \(\mathrm{CO}\), Proposition 24). Moreover, unlike Markov&ndash;Dubins paths, \(\mathrm{CCC}\) solutions can occur on both circle-intersection branches (middle arc either less than or greater than \(\pi\)).</p>
+  <figure class="method-fig"><img src="img/method/minimax-curvature.svg" alt="A fixed-length minimax-curvature curve of three wide circular arcs between start and goal poses, contrasted with the shorter Dubins path at the same curvature bound." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The solid curve minimizes the maximum curvature for a fixed path length by using turns of larger radius; open circles mark the switching points. The dashed curve is the shorter Dubins path at the same curvature bound.</figcaption></figure>
+  <p>In Section 5 of the paper, Kaya, Noakes, and Schrader reduce the infinite-dimensional problem to a six-variable nonlinear program over the concatenation \(\mathrm{L}_{\xi_1}\mathrm{R}_{\xi_2}\mathrm{S}_{\xi_3}\mathrm{L}_{\xi_4}\mathrm{R}_{\xi_5}\) and \(a\), solved with AMPL&ndash;Knitro. Here, because each allowed path type has a closed-form total length \(L(r)\) as a function of turning radius \(r = 1/a\), critical curves are instead found directly by one-dimensional root-finding of \(L(r) = t_f\) across the four \(\mathrm{CSC}\) words, both branches of \(\mathrm{LRL}\) and \(\mathrm{RLR}\), and exact geometric checks for collinear \(\mathrm{SOS}\) and concyclic \(\mathrm{COC}\) loops. Every candidate is verified against the exact endpoint equations, and the candidate with the smallest curvature \(a\) is selected.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers or their heading handles, adjust the fixed curve length \(t_f\), or choose one of the published examples from Section 5.1 of the paper. The selected curve is orange with open circles at switching points, other critical curves are dashed, and the optional dashed dark gray curve shows the shortest Dubins path at the same curvature bound \(a^*\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas" style="touch-action:none;"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset"><span>Example preset</span></label>
+          <select id="preset">
+            <option value="ex1-short">Example 1a: collinear (L = 1.5)</option>
+            <option value="ex1-mid">Example 1b: collinear (L = 3.0)</option>
+            <option value="ex1-loop">Example 1c: collinear loop (L = 5.0)</option>
+            <option value="ex2-60">Example 2a: unit circle (60 deg, loop)</option>
+            <option value="ex2-120">Example 2b: unit circle (120 deg)</option>
+            <option value="ex2-300">Example 2d: unit circle (300 deg)</option>
+            <option value="ex3-08">Example 3a: general poses (L = 0.8)</option>
+            <option value="ex3-13" selected>Example 3b: general poses (L = 1.3)</option>
+            <option value="ex3-20">Example 3c: general poses (L = 2.0)</option>
+            <option value="ex3-25">Example 3d: general poses (L = 2.5)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Fixed length \(t_f\)</span> <span class="val" id="tf-val"></span></label>
+          <input type="range" id="tf-slider" min="0.6" max="8" step="0.005" value="1.3">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-critical" checked> <span>Show other critical curves</span></label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-dubins"> <span>Show shortest Dubins path at \(a^*\)</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">curvature \(a^*\): <span id="curv-out">&ndash;</span></div>
+          <div>turning radius \(r^*\): <span id="rad-out">&ndash;</span></div>
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div>segments: <span id="seg-out">&ndash;</span></div>
+          <div>endpoint distance: <span id="dist-out">&ndash;</span></div>
+          <div>Dubins at \(a^*\): <span id="dubins-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label><span>Critical curves found (select to inspect)</span></label>
+          <div id="cand-list" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset preset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words" style="position:relative">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Allowed path types</td><td>\(\mathrm{CSC}\), \(\mathrm{CCC}\), \(\mathrm{COC}\), \(\mathrm{SOS}\) and substrings</td><td>Kaya, Noakes, and Schrader, Theorem 21</td></tr>
+    <tr><td>Length constraint</td><td>\(t_f > \|z_f - z_0\|\)</td><td>Kaya, Noakes, and Schrader, Assumption 1</td></tr>
+    <tr><td>Collinear loop threshold \(b\)</td><td>\(b \approx 0.31997\) (\(1/b \approx 3.12532\))</td><td>Kaya, Noakes, and Schrader, Prop. 22 and Sec. 5.1.1</td></tr>
+    <tr><td>Concyclic loop angle bound</td><td>\(\beta \le \pi/2\) with \(t_f = r(\beta + 2\pi)\)</td><td>Kaya, Noakes, and Schrader, Prop. 24</td></tr>
+    <tr><td>Radius scan range and grid</td><td>\(r \in [10^{-5} t_f,\, 10^{4} t_f]\), \(1800\) points</td><td>chosen for this page</td></tr>
+    <tr><td>Published example poses</td><td>Examples 1, 2, and 3</td><td>Kaya, Noakes, and Schrader, Sec. 5.1</td></tr>
+  </table>
+
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">C. Y. Kaya, L. Noakes, and P. Schrader, &ldquo;Curves of Minimax Curvature,&rdquo; <em>SIAM Journal on Control and Optimization</em>, vol. 64, no. 6, pp. 4199&ndash;4227, 2026. <a href="https://doi.org/10.1137/24M1657110" target="_blank" rel="noopener">doi:10.1137/24M1657110</a> (<a href="https://arxiv.org/abs/2404.12574" target="_blank" rel="noopener">arXiv:2404.12574</a>).</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/minimax-curvature.js?v=20261226v"></script>
+<script src="js/minimax-curvature-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

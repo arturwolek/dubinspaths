@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multispeed Dubins | Dubins Paths Explorer</title>
+<meta name="description" content="The generalized multispeed Dubins motion model, in which each segment of a Dubins path has its own speed, with an interactive visualization and a reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/multispeed.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multispeed Dubins | Dubins Paths Explorer">
+<meta property="og:description" content="The generalized multispeed Dubins motion model, in which each segment of a Dubins path has its own speed, with an interactive visualization and a reference.">
+<meta property="og:url" content="https://dubinspaths.com/multispeed.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/multispeed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A multispeed path with two slow turns and a fast straight segment, compared with a longer full-speed Dubins path.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multispeed Dubins | Dubins Paths Explorer">
+<meta name="twitter:description" content="The generalized multispeed Dubins motion model, in which each segment of a Dubins path has its own speed, with an interactive visualization and a reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/multispeed.png">
+<meta name="twitter:image:alt" content="A multispeed path with two slow turns and a fast straight segment, compared with a longer full-speed Dubins path.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/multispeed.html#webpage", "name": "Multispeed Dubins", "description": "The generalized multispeed Dubins motion model, in which each segment of a Dubins path has its own speed, with an interactive visualization and a reference.", "url": "https://dubinspaths.com/multispeed.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/multispeed.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Multispeed Dubins", "item": "https://dubinspaths.com/multispeed.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Multispeed Dubins</h1>
+  <p class="lede">Dubins paths in which each segment is flown or driven at its own constant speed, ranked by travel time.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a Dubins path in which each segment has its own speed, and therefore its own turn radius.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a forward-moving vehicle whose speed \(v\) can be chosen between two limits,</p>
+  <p>$$ \begin{gathered} \frac{dx}{dt} = v\cos\theta, \quad \frac{dy}{dt} = v\sin\theta, \quad \frac{d\theta}{dt} = \omega, \\ v_{\min} \le v \le v_{\max}, \quad |\omega| \le \omega_{\max} \end{gathered} $$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, and \(\omega\) is the turn rate. A turn at speed \(v\) and turn rate \(\omega_{\max}\) has radius \(v/\omega_{\max}\). Thus, a slower turn is tighter. Example applications include ground robots, survey vehicles, and small uncrewed aircraft.</p>
+
+  <h2>2. Method</h2>
+  <p>The generalized multispeed Dubins motion model (GMDM) of Wilson, Gupta, and Wettergren keeps the six Dubins words and assigns a constant speed to each of the three segments. The segment durations are given in closed form. The speeds are taken from \(k\) uniformly spaced values between \(v_{\min}\) and \(v_{\max}\), all combinations are evaluated, and the fastest feasible path is selected. With \(k = 1\), the model reduces to the Dubins car at \(v_{\max}\).</p>
+  <figure class="method-fig"><img src="img/method/multispeed.svg" alt="A multispeed path with two slow turns and a fast straight segment, compared with a longer full-speed Dubins path." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Slow turns have a smaller radius. In this example, the multispeed path takes less than half the time of the Dubins path at full speed.</figcaption></figure>
+  <p>Following the reduced set in the paper, the straight segment is always at \(v_{\max}\), which gives \(2k^3 + 4k^2\) combinations (32 for \(k = 2\)). The model is not guaranteed to give the time-optimal path of a variable-speed vehicle, because a path is limited to three segments. Time-optimal paths with more segments are treated on the <a href="variable-speed.html">variable-speed Dubins</a> page.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. The selected path is orange, a pale band marks the parts below \(v_{\max}\), and the dashed gray path is the Dubins path at \(v_{\max}\). In a path name, \(+\) denotes \(v_{\max}\) and \(-\) denotes \(v_{\min}\) (for \(k = 2\)).</p>
+  <p class="hint">Each combination of word and speeds is solved in closed form, and the combinations are sorted by travel time. The canvas spans \(\pm 6\) m.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(v_{\max} = 1\) m/s, \(\omega_{\max} = 1\) rad/s, and \(v_{\min} = 0.3\) m/s, with \(k = 2\) speeds.</li>
+    </ul>
+    <div><strong>Source:</strong> Wilson, Gupta, and Wettergren, Sec. V of the journal article (Sec. IV, p. 7 of the arXiv preprint). The start and goal were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum speed \(v_{\min}\) (m/s)</span> <span class="val" id="vmin-val"></span></label>
+          <input type="range" id="vmin" data-key="vmin" min="0.05" max="0.95" step="0.01" value="0.3">
+        </div>
+        <div class="control">
+          <label><span>Number of speeds \(k\)</span></label>
+          <select id="speeds">
+            <option value="1">1 (Dubins)</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-dubins" checked> Show Dubins path</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show all candidates</label>
+        </div>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">travel time: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;">Dubins: <span id="dubins-out">&ndash;</span></div>
+          <div>feasible candidates: <span id="count-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Adapted unofficially from <a href="https://github.com/LinksLabUConn/GMDM">GMDM</a> (MIT).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. P. Wilson, S. Gupta, and T. A. Wettergren, &ldquo;Generalized multispeed Dubins motion model,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 41, pp. 2861&ndash;2878, 2025. <a href="https://doi.org/10.1109/TRO.2025.3554436">doi:10.1109/TRO.2025.3554436</a> (<a href="https://arxiv.org/abs/2402.01122">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/multispeed.js?v=20261226v"></script>
+<script src="js/multispeed-app.js?v=20261225q"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

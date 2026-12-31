@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrival timing: path lengthening | Dubins Paths Explorer</title>
+<meta name="description" content="Simultaneous arrival of several Dubins vehicles by path lengthening and speed selection, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/cooperative-timing.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arrival timing: path lengthening | Dubins Paths Explorer">
+<meta property="og:description" content="Simultaneous arrival of several Dubins vehicles by path lengthening and speed selection, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/cooperative-timing.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/cooperative-timing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One vehicle flies a straight path while a second vehicle adds a detour to a shorter straight path">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrival timing: path lengthening | Dubins Paths Explorer">
+<meta name="twitter:description" content="Simultaneous arrival of several Dubins vehicles by path lengthening and speed selection, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/cooperative-timing.png">
+<meta name="twitter:image:alt" content="One vehicle flies a straight path while a second vehicle adds a detour to a shorter straight path">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/cooperative-timing.html#webpage", "name": "Arrival timing: path lengthening", "description": "Simultaneous arrival of several Dubins vehicles by path lengthening and speed selection, with an interactive visualization and references.", "url": "https://dubinspaths.com/cooperative-timing.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/cooperative-timing.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Arrival timing: path lengthening", "item": "https://dubinspaths.com/cooperative-timing.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Arrival timing: path lengthening</h1>
+  <p class="lede">Several Dubins vehicles with different start and goal poses that arrive at the same time.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Dubins paths give the shortest length for each vehicle, and the paths are then lengthened or slowed so that all vehicles arrive together.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider \(N\) vehicles in the plane. Vehicle \(i\) has position \((x_i, y_i)\), heading \(\theta_i\), constant speed \(v_i\), and turning radius no smaller than \(r\),</p>
+  <p>$$\begin{gathered} dx_i/dt = v_i \cos\theta_i, \quad dy_i/dt = v_i \sin\theta_i, \\ |d\theta_i/dt| \le v_i/r, \quad v_{\min} \le v_i \le 1 \end{gathered}$$</p>
+  <p>where \(v_{\min}\) is the smallest allowed speed and the largest speed is one. Suppose that each vehicle has a given start pose and goal pose. The objective is to find one arrival time \(T\) and, for each vehicle, a path of length \(\ell_i = v_i T\). Example applications include fixed-wing aircraft entering a survey formation or arriving together at a delivery or sampling site. The minimum turning radius is the same at all speeds, and collisions between vehicles are not considered.</p>
+
+  <h2>2. Method</h2>
+  <p>The shortest (Dubins) path of vehicle \(i\) has length \(\ell_{m,i}\). Vehicles with a shorter path must slow down, fly a longer path, or both. A longer path does not exist for every length. Chen, Wang, and Shi show that every length of at least \(\ell_m\) is reachable, except possibly when the shortest path is a turn, straight, turn (CSC) path for which (i) both turns are less than \(\pi\), (ii) the straight segment is shorter than \(4r\), and (iii) for each turn direction, the centers of the start and goal turning circles are closer than \(4r\). In that case the reachable lengths are</p>
+  <p>$$[\ell_m, \ell_1] \cup [\ell_2, \infty)$$</p>
+  <p>where \(\ell_1\) is the longer of the two three-turn (CCC) paths whose middle arc is less than \(\pi\), and \(\ell_2\) is the smallest of \(\ell_m + 2\pi r\), the lengths of the other CSC paths, and the lengths of the CCC paths whose middle arc exceeds \(\pi\). (If \(\ell_1 \ge \ell_2\), every length is reachable.) That is, a path slightly longer than the shortest one may exist while a somewhat longer one does not.</p>
+  <figure class="method-fig"><img src="img/method/cooperative-timing.svg" alt="One vehicle flies a straight path while a second vehicle adds a detour to a shorter straight path" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Vehicle 2 has the shorter of the two shortest paths. Its path is lengthened to match that of vehicle 1, and so both arrive at the same time at the same speed.</figcaption></figure>
+  <p>The visualization offers three ways to lengthen a path:</p>
+  <ul>
+    <li><strong>Exact lengthening.</strong> The reachable set above determines the earliest time that every vehicle can achieve. Paths of the required length are built by adding straight segments at two points with opposite headings, bending a long straight segment, or moving a turning circle into the path. Additional path families are used for the remaining cases.</li>
+    <li><strong>Larger turning radius.</strong> All turns of a vehicle use a radius \(\rho \ge r\) found by bisection, following the radius-adjustment mechanism of <a href="https://doi.org/10.2514/6.2005-5827">Shanmugavel et al.</a> (without their inter-vehicle separation constraint).</li>
+    <li><strong>Straight extensions.</strong> Straight segments are added before the path, after it, or both (split equally), and the Dubins path between them is recomputed. This is one of the two path-fitting strategies of <a href="https://www.imavs.org/pdf/imav.2026.22">Feurgard et al.</a>; their full fleet planner combines both radius increase and straight extensions across the six Dubins types plus single-turn SLS and SRS paths, then solves a 0-1 integer linear program to enforce pairwise separation.</li>
+  </ul>
+  <p>The earliest feasible arrival time is selected. Each vehicle then takes a path of length at least \(v_{\min}T\), as short as the chosen method provides, and its speed is \(\ell_i/T\). With \(v_{\min} = 1\), the timing is achieved by path length alone. For the last two methods the arrival time is found by an upward search from the largest \(\ell_{m,i}\), and it may be later than with exact lengthening.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a <strong>start</strong> or <strong>goal</strong> marker to move it, and drag the small handle to change its heading. Select Play to animate the vehicles along their paths. The case B and case C examples each contain one vehicle with an unreachable interval of lengths.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Three vehicles, turn radius \(1\), and speeds from \(v_{\min} = 1\) to \(v_{\max} = 1\).</li>
+    </ul>
+    <div><strong>Source:</strong> Default line formation chosen for this site; triangle-formation cases A&ndash;C from Chen, Wang, and Shi (2023), Sec. 4.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <div class="control">
+          <label>Time <span class="val" id="time-val">&ndash;</span></label>
+          <input type="range" id="time" min="0" max="1000" step="1" value="1000">
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Example</label>
+          <select id="preset">
+            <option value="line">Line formation</option>
+            <option value="caseA">Triangle formation, case A</option>
+            <option value="caseB">Triangle formation, case B</option>
+            <option value="caseC">Triangle formation, case C</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="method">Lengthening method</label>
+          <select id="method">
+            <option value="exact">Exact lengthening</option>
+            <option value="radius">Larger turning radius</option>
+            <option value="straight">Straight extensions</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="n">Vehicles <span class="val" id="n-val">3</span></label>
+          <input type="range" id="n" min="2" max="6" step="1" value="3">
+        </div>
+        <div class="control">
+          <label for="radius">Turning radius <span class="val" id="radius-val">1.00</span></label>
+          <input type="range" id="radius" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label for="vmin">Smallest speed <span class="val" id="vmin-val">1.00</span></label>
+          <input type="range" id="vmin" min="0.4" max="1" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-shortest" checked> Show shortest paths (dashed)</label>
+        </div>
+        <div class="readout">
+          <div class="len">arrival time: <span id="len-out">&ndash;</span></div>
+          <div>smallest separation: <span id="sep-out">&ndash;</span></div>
+          <div id="veh-out" style="margin-top:6px;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn">Play</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The largest speed is one unit. The smallest separation is the closest distance between any two vehicles during the motion, and it is reported but not enforced.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/enacuavlab/DubinsFleetPlanner">DubinsFleetPlanner by Feurgard et al.</a> (GPL-3.0). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">Z. Chen, K. Wang, and H. Shi, &ldquo;Elongation of curvature-bounded path,&rdquo; <em>Automatica</em>, vol. 151, art. 110936, 2023. <a href="https://doi.org/10.1016/j.automatica.2023.110936">doi:10.1016/j.automatica.2023.110936</a> (preprint: <a href="https://arxiv.org/abs/2109.02125">arXiv:2109.02125</a>)</div></li>
+    <li><div class="cite">M. Feurgard, G. Hattenberger, N. Durand, and S. Lacroix, &ldquo;Safe synchronous path planning for a fleet of fixed-wing constant speed aircraft,&rdquo; <em>17th International Micro Air Vehicle Conference and Competition</em>, IMAV2026-22, 2026. <a href="https://www.imavs.org/pdf/imav.2026.22">PDF</a></div></li>
+    <li><div class="cite">M. Shanmugavel, A. Tsourdos, R. Zbikowski, and B. White, &ldquo;Path planning of multiple UAVs using Dubins sets,&rdquo; <em>AIAA Guidance, Navigation, and Control Conference</em>, 2005. <a href="https://doi.org/10.2514/6.2005-5827">doi:10.2514/6.2005-5827</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/cooperative-timing.js?v=20261227c"></script>
+<script src="js/cooperative-timing-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

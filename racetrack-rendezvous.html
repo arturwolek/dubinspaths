@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rendezvous with a point moving on a racetrack | Dubins Paths Explorer</title>
+<meta name="description" content="Earliest Dubins path rendezvous with a point moving on a racetrack path, with an interactive animation and a reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/racetrack-rendezvous.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rendezvous with a point moving on a racetrack | Dubins Paths Explorer">
+<meta property="og:description" content="Earliest Dubins path rendezvous with a point moving on a racetrack path, with an interactive animation and a reference.">
+<meta property="og:url" content="https://dubinspaths.com/racetrack-rendezvous.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/racetrack-rendezvous.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Dubins car path meeting a point that moves on a racetrack">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rendezvous with a point moving on a racetrack | Dubins Paths Explorer">
+<meta name="twitter:description" content="Earliest Dubins path rendezvous with a point moving on a racetrack path, with an interactive animation and a reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/racetrack-rendezvous.png">
+<meta name="twitter:image:alt" content="A Dubins car path meeting a point that moves on a racetrack">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/racetrack-rendezvous.html#webpage", "name": "Rendezvous with a point moving on a racetrack", "description": "Earliest Dubins path rendezvous with a point moving on a racetrack path, with an interactive animation and a reference.", "url": "https://dubinspaths.com/racetrack-rendezvous.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/racetrack-rendezvous.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Rendezvous with a point moving on a racetrack", "item": "https://dubinspaths.com/racetrack-rendezvous.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Rendezvous with a point moving on a racetrack</h1>
+  <p class="lede">The earliest time at which a Dubins car can meet a point that moves on a racetrack path, with the same heading as the motion of the point.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car must meet a point that moves on a racetrack.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>Consider a Dubins car with unit speed and minimum turning radius \(r\), and a point that moves with constant speed \(v\) on a racetrack made of two straight segments of length \(\ell\) and two semicircles of radius \(\rho\). Let \(\mathbf{q}(t)\) denote the pose (position and heading) of the point at time \(t\). The problem is to find the smallest time \(t\) at which the car can reach \(\mathbf{q}(t)\). An example is a robot that takes the place of another robot on a monitoring loop.</p>
+
+  <h2>2. Method</h2>
+  <p>Let \(L_w(t)\) denote the length of the Dubins path of word \(w\) from the start to \(\mathbf{q}(t)\). Since the car has unit speed, a rendezvous with one of the six words requires</p>
+  <p>$$L_w(t) = t.$$</p>
+  <figure class="method-fig"><img src="img/method/racetrack-rendezvous.svg" alt="A Dubins car path meeting a point that moves on a racetrack" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The car and the point reach the meeting pose at the same time. Because the car has unit speed, the length of its path equals that time.</figcaption></figure>
+  <p>Manyam and Casbeer (2020) assume that every point of the racetrack is more than four turning radii from the start (the \(4r\) condition). Then only the four paths of type circular arc, straight segment, circular arc (CSC) are needed, the shortest of them, with length \(D(t)\), varies continuously along the track, and the shortest interception path is a Dubins path, so the meeting time is</p>
+  <p>$$ t^{*} = \min\{\, t \ge 0 : D(t) = t \,\}. $$</p>
+  <p>The paper searches the straight segments and semicircles one after another, splitting each at the extrema of the difference in arrival times and applying bisection. Equivalently, under the \(4r\) condition the shortest CSC length satisfies the Lipschitz bound \(|\dot D| \le K = v(1 + 2r/\rho)\), so marching forward from \(t = 0\) with step \((D(t) - t)/(1 + K)\) cannot pass the first root and converges monotonically to \(t^*\). When the \(4r\) condition does not hold, all six Dubins words are scanned and bisected to locate a feasible rendezvous time \(L_w(t) = t\).</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it and drag its small handle to change the heading. Drag the <strong>center</strong> marker to move the racetrack. The car (blue) and the point (green) move to the rendezvous.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Car speed \(1\) and turn radius \(r = 0.75\).</li>
+      <li>Racetrack straight length \(\ell = 4\), semicircle radius \(\rho = 1.5\), point speed \(v = 0.5\), counterclockwise.</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+<div class="control">
+<label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+<input type="range" id="radius" data-key="r" min="0.3" max="2" step="0.01" value="0.75">
+</div>
+<div class="control">
+<label><span>Straight segment length \(\ell\)</span> <span class="val" id="straight-val"></span></label>
+<input type="range" id="straight" data-key="ell" min="0" max="5" step="0.01" value="4">
+</div>
+<div class="control">
+<label><span>Turn radius of the racetrack \(\rho\)</span> <span class="val" id="rho-val"></span></label>
+<input type="range" id="rho" data-key="rho" min="0.5" max="2.5" step="0.01" value="1.5">
+</div>
+<div class="control">
+<label><span>Speed of the point \(v\)</span> <span class="val" id="speed-val"></span></label>
+<input type="range" id="speed" data-key="v" min="0.05" max="1.5" step="0.01" value="0.5">
+</div>
+<div class="control">
+<label><span>Orientation of the racetrack (degrees)</span> <span class="val" id="rotation-val"></span></label>
+<input type="range" id="rotation" min="-90" max="90" step="1" value="0">
+</div>
+<div class="control">
+<label><span>Position of the point at \(t = 0\) (percent of a lap)</span> <span class="val" id="phase-val"></span></label>
+<input type="range" id="phase" min="0" max="100" step="1" value="0">
+</div>
+<div class="control">
+<label for="direction">Direction of the point</label>
+<select id="direction"><option value="-1">clockwise</option><option value="1" selected>counterclockwise</option></select>
+</div>
+<div class="control"><label><input type="checkbox" id="animate" checked> Animate</label></div>
+<div class="readout">
+<div>path: <span class="word" id="word-out">&ndash;</span></div>
+<div class="len">rendezvous time \(t\): <span id="len-out">&ndash;</span></div>
+<div>separation condition: <span id="sep-out">&ndash;</span></div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="paper1-btn">Case study 1</button> <button class="btn secondary" id="paper2-btn">Case study 2</button> <button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. G. Manyam and D. W. Casbeer, &ldquo;Intercepting a target moving on a racetrack path,&rdquo; <em>International Conference on Unmanned Aircraft Systems (ICUAS)</em>, pp. 799&ndash;806, 2020. <a href="https://doi.org/10.1109/icuas48674.2020.9214023">doi:10.1109/icuas48674.2020.9214023</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/racetrack-rendezvous.js?v=20261226n"></script>
+<script src="js/racetrack-rendezvous-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

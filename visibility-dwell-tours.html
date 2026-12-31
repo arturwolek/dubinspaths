@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins tours with visibility annuli and dwell-time loiters | Dubins Paths Explorer</title>
+<meta name="description" content="Multi-objective Generalized TSP tours for a fixed-wing UAV observing ground targets under tilt, azimuth, 360-degree view, and integer dwell-loop constraints (Peters et al., 2019), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/visibility-dwell-tours.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins tours with visibility annuli and dwell-time loiters | Dubins Paths Explorer">
+<meta property="og:description" content="Multi-objective Generalized TSP tours for a fixed-wing UAV observing ground targets under tilt, azimuth, 360-degree view, and integer dwell-loop constraints (Peters et al., 2019), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/visibility-dwell-tours.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/visibility-dwell-tours.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Closed Dubins tour visiting target visibility annuli and annular sectors with concentric and off-center dwell loops">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins tours with visibility annuli and dwell-time loiters | Dubins Paths Explorer">
+<meta name="twitter:description" content="Multi-objective Generalized TSP tours for a fixed-wing UAV observing ground targets under tilt, azimuth, 360-degree view, and integer dwell-loop constraints (Peters et al., 2019), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/visibility-dwell-tours.png">
+<meta name="twitter:image:alt" content="Closed Dubins tour visiting target visibility annuli and annular sectors with concentric and off-center dwell loops">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/visibility-dwell-tours.html#webpage", "name": "Dubins tours with visibility annuli and dwell-time loiters", "description": "Multi-objective Generalized TSP tours for a fixed-wing UAV observing ground targets under tilt, azimuth, 360-degree view, and integer dwell-loop constraints (Peters et al., 2019), with an interactive visualization.", "url": "https://dubinspaths.com/visibility-dwell-tours.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/visibility-dwell-tours.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins tours with visibility annuli and dwell-time loiters", "item": "https://dubinspaths.com/visibility-dwell-tours.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins tours with visibility annuli and dwell-time loiters</h1>
+  <p class="lede">Multi-objective Generalized TSP tours for a fixed-wing UAV observing ground targets under camera tilt, azimuth sector, full \(360^\circ\) view, and integer dwell-loop constraints.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins vehicle plans a tour that observes each target from a suitable region.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a fixed-wing unmanned aerial vehicle (UAV) with a gimbaled camera flying in level planar motion at fixed altitude \(a\), constant forward speed \(s\), and minimum turning radius \(r\), starting from an initial configuration \(\mathbf{v}_0 = (x_0, y_0, h_0) \in \mathbb{R}^2 \times [0, 2\pi)\). The vehicle obeys the planar Dubins kinematics</p>
+  <p>$$ \dot{x} = s\cos h, \qquad \dot{y} = s\sin h, \qquad \dot{h} = s\kappa, \qquad |\kappa| \le \frac{1}{r}. $$</p>
+  <p>Following Peters, Surana, Taylor, Turpin, and Bullo (2019), each of \(M\) stationary ground targets \(T_j\) is specified by its ground-plane position \(\mathbf{t}_j \in \mathbb{R}^2\), a viewing behavior \(\mathrm{BEH}_j \in \{\mathrm{ANY}, \mathrm{ANGLE}, \mathrm{FULL}\}\), camera tilt tolerances \([\phi_j^T - \Delta_j^T, \phi_j^T + \Delta_j^T] \subset (0, \pi/2]\), azimuth tolerances \([\phi_j^A - \Delta_j^A, \phi_j^A + \Delta_j^A]\) (when \(\mathrm{BEH}_j = \mathrm{ANGLE}\)), and an integer dwell-loop count \(\tau_j \in \mathbb{Z}_{\ge 0}\). By Algorithm 1 of Peters et al. (2019), the visibility region \(\mathrm{VIS}_j \subset \mathbb{R}^2\) has radial limits</p>
+  <p>$$ r_{\min,j} = \frac{a}{\tan(\phi_j^T + \Delta_j^T)}, \qquad r_{\max,j} = \frac{a}{\tan(\phi_j^T - \Delta_j^T)}, $$</p>
+  <p>forming a full annulus when \(\mathrm{BEH}_j \in \{\mathrm{ANY}, \mathrm{FULL}\}\) and an annular sector when \(\mathrm{BEH}_j = \mathrm{ANGLE}\). If \(\tau_j = 0\), the UAV images \(T_j\) by passing through any point in \(\mathrm{VIS}_j\). If \(\tau_j &gt; 0\) and \(\mathrm{BEH}_j = \mathrm{FULL}\), the UAV executes \(\tau_j\) full circular loops centered on \(\mathbf{t}_j\) at constant radius \(\rho \in [\max(r, r_{\min,j}), r_{\max,j}]\). If \(\tau_j &gt; 0\) and \(\mathrm{BEH}_j \in \{\mathrm{ANY}, \mathrm{ANGLE}\}\), the UAV executes \(\tau_j\) full circles of radius \(r\) about a pivot point chosen so the entire orbit lies inside \(\mathrm{VIS}_j\).</p>
+  <p>The mission seeks an initial maneuver from \(\mathbf{v}_0\) to the first target configuration \(\mathbf{v}_1\) followed by a repeatable closed surveillance tour through all \(M\) targets. Peters et al. (2019) handle the trade-off between closed trajectory time and initial arrival delay via \(\epsilon\)-constraint scalarization (Problem 1):</p>
+  <p>$$ \min \; T_{\mathrm{closed}} \qquad \text{subject to} \qquad T_{\mathrm{init}}(\mathbf{v}_0, \mathbf{v}_1) \le \epsilon. $$</p>
+
+  <h2>2. Method</h2>
+  <p>The computation follows Algorithms 1 through 5 of Peters et al. (2019):</p>
+  <ol>
+    <li><strong>Visibility regions (Algorithm 1):</strong> Construct the annulus or annular sector \(\mathrm{VIS}_j\) from altitude \(a\), tilt bounds \([\phi_j^T \pm \Delta_j^T]\), and azimuth bounds \([\phi_j^A \pm \Delta_j^A]\).</li>
+    <li><strong>Configuration-space sampling (Algorithm 2):</strong> Sample each valid dwell-loop manifold \(\mathrm{DWL}_j \subset \mathrm{VIS}_j \times [0, 2\pi)\), where each sample \(\mathbf{v} = (\mathbf{x}, h)\) is tangent to a valid circular dwell orbit (concentric about \(\mathbf{t}_j\) for \(\mathrm{FULL}\), or an off-center radius-\(r\) pivot circle wholly inside \(\mathrm{VIS}_j\) for \(\mathrm{ANY}\) and \(\mathrm{ANGLE}\)) and therefore acts as both entry and exit pose of its \(\tau_j\)-loop maneuver.</li>
+    <li><strong>Augmented directed graph (Algorithm 3):</strong> Connect every pair of samples across distinct targets with directed weight equal to source dwell time plus shortest Dubins transit time,
+    $$ W(\mathbf{v}_{k_1}, \mathbf{v}_{k_2}) = T_{\mathrm{dwell}}(\mathbf{v}_{k_1}) + \frac{L_{\mathrm{Dubins}}(\mathbf{v}_{k_1}, \mathbf{v}_{k_2};\, r)}{s}, $$
+    and connect \(\mathbf{v}_0\) to each \(\mathbf{v} \in V\) with weight \(W(\mathbf{v}_0, \mathbf{v}) = L_{\mathrm{Dubins}}(\mathbf{v}_0, \mathbf{v}; r) / s\).</li>
+    <li><strong>\(\epsilon\)-constraint GTSP and route recovery (Algorithms 4 and 5):</strong> Filter the reachable set \(\mathrm{INL}_\epsilon = \{\mathbf{v} \in V : W(\mathbf{v}_0, \mathbf{v}) \le \epsilon\}\), restrict a candidate starting target \(T_{\hat{\jmath}}\) to \(\mathrm{INL}^* \subseteq \mathrm{INL}_\epsilon \cap V_{\hat{\jmath}}\), solve the resulting GTSP over all \(M\) clusters (Peters et al. transform the GTSP to an ATSP via Noon&ndash;Bean and apply Lin&ndash;Kernighan; on this page, each reachable starting target is tested, the GTSP is solved exactly by Held&ndash;Karp bitmask dynamic programming, and each chosen dwell configuration is refined continuously inside its \(\mathrm{DWL}_j\) manifold while enforcing \(W(\mathbf{v}_0, \mathbf{v}_1) \le \epsilon\)), circular-shift to start at \(\mathbf{v}_1 \in \mathrm{INL}_\epsilon\), and recover the full route \(\mathbf{v}_0 \to \mathbf{v}_1 \to \dots \to \mathbf{v}_M \to \mathbf{v}_1\) with all \(\tau_j\) dwell orbits appended.</li>
+  </ol>
+  <figure class="method-fig"><img src="img/method/visibility-dwell-tours.svg" alt="Closed Dubins tour visiting target visibility regions with concentric and off-center dwell loops." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The route combines an initial Dubins transit from \(\mathbf{v}_0\) to \(\mathbf{v}_1\) (bounded by \(\epsilon\)) with a repeatable closed tour executing concentric \(\mathrm{FULL}\) orbits and off-center radius-\(r\) pivot loops inside \(\mathrm{ANY}\) and \(\mathrm{ANGLE}\) visibility regions.</figcaption></figure>
+  <p>For related planners, see <a href="dtspn.html">Dubins TSP with neighborhoods</a> for disk tours, <a href="orbiting-dtsp.html">orbiting Dubins TSP</a> for shared-orbit side-looking inspection, and <a href="dubins-airplane-tsp.html">Dubins airplane inspection tour</a> for 3D visibility volumes with occlusion.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>The default preset uses the data of Table 1 and Section 5.1 of Peters et al. (2019) (\(r = 750\,\mathrm{m}, a = 1000\,\mathrm{m}, s = 39\,\mathrm{m/s}\)). Drag any target \(T_j\) or the initial UAV configuration \(\mathbf{v}_0\) to move it. Drag the \(\epsilon\) slider to trade initial arrival delay against closed tour time along the Pareto front below (tightening \(\epsilon\) below \(100\,\mathrm{s}\) forces the UAV onto an outer orbit of \(T_3\), sharply increasing its three-loop dwell time). Toggle <strong>Compare Sec. 5.2 greedy baseline</strong> to observe why incremental nearest-neighbor selection degrades on \(\mathrm{FULL}\) targets with multiple loops.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile-canvas" style="display:block;width:100%;height:192px;margin-top:10px;border:1px solid var(--panel-border);border-radius:2px;" aria-label="Pareto front of closed trajectory time versus initial maneuver bound epsilon"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+        </div>
+        <div class="control">
+          <label for="preset">Mission preset</label>
+          <select id="preset">
+            <option value="peters-table1" selected>Peters et al. (2019), Table 1</option>
+            <option value="all-full-360">5-target 360-deg inspection (all FULL)</option>
+            <option value="mixed-sectors">5-target directional sectors</option>
+            <option value="zero-dwell-sectors">5-target zero-dwell sectors</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Initial bound \(\epsilon\)</span> <span class="val" id="eps-val"></span></label>
+          <input type="range" id="eps" min="55" max="210" step="5" value="110">
+        </div>
+        <div class="control">
+          <label><span>Min. turning radius \(r\)</span> <span class="val" id="turn-radius-val"></span></label>
+          <input type="range" id="turn-radius" min="450" max="950" step="25" value="750">
+        </div>
+        <div class="control">
+          <label><span>Tilt tolerance \(\Delta^T\)</span> <span class="val" id="delta-t-val"></span></label>
+          <input type="range" id="delta-t" min="16" max="28" step="0.5" value="22.5">
+        </div>
+        <div class="control">
+          <label><span>Extra dwell loops \(\Delta\tau\)</span> <span class="val" id="extra-loops-val"></span></label>
+          <input type="range" id="extra-loops" min="-1" max="3" step="1" value="0">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="compare-greedy"> <span>Compare Sec. 5.2 greedy baseline</span></label>
+        </div>
+        <div class="control">
+          <label><span>Mission time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-slider" min="0" max="2000" step="1" value="0">
+        </div>
+        <div class="readout">
+          <div class="len">closed tour time: <span id="closed-out">&ndash;</span></div>
+          <div>initial maneuver: <span id="init-out">&ndash;</span></div>
+          <div>breakdown: <span id="breakdown-out">&ndash;</span></div>
+          <div>visibility radii: <span id="annulus-out">&ndash;</span></div>
+          <div>greedy comparison: <span id="baseline-out">&ndash;</span></div>
+          <div>constraint check: <span id="check-out">&ndash;</span></div>
+          <div>visit order: <span id="order-out">&ndash;</span></div>
+          <div>aircraft: <span id="veh-out">&ndash;</span></div>
+          <div>compute: <span id="solve-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">Fixed altitude \(a = 1000\,\mathrm{m}\), constant speed \(s = 39\,\mathrm{m/s}\), nominal tilt \(\phi^T = 45^\circ\). Target labels show \(\mathrm{BEH}_j\,(\tau_j)\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters (Table 1 benchmark)</h3>
+  <div style="overflow-x:auto;max-width:100%;">
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Altitude \(a\), speed \(s\), radius \(r\)</td><td>\(1000\,\mathrm{m}\), \(39\,\mathrm{m/s}\), \(750\,\mathrm{m}\)</td><td>Peters et al. (2019), Sec. 5.1</td></tr>
+    <tr><td>Initial configuration \(\mathbf{v}_0\)</td><td>\(((-2500, 500)\,\mathrm{m},\, 0)\)</td><td>Peters et al. (2019), Sec. 5.1</td></tr>
+    <tr><td>Tilt interval \([\phi^T - \Delta^T, \phi^T + \Delta^T]\)</td><td>\([\pi/8, 3\pi/8]\) (\(r_{\min} = 414.2\,\mathrm{m}, r_{\max} = 2414.2\,\mathrm{m}\))</td><td>Peters et al. (2019), Table 1</td></tr>
+    <tr><td>Targets \(T_1, \dots, T_5\)</td><td>\(\mathrm{FULL}(2)\), \(\mathrm{ANGLE}(1)[\pi/4, 3\pi/4]\), \(\mathrm{FULL}(3)\), \(\mathrm{ANY}(1)\), \(\mathrm{ANGLE}(0)[3\pi/2, 2\pi]\)</td><td>Peters et al. (2019), Table 1</td></tr>
+    <tr><td>GTSP &amp; Pareto solver</td><td>Exact Held&ndash;Karp bitmask DP over Algorithms 1&ndash;4</td><td>replaces Noon&ndash;Bean + LKH for \(M = 5\)</td></tr>
+  </table>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. R. Peters, A. Surana, G. S. Taylor, T. S. Turpin, and F. Bullo, &ldquo;Unmanned Aerial Vehicle Surveillance Under Visibility and Dwell-Time Constraints,&rdquo; <em>ASME Journal of Dynamic Systems, Measurement, and Control</em>, vol. 141, no. 6, 064501, 2019. <a href="https://doi.org/10.1115/1.4042669" target="_blank" rel="noopener">doi:10.1115/1.4042669</a> (<a href="https://arxiv.org/abs/1908.05347" target="_blank" rel="noopener">arXiv:1908.05347</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/visibility-dwell-tours.js?v=20261228a"></script>
+<script src="js/visibility-dwell-tours-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

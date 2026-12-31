@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbiting Dubins TSP | Dubins Paths Explorer</title>
+<meta name="description" content="The orbiting Dubins traveling salesman problem: a tour that inspects planar targets along circular arcs, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/orbiting-dtsp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbiting Dubins TSP | Dubins Paths Explorer">
+<meta property="og:description" content="The orbiting Dubins traveling salesman problem: a tour that inspects planar targets along circular arcs, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/orbiting-dtsp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/orbiting-dtsp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A closed tour of three circular sensing arcs joined by Dubins paths, where two of the arcs each inspect two targets">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orbiting Dubins TSP | Dubins Paths Explorer">
+<meta name="twitter:description" content="The orbiting Dubins traveling salesman problem: a tour that inspects planar targets along circular arcs, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/orbiting-dtsp.png">
+<meta name="twitter:image:alt" content="A closed tour of three circular sensing arcs joined by Dubins paths, where two of the arcs each inspect two targets">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/orbiting-dtsp.html#webpage", "name": "Orbiting Dubins traveling salesman problem", "description": "The orbiting Dubins traveling salesman problem: a tour that inspects planar targets along circular arcs, with an interactive visualization and references.", "url": "https://dubinspaths.com/orbiting-dtsp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/orbiting-dtsp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Orbiting Dubins traveling salesman problem", "item": "https://dubinspaths.com/orbiting-dtsp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Orbiting Dubins traveling salesman problem</h1>
+  <p class="lede">A minimum-time tour for a Dubins vehicle that inspects each target in the plane along a circular arc.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a Dubins traveling salesman problem for a side-looking sensor, in which a vehicle may circle a target.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins vehicle with unit speed and minimum turning radius \(R\) that must inspect a set of targets in the plane with a side-looking sensor (e.g., a sonar on an underwater vehicle imaging objects on the seafloor). The kinematics are</p>
+  <p>$$ \frac{dx}{dt} = \cos\psi, \quad \frac{dy}{dt} = \sin\psi, \quad \frac{d\psi}{dt} = u, \quad |u| \le 1/R $$</p>
+  <p>where \((x, y)\) is the position, \(\psi\) is the heading, and \(u\) is the turn rate. The sensor observes points at a range between \(s_{\min}\) and \(s_{\max}\) and within an angle \(\phi_{\max}\) of the broadside direction, on the port or starboard side. An inspection is a circular arc with center \(c\) and radius \(\rho \ge R\) that subtends a fixed orbit angle \(\Theta\), during which the inspected targets remain in view. The tour joins the orbits by Dubins paths, and it returns to its start. The decision variables are the grouping of targets into orbits, the order of the orbits, and the center, radius, direction, and entry angle of each orbit.</p>
+
+  <h2>2. Method</h2>
+  <p>Suppose that a target is a distance \(r \le \rho\) from the orbit center. Along the orbit the range to the target varies between \(\rho - r\) and \(\rho + r\), and the pointing error is at most \(\arcsin(r/\rho)\). Thus, the sensing limits hold on the whole orbit if and only if</p>
+  <p>$$ \rho - r \ge s_{\min}, \quad \rho + r \le s_{\max}, \quad r \le \rho \sin\phi_{\max} $$</p>
+  <p>and when \(R \le s_{\min}\), the largest offset for which some radius \(\rho \ge R\) satisfies all three is</p>
+  <p>$$ r_{\max} = \min\left\{ \frac{s_{\max} - s_{\min}}{2}, \; \frac{s_{\max} \sin\phi_{\max}}{1 + \sin\phi_{\max}} \right\} $$</p>
+  <p>(if the minimum turn radius exceeds \(s_{\min}\), for instance under a strong current, \(r_{\max}\) is also bounded by \(s_{\max} - R_{\text{eff}}\)).</p>
+  <p>Therefore, targets that share an orbit must be within \(2r_{\max}\) of one another, i.e., they form a clique of a disk graph. The <strong>MaxCluster</strong> algorithm of the paper assigns the largest maximal cliques to orbits first, using the center of the smallest enclosing circle. Here, the radius is the smallest value that satisfies the turning radius, range, and pointing limits. The entry angle of each orbit is sampled at \(n_e\) values in both directions, which gives a generalized TSP in which one entry state is chosen for each orbit. <strong>NoCluster</strong> solves the same generalized TSP with one orbit of radius \(s_{\min}\) (or \(R\), if larger) centered on each target. <strong>SymAngle</strong> takes the order from the Euclidean TSP and makes each orbit symmetric about the bisector of the angle formed with the previous and next targets. The visualization also includes the alternating algorithm of <a href="https://doi.org/10.1109/TAC.2008.925814">Savla, Frazzoli, and Bullo (2008)</a> as a baseline without orbits.</p>
+  <figure class="method-fig"><img src="img/method/orbiting-dtsp.svg" alt="A closed tour of three circular sensing arcs joined by Dubins paths, where two of the arcs each inspect two targets" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Targets that are close together share one orbit. The sensor observes them during the circular arc (red), and Dubins paths (blue) join the arcs.</figcaption></figure>
+  <p>Consider a steady, uniform current with speed \(\epsilon \lt 1\) relative to the vehicle speed. Following the paper&rsquo;s FeasMaxCluster algorithm, the paths are planned with the effective turning radius \(R_{\text{eff}} = R(1 + \epsilon)^2\), the pointing limit is reduced to \(\phi_{\max} - \arcsin\epsilon\) to allow for the crab angle, and travel times are integrated along each arc by Gauss quadrature using the speed over ground. The generalized TSP over the sampled entry angles is solved exactly by branch and bound and then refined by continuous coordinate optimization of the entry angles.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a target to move it, click on an empty part of the canvas to add one (up to 12), and shift-click a target to remove it. Gray arcs are the inspections and colored curves are the Dubins paths between them.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Speed \(v = 1\), \(s_{\min} = 1\), and \(s_{\max} = 4\).</li>
+      <li>Turn radius \(R = 0.6\), orbit angle \(\Theta = 180^\circ\), \(\phi_{\max} = 45^\circ\), \(n_e = 8\), and no current.</li>
+    </ul>
+    <div><strong>Source:</strong> Wolek et al. (2021), Sec. 3.3, for \(v = 1\), \(s_{\min} = 1\), and \(\Theta = 180^\circ\) (where \(R = 0.5\)). The other values and the targets were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="method">Method</label>
+          <select id="method" data-default="max">
+            <option value="alternating">Alternating algorithm (no orbits)</option>
+            <option value="points">Dubins TSP, sampled headings (no orbits)</option>
+            <option value="max" selected>MaxCluster (orbits may be shared)</option>
+            <option value="single">NoCluster (one orbit per target)</option>
+            <option value="sym">SymAngle (heuristic)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.2" max="1" step="0.05" value="0.6" data-default="0.6">
+        </div>
+        <div class="control">
+          <label><span>Orbit angle \(\Theta\)</span> <span class="val" id="angle-val"></span></label>
+          <input type="range" id="angle" min="30" max="360" step="10" value="180" data-default="180">
+        </div>
+        <div class="control">
+          <label><span>Maximum range \(s_{\max}\)</span> <span class="val" id="smax-val"></span></label>
+          <input type="range" id="smax" min="1.5" max="6" step="0.1" value="4" data-default="4">
+        </div>
+        <div class="control">
+          <label><span>Maximum pointing error \(\phi_{\max}\)</span> <span class="val" id="phi-val"></span></label>
+          <input type="range" id="phi" min="10" max="80" step="1" value="45" data-default="45">
+        </div>
+        <div class="control">
+          <label for="entries"><span>Entry angles per orbit \(n_e\)</span></label>
+          <select id="entries" data-default="8">
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="8" selected>8</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Current speed \(\epsilon\)</span> <span class="val" id="flow-val"></span></label>
+          <input type="range" id="flow" min="0" max="0.4" step="0.01" value="0" data-default="0">
+        </div>
+        <div class="control">
+          <label>Current direction <span class="val" id="flow-dir-val"></span></label>
+          <input type="range" id="flow-dir" min="-180" max="180" step="5" value="0" data-default="0">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-fov" checked> Show sensor footprint</label>
+          <label><input type="checkbox" id="show-disks"> <span>Show disks of radius \(r_{\max}\)</span></label>
+        </div>
+        <div class="readout">
+          <div>method: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">tour time: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div id="compare-out" style="margin-top:6px;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="play-btn">Pause</button>
+          <button class="btn secondary" id="compare-btn">Compare methods</button>
+          <button class="btn secondary" id="random-btn">Random targets</button>
+          <button class="btn secondary" id="remove-btn">Remove last target</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The vehicle speed is one unit, \(s_{\min} = 1\), and the canvas spans \(\pm 8\) length units. The two methods without orbits do not satisfy the inspection limits, and their tour times are shown for reference only.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/robotics-uncc/ODTSP">ODTSP</a>. Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">K. Savla, E. Frazzoli, and F. Bullo, &ldquo;Traveling salesperson problems for the Dubins vehicle,&rdquo; <em>IEEE Transactions on Automatic Control</em>, vol. 53, no. 6, pp. 1378&ndash;1391, 2008. <a href="https://doi.org/10.1109/TAC.2008.925814">doi:10.1109/TAC.2008.925814</a></div></li>
+    <li><div class="cite">A. Wolek, J. McMahon, B. R. Dzikowicz, and B. H. Houston, &ldquo;The Orbiting Dubins Traveling Salesman Problem,&rdquo; <em>Autonomous Robots</em>, 45(1), 31&ndash;49, 2021. <a href="https://doi.org/10.1007/s10514-020-09946-5">doi:10.1007/s10514-020-09946-5</a></div>
+    <div class="meta">Authors&rsquo; code (C++): <a href="https://github.com/robotics-uncc/ODTSP">github.com/robotics-uncc/ODTSP</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/orbiting-dtsp.js?v=20261227b"></script>
+<script src="js/orbiting-dtsp-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

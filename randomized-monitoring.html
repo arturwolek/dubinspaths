@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Randomized continuous target monitoring | Dubins Paths Explorer</title>
+<meta name="description" content="Randomized continuous monitoring of a site by curvature-constrained vehicles using radial sensing passes and quintic Bezier curves, with interactive demo.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/randomized-monitoring.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Randomized continuous target monitoring | Dubins Paths Explorer">
+<meta property="og:description" content="Randomized continuous monitoring of a site by curvature-constrained vehicles using radial sensing passes and quintic Bezier curves, with interactive demo.">
+<meta property="og:url" content="https://dubinspaths.com/randomized-monitoring.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/randomized-monitoring.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Concentric circles showing an inner exclusion zone, a monitoring annulus with three inward radial monitoring passes, smooth quintic Bezier return curves, and a de Casteljau.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Randomized continuous target monitoring | Dubins Paths Explorer">
+<meta name="twitter:description" content="Randomized continuous monitoring of a site by curvature-constrained vehicles using radial sensing passes and quintic Bezier curves, with interactive demo.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/randomized-monitoring.png">
+<meta name="twitter:image:alt" content="Concentric circles showing an inner exclusion zone, a monitoring annulus with three inward radial monitoring passes, smooth quintic Bezier return curves, and a de Casteljau.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/randomized-monitoring.html#webpage", "name": "Randomized continuous target monitoring", "description": "Randomized continuous monitoring of a site by curvature-constrained vehicles using radial sensing passes and quintic Bezier curves, with interactive demo.", "url": "https://dubinspaths.com/randomized-monitoring.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/randomized-monitoring.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Randomized continuous target monitoring", "item": "https://dubinspaths.com/randomized-monitoring.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Randomized continuous target monitoring</h1>
+  <p class="lede">Sequential continuous monitoring of a stationary site by curvature-constrained agents using randomized entry angles and quintic B&eacute;zier transition paths.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The agents have a minimum turn radius, and Dubins paths provide the initial guesses for the smooth transition curves.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a team of \(k\) homogeneous aerial agents \(\{V_1, \dots, V_k\}\) flying at constant altitude to perform continuous environmental or infrastructure monitoring of a stationary site \(T\). Each agent carries a body-fixed, forward-downward sensor with a finite ground footprint, so \(T\) lies inside the footprint only while an agent moves straight radially inward from an outer monitoring circle \(C_o\) of radius \(R_o\) to an inner circle \(C_i\) of radius \(R_i \lt R_o\). Each radial monitoring segment has fixed length \(R_m = R_o - R_i\). The agents must also stay outside an inner exclusion circle \(C_n\) of radius \(R_n \lt R_i\) centered at \(T\), obey speed limits \([s_{\min}, s_{\max}]\), and satisfy a maximum curvature constraint \(\kappa_{\max} = 1 / r_{\min}\).</p>
+  <p>Because each pass terminates on \(C_i\) and an agent cannot hover, multiple agents must take turns on monitoring segments so that at least one sensor covers \(T\) at every instant. Letting \(d_{\max}\) denote the longest curvature-constrained transition from \(C_i\) to \(C_o\) with inward radial headings, the minimum number of agents required for persistent coverage is</p>
+  <p>$$ n = \left\lceil \frac{d_{\max}\, s_{\min}}{R_m\, s_{\max}} \right\rceil + 1. $$</p>
+  <p>To reduce path predictability across repeated passes, the entry point on \(C_o\) for each agent&rsquo;s next monitoring segment is drawn at a random azimuth angle. Between passes, each agent follows a fifth-degree (quintic) B&eacute;zier curve</p>
+  <p>$$ \begin{aligned} r(\zeta) &= \sum_{j=0}^{5} \bar{r}_j\, b_j^5(\zeta), \\ b_j^5(\zeta) &= \binom{5}{j}(1 - \zeta)^{5-j}\zeta^j, \quad \zeta \in [0, 1], \end{aligned} $$</p>
+  <p>where \(\bar{r}_0, \dots, \bar{r}_5 \in \mathbb{R}^2\) are the control points connecting the agent&rsquo;s departure pose to its next randomized entry pose on \(C_o\).</p>
+
+  <h2>2. Method</h2>
+  <p>In Stephens et al. (2019), path generation is formulated as a feasibility problem over the control points \(\bar{r}_0, \dots, \bar{r}_5\). Placing \(\bar{r}_1 = \bar{r}_0 + \gamma_i [\cos\phi_i, \sin\phi_i]^T\) and \(\bar{r}_4 = \bar{r}_5 - \gamma_f [\cos\phi_f, \sin\phi_f]^T\) with \(\gamma_i, \gamma_f \gt 0\) matches the initial and final headings \(\phi_i\) and \(\phi_f\). Curvature \(\kappa(\zeta) = \dot{\psi}(\zeta)/s(\zeta)\) is bounded from the Bernstein control points by introducing \(\kappa_r \gt 0\) such that</p>
+  <p>$$ \begin{aligned} \max_{\zeta \in [0,1]} |\dot{\psi}(\zeta)| &\le \kappa_{\max}\, \kappa_r, \\ \min_{\zeta \in [0,1]} s(\zeta)^2 &\ge \kappa_r^2, \end{aligned} $$</p>
+  <p>where \(s(\zeta)^2 = \|r'(\zeta)\|^2\) is a degree-eight Bernstein polynomial and \(\dot{\psi}(\zeta)\) is a rational B&eacute;zier curve bounded via the method of Chang et al. (2011).</p>
+  <figure class="method-fig"><img src="img/method/randomized-monitoring.svg" alt="Concentric circles showing an inner exclusion zone, a monitoring annulus with three inward radial monitoring passes, smooth quintic Bezier return curves, and a de Casteljau convex hull outside the exclusion zone" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Radial monitoring passes from \(C_o\) to \(C_i\) and quintic B&eacute;zier return paths outside the exclusion zone \(C_n\). Subdividing each curve via de Casteljau&rsquo;s algorithm keeps its control-point convex hulls disjoint from \(C_n\).</figcaption></figure>
+  <p>Path length is bounded below by the discrete chord sum \(l^{\mathrm{lb}} \ge l_{\min}\) and bounded above by Jensen&rsquo;s inequality using the nine control points \(c_{s,0}, \dots, c_{s,8}\) of \(s(\zeta)^2\):</p>
+  <p>$$ l^{\mathrm{ub}} = \sqrt{\frac{1}{9}\sum_{j=0}^{8} c_{s,j}} \le l_{\max}. $$</p>
+  <p>Recursive de Casteljau subdivision splits each curve into \(m\) sub-curves whose convex hulls stay disjoint from a polygonal approximation \(C_n^p\) of \(C_n\). Sequential arrival without gaps requires consecutive path lengths at cruise speed \(s_c\) to differ by less than \(R_m (s_c / s_{\max})\). Dubins paths provide initial control-point guesses.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the monitored site <strong>\(T\)</strong> at the center to move the monitoring rings. Thick straight segments are the radial monitoring passes from \(C_o\) to \(C_i\), thin curves are the quintic B&eacute;zier return paths, and the shaded forward wedge shows the active sensor footprint covering \(T\). Click or drag along the lower timeline bar to scrub time \(t\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="scenario">Phase</label>
+          <select id="scenario">
+            <option value="initial">Initial deployment</option>
+            <option value="persistent" selected>Persistent relay</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="agents">Team size</label>
+          <select id="agents">
+            <option value="2">2 agents</option>
+            <option value="3" selected>3 agents</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(r_{\min}\)</span> <span class="val" id="rmin-val"></span></label>
+          <input type="range" id="rmin" min="0.5" max="1.2" step="0.05" value="0.6">
+        </div>
+        <div class="control">
+          <label><span>Outer radius \(R_o\)</span> <span class="val" id="ro-val"></span></label>
+          <input type="range" id="ro" min="9.5" max="12.5" step="0.5" value="10.0">
+        </div>
+        <div class="control">
+          <label><span>Inner radius \(R_i\)</span> <span class="val" id="ri-val"></span></label>
+          <input type="range" id="ri" min="4.2" max="6.0" step="0.2" value="5.0">
+        </div>
+        <div class="control">
+          <label><span>Exclusion radius \(R_n\)</span> <span class="val" id="rn-val"></span></label>
+          <input type="range" id="rn" min="1.2" max="2.4" step="0.2" value="2.0">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-hulls"> Show de Casteljau hulls</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-dubins"> Show Dubins initial guesses</label>
+        </div>
+        <div class="readout">
+          <div>active monitor: <span class="word" id="active-out">&ndash;</span></div>
+          <div class="len">max curvature: <span id="curv-out">&ndash;</span></div>
+          <div>exclusion zone: <span id="excl-out">&ndash;</span></div>
+          <div>round lengths: <span id="len-out">&ndash;</span></div>
+          <div>agent bound: <span id="agents-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn">Pause</button>
+          <button class="btn secondary" id="seed-btn">New random seed (<span id="seed-val">1</span>)</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 20\) length units with speed ratio \(s_{\max}/s_{\min} = 4.5\). Faint curves in persistent mode show other randomized rounds in the repeating cycle.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Curvature profile and relay coverage timeline</h3>
+  <p>The upper plot shows each agent&rsquo;s B&eacute;zier curvature \(\kappa(\zeta)\) for \(\zeta \in [0, 1]\) against the dashed bounds \(\pm \kappa_{\max} = \pm 1 / r_{\min}\). The lower bar marks each agent&rsquo;s active monitoring intervals over time \(t\).</p>
+  <canvas id="chart" style="width:100%;height:175px;border:1px solid var(--panel-border);cursor:pointer;"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J.-W. Chang, Y.-K. Choi, M.-S. Kim, and W. Wang, &ldquo;Computation of the minimum distance between two B&eacute;zier curves/surfaces,&rdquo; <em>Computers &amp; Graphics</em>, vol. 35, no. 3, pp. 677&ndash;684, June 2011. <a href="https://doi.org/10.1016/j.cag.2011.03.025">doi:10.1016/j.cag.2011.03.025</a></div>
+    <div class="meta">Provides the control-point bounding technique for rational B&eacute;zier functions applied to bound the parametric angular rate without dense discretization.</div></li>
+    <li><div class="cite">S. Stephens, S. G. Manyam, D. W. Casbeer, V. Cichella, and D. L. Kunz, &ldquo;Randomized Continuous Monitoring of a Target by Agents with Turn Radius Constraints,&rdquo; <em>2019 International Conference on Unmanned Aircraft Systems (ICUAS)</em>, Atlanta, GA, June 2019, pp. 588&ndash;595. <a href="https://doi.org/10.1109/ICUAS.2019.8798373">doi:10.1109/ICUAS.2019.8798373</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/randomized-monitoring.js?v=20261227a3"></script>
+<script src="js/randomized-monitoring-app.js?v=20261227a3"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

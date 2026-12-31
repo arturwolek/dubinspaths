@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moving-target Dubins TSP | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time and minimum-distance Dubins tours that intercept moving targets within time windows, with interactive demo and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/moving-target-tsp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moving-target Dubins TSP | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time and minimum-distance Dubins tours that intercept moving targets within time windows, with interactive demo and references.">
+<meta property="og:url" content="https://dubinspaths.com/moving-target-tsp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/moving-target-tsp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A curvature-constrained tour that leaves a depot and intercepts moving targets within their time windows.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moving-target Dubins TSP | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time and minimum-distance Dubins tours that intercept moving targets within time windows, with interactive demo and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/moving-target-tsp.png">
+<meta name="twitter:image:alt" content="A curvature-constrained tour that leaves a depot and intercepts moving targets within their time windows.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/moving-target-tsp.html#webpage", "name": "Moving-target Dubins TSP", "description": "Minimum-time and minimum-distance Dubins tours that intercept moving targets within time windows, with interactive demo and references.", "url": "https://dubinspaths.com/moving-target-tsp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/moving-target-tsp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Moving-target Dubins TSP", "item": "https://dubinspaths.com/moving-target-tsp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Moving-target Dubins TSP</h1>
+  <p class="lede">Curvature-constrained tours that intercept moving targets within time windows.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a Dubins traveling salesman problem in which the targets move and have time windows.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a curvature-constrained <a href="dubins-2d.html">Dubins vehicle</a> with pose \(q_a = (x, y, \phi) \in SE(2)\) starting from an initial depot pose \(q_{a,0} = (x_0, y_0, \phi_0)\) at \(t = 0\). Between consecutive interceptions, the vehicle travels forward at a constant speed \(v \in S_{\mathrm{speed}} \subseteq [v_{\min}, v_{\max}]\) with a speed-dependent minimum turning radius \(r(v) = v / \omega_{\max}\), where \(\omega_{\max} = v_{\max} / r_{\min}\) is the maximum turn rate and \(r_{\min}\) is the minimum turning radius at maximum speed \(v_{\max}\):</p>
+  <p>$$ \begin{aligned} \dot{x} &= v \cos\phi, & \dot{y} &= v \sin\phi, \\ \dot{\phi} &= \omega, & |\omega| &\le \omega_{\max}. \end{aligned} $$</p>
+  <p>Equivalently, along a segment traveled at speed \(v\), the path curvature \(u = \omega / v\) satisfies \(|u| \le 1 / r(v)\). In the fixed-speed special case (\(v_{\min} = v_{\max} = v_a\)), the minimum turning radius remains constant at \(r_{\min}\).</p>
+  <p>Suppose \(n\) moving targets (e.g., autonomous surface vessels or field rovers requiring inspection rendezvous) follow known planar trajectories \(p_i : \mathbb{R}_+ \to \mathbb{R}^2\) for \(i \in \{1, \dots, n\}\), each moving slower than the vehicle (\(\|\dot{p}_i(t)\| < v_{\max}\)) and available within a time window \([\underline{t}_i, \bar{t}_i]\). A trajectory \(\tau_a(t) = (p_a(t), \phi_a(t))\) intercepts target \(i\) if</p>
+  <p>$$ \begin{aligned} p_a(t_i) &= p_i(t_i), \\ t_i &\in [\underline{t}_i, \bar{t}_i]. \end{aligned} $$</p>
+  <p>The objective is to compute a feasible open-loop trajectory from \((q_{a,0}, 0)\) that intercepts all \(n\) targets with minimum total travel distance, which equals the minimum completion time when the speed is fixed.</p>
+
+  <h2>2. Method</h2>
+  <p>The moving-target traveling salesman problem is formulated in Bhat et al. (2026) through the Iterated Random Generalized (IRG) TSP framework, which alternates between sampling interception states and solving a generalized TSP (GTSP) on a time-ordered graph. For each target \(i\), a cluster \(S_i\) of configuration-time nodes \((p_i(t_k), \phi_k, t_k)\) is drawn with \(t_k \in [\underline{t}_i, \bar{t}_i]\) and \(\phi_k \in [-\pi, \pi)\). A directed edge connects \((q_a, t_a) \in S_i\) to \((q_b, t_b) \in S_j\) (\(i \neq j\), \(t_b > t_a\)) if some speed \(v \in S_{\mathrm{speed}}\) admits a curvature-bounded path of exact length</p>
+  <p>$$ \begin{aligned} L &= v(t_b - t_a), \end{aligned} $$</p>
+  <p>checked via the attainable-length conditions of Chen, Wang, and Shi (2023). The edge weight is \(v^*(t_b - t_a)\) for the smallest feasible speed \(v^* \in S_{\mathrm{speed}}\).</p>
+  <p>An initial feasible tour is found by depth-first search with pruning (DAG-DFS), which rejects transitions to nodes from which some unvisited target has no reachable sample. In Bhat et al. (2026), each refinement iteration keeps the incumbent interception points, draws new random samples, and solves the GTSP with the GLNS heuristic (IRG-PGLNS, or several instances over multiple sample sets in PCG); the method is probabilistically complete and asymptotically optimal. For the five-target instances on this page, each iteration draws uniform and local samples and solves the GTSP by dynamic programming over target subsets, and a final refinement of interception times and headings tightens the tour. A verified curvature-bounded trajectory of exact length \(L\) is then constructed for each leg of the selected tour.</p>
+  <p>Related planners on this site include the <a href="dubins-tsp.html">Dubins TSP</a>, <a href="prescribed-length.html">prescribed-length paths</a>, and <a href="moving-goal-rendezvous.html">speed-varying rendezvous with a moving target</a>.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the blue <strong>depot</strong> marker or its heading handle, or any target&rsquo;s hollow \(t = 0\) circle or velocity arrow handle. Bold colored tracks show each target&rsquo;s active time window, stars mark current target positions at time \(t\), and the orange curve shows the curvature-constrained interception tour. Click <strong>Play</strong> or drag the time slider to verify each space-time rendezvous.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Square workspace spanning \([-30, 30]\text{ m}\) on each axis with vehicle maximum speed \(v_{\max} = 5.0\text{ m/s}\) and minimum turning radius \(r_{\min} = 4.0\text{ m}\).</li>
+      <li>Five linear moving targets crossing the workspace at nominal speed-ratio setting \(v_{\mathrm{tar}} / v_a = 0.30\) (individual speeds \(1.05\text{--}1.21\text{ m/s}\)) within active time windows \([1, 28]\text{ s}\).</li>
+      <li>Two independent runs of forty IRG refinement iterations followed by subset dynamic programming order discovery and continuous interception-time and heading refinement.</li>
+    </ul>
+    <div><strong>Source:</strong> The variable-speed Dubins experiments in Bhat et al. (2026, Sec. VIII-A2) use \(v_{\max} = 5\text{ m/s}\) and a four-speed discrete set. The five-target scenarios were chosen for interactive planning in the browser.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Scenario</label>
+          <select id="preset">
+            <option value="crossing" selected>Crossing corridors</option>
+            <option value="orbiting">Orbiting targets</option>
+            <option value="windows">Staggered time windows</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="speed-mode">Speed mode</label>
+          <select id="speed-mode">
+            <option value="fixed" selected>Fixed speed (minimum time)</option>
+            <option value="variable">Variable speed (minimum distance)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(r_{\min}\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="2.0" max="8.0" step="0.5" value="4.0">
+        </div>
+        <div class="control">
+          <label><span>Target speed ratio \(v_{\mathrm{tar}}/v_a\)</span> <span class="val" id="speed-ratio-val"></span></label>
+          <input type="range" id="speed-ratio" min="0.10" max="0.50" step="0.02" value="0.30">
+        </div>
+        <div class="control">
+          <label><span>IRG iterations per run</span> <span class="val" id="iterations-val"></span></label>
+          <input type="range" id="iterations" min="1" max="120" step="1" value="40">
+        </div>
+        <div class="control">
+          <label><span>Playback time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-scrub" min="0" max="25" step="0.05" value="0">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="seed-btn" type="button">New seed (<span id="seed-val">1</span>)</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-windows" checked> <span>Show time windows</span></label>
+          <label><input type="checkbox" id="show-samples"> <span>Show candidate samples</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">distance: <span id="dist-out">-</span></div>
+          <div>finish time: <span id="time-out">-</span></div>
+          <div>order: <span id="order-out">-</span></div>
+          <div>IRG gain: <span id="improve-out">-</span></div>
+          <div>search: <span id="search-out">-</span></div>
+          <div>max curv: <span id="curv-out">-</span></div>
+          <div>rend. err: <span id="err-out">-</span></div>
+        </div>
+        <p class="hint">The workspace spans \(\pm 30\text{ m}\) on a \(10\text{ m}\) grid with maximum speed \(v_{\max} = 5.0\text{ m/s}\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tour distance against IRG iteration</h3>
+  <p>The plot shows the incumbent tour distance of the run that produced the displayed tour, from the initial DAG-DFS feasible solution (iteration \(0\)) through successive IRG resampling and GTSP optimization steps, with the final point incorporating any improvement from the post-IRG subset-DP and continuous refinement pass.</p>
+  <canvas id="chart" style="width:100%;height:170px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/biorobotics/irg_tro_code">biorobotics/irg_tro_code</a> (Apache-2.0). Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Bhat, G. Gutow, B. Vundurthy, Z. Ren, S. Rathinam, and H. Choset, &ldquo;Parallel, Asymptotically Optimal Algorithms for Moving Target Traveling Salesman Problems,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 42, pp. 2931&ndash;2951, 2026. <a href="https://doi.org/10.1109/TRO.2026.3706565">doi:10.1109/TRO.2026.3706565</a></div></li>
+    <li><div class="cite">Z. Chen, K. Wang, and H. Shi, &ldquo;Elongation of curvature-bounded path,&rdquo; <em>Automatica</em>, vol. 151, 110936, 2023. <a href="https://doi.org/10.1016/j.automatica.2023.110936">doi:10.1016/j.automatica.2023.110936</a></div>
+    <div class="meta">Establishes necessary and sufficient conditions for the set of attainable lengths of a curvature-bounded planar path between two poses.</div></li>
+    <li><div class="cite">S. L. Smith and F. Imeson, &ldquo;GLNS: An effective large neighborhood search heuristic for the generalized traveling salesman problem,&rdquo; <em>Computers &amp; Operations Research</em>, vol. 87, pp. 1&ndash;19, 2017. <a href="https://doi.org/10.1016/j.cor.2017.05.010">doi:10.1016/j.cor.2017.05.010</a></div>
+    <div class="meta">Large neighborhood search heuristic for generalized traveling salesman problems that underlies the PGLNS and PCG solvers in Bhat et al. (2026).</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/cooperative-timing.js?v=20261226v"></script>
+<script src="js/moving-target-tsp.js?v=20261228b"></script>
+<script src="js/moving-target-tsp-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

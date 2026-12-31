@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning with an integral constraint | Dubins Paths Explorer</title>
+<meta name="description" content="Path planning for a Dubins car with a limit on accumulated exposure, using Hybrid Theta*. Interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/hybrid-theta.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Planning with an integral constraint | Dubins Paths Explorer">
+<meta property="og:description" content="Path planning for a Dubins car with a limit on accumulated exposure, using Hybrid Theta*. Interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/hybrid-theta.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/hybrid-theta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A short path through a noise source and a longer path around it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Planning with an integral constraint | Dubins Paths Explorer">
+<meta name="twitter:description" content="Path planning for a Dubins car with a limit on accumulated exposure, using Hybrid Theta*. Interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/hybrid-theta.png">
+<meta name="twitter:image:alt" content="A short path through a noise source and a longer path around it">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/hybrid-theta.html#webpage", "name": "Planning with an integral constraint", "description": "Path planning for a Dubins car with a limit on accumulated exposure, using Hybrid Theta*. Interactive visualization.", "url": "https://dubinspaths.com/hybrid-theta.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/hybrid-theta.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Planning with an integral constraint", "item": "https://dubinspaths.com/hybrid-theta.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Planning with an integral constraint</h1>
+  <p class="lede">A path of bounded curvature that is short and that keeps an integral along the path, such as accumulated exposure to noise, within a limit.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with a limit on a quantity accumulated along the path.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car with unit speed and minimum turning radius \(\rho\), with position \(p(s)\) and heading \(\theta(s)\) at arc length \(s\). The car travels from a start configuration to a goal configuration. Let \(q(p) \ge 0\) be the rate at which exposure accumulates at the position \(p\), and let \(B\) be the largest exposure that is allowed. The problem is</p>
+  <p>$$\begin{gathered} \min L \\ \text{subject to} \quad \int_0^L q(p(s))\, ds \le B, \end{gathered}$$</p>
+  <p>where \(L\) is the path length, subject also to the turning radius and the end configurations. That is, the integral is a constraint and is not added to the cost as a penalty. Manyam, Casbeer, and Taylor study this problem with fire fighting as a motivating example, where the exposure to high heat is limited. On this page, \(q\) models noise around a few locations (e.g., places that a delivery drone should not disturb for long),</p>
+  <p>$$ q(p) = \sum_{i} \exp\!\left( -\frac{\lVert p - c_i \rVert^2}{2\sigma_i^2} \right), $$</p>
+  <p>where \(c_i\) and \(\sigma_i\) are the center and width of source \(i\).</p>
+
+  <h2>2. Method</h2>
+  <p>The authors introduce Hybrid Theta*, an incremental sampling-based search that draws on labeling algorithms for resource-constrained shortest path problems. They present two versions, label-select and focal-select, which differ in how the next label is chosen from the queue.</p>
+  <figure class="method-fig"><img src="img/method/hybrid-theta.svg" alt="A short path through a noise source and a longer path around it" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The shortest Dubins path passes through the noise source and exceeds the exposure limit. The path found by the search is longer and satisfies the limit.</figcaption></figure>
+  <p>On this page, Algorithms 1 and 2 of the paper are applied to maps without obstacles, and paths must remain inside the square of the visualization. A <em>label</em> stores a configuration, its path length \(g\), and its exposure \(e\). The selected label is extended by a left turn, a straight segment, and a right turn of length 0.5. Each new configuration is connected to the grandparent by the shortest Dubins path if this does not increase the exposure. Labels are grouped in cells (0.4 length units and 24 headings). A label is discarded if \(e \gt B\), or if another open or expanded label in its cell has both no larger length and no larger exposure.</p>
+  <p>The priority is \(f = g + h\), where \(h\) is the Dubins length to the goal. Label-select takes the label with the smallest \(f\). Focal-select takes the label with the smallest \(e\) among those with \(f \le 1.1\, f_{\min}\). The search stops when the shortest Dubins path from a label to the goal satisfies the limit, or after 15,000 labels have been expanded. The path is then smoothed: groups of 3 to 10 consecutive segments are replaced by the shortest Dubins path between their end configurations when this path is shorter and its exposure is no larger.</p>
+  <p>The exposure is computed by Simpson&rsquo;s rule on intervals of length at most 0.1. The step length, cell size, number of headings, focal factor, and largest group size were chosen for this site. Both selection rules are heuristics and are not guaranteed to find the shortest path.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers and their small handles, or drag the noise sources. The orange path satisfies the limit. The dashed gray path is the shortest Dubins path without the limit.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Exposure limit \(B\)</span> <span class="val" id="budget-val"></span></label>
+          <input type="range" id="budget" min="0.1" max="5" step="0.05" value="1.5">
+        </div>
+        <div class="control">
+          <label for="select">Label selection</label>
+          <select id="select">
+            <option value="focal">focal-select</option>
+            <option value="label" selected>label-select</option>
+          </select>
+        </div>
+        <div class="readout">
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div>exposure: <span id="exp-out">&ndash;</span></div>
+          <div style="margin-top:6px;">shortest length: <span id="short-out">&ndash;</span></div>
+          <div>its exposure: <span id="short-exp-out">&ndash;</span></div>
+          <div style="margin-top:6px;">labels expanded: <span id="count-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+        <p class="hint">The canvas spans \(\pm 6\) length units, and paths must stay inside it.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/manyamgupta/HybridThetaStar">HybridThetaStar</a>. Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. G. Manyam, D. W. Casbeer, and C. Taylor, &ldquo;Hybrid Theta*: Motion planning for Dubins vehicles with integral constraints,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 10, no. 2, pp. 1497&ndash;1504, 2025. <a href="https://doi.org/10.1109/LRA.2024.3522786">doi:10.1109/LRA.2024.3522786</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/hybrid-theta.js?v=20261228p"></script>
+<script src="js/hybrid-theta-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

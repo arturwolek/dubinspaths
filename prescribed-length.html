@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins path of prescribed length | Dubins Paths Explorer</title>
+<meta name="description" content="Which lengths a path of bounded curvature between two configurations can have, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/prescribed-length.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins path of prescribed length | Dubins Paths Explorer">
+<meta property="og:description" content="Which lengths a path of bounded curvature between two configurations can have, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/prescribed-length.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/prescribed-length.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A straight shortest path, a longer path between the same points, and a bar showing which lengths are possible.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins path of prescribed length | Dubins Paths Explorer">
+<meta name="twitter:description" content="Which lengths a path of bounded curvature between two configurations can have, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/prescribed-length.png">
+<meta name="twitter:image:alt" content="A straight shortest path, a longer path between the same points, and a bar showing which lengths are possible.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/prescribed-length.html#webpage", "name": "Dubins path of prescribed length", "description": "Which lengths a path of bounded curvature between two configurations can have, with an interactive visualization and references.", "url": "https://dubinspaths.com/prescribed-length.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/prescribed-length.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins path of prescribed length", "item": "https://dubinspaths.com/prescribed-length.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins path of prescribed length</h1>
+  <p class="lede">A path of bounded curvature between two configurations whose length is specified in advance, and the lengths for which such a path exists.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This asks for a Dubins-type path of a given length instead of the shortest one.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>Consider a single Dubins car with minimum turning radius \(r\), a start configuration (position and heading), and a goal configuration. The objective is a path from the start to the goal with length \(L\), where \(L\) is given. At constant speed, this is equivalent to arrival at a given time. The shortest (Dubins) path has length \(\ell_m\), so no path exists for \(L \lt \ell_m\). A longer path does not exist for every \(L\). The related problem of several vehicles that arrive together is treated on the <a href="cooperative-timing.html">cooperative timing</a> page.</p>
+
+  <h2>2. Attainable lengths</h2>
+  <p>Chen, Wang, and Shi show that every length \(L \ge \ell_m\) is attainable except possibly when the shortest path is CSC with both turns under \(\pi\), straight length under \(4r\), and both same-direction turning-circle center pairs closer than \(4r\). Then the attainable lengths are</p>
+  <p>$$ [\ell_m, \ell_1] \cup [\ell_2, \infty) $$</p>
+  <p>where \(\ell_1\) is the longer CCC path with middle arc under \(\pi\), and \(\ell_2\) is the smallest of \(\ell_m + 2\pi r\), the other CSC paths, and CCC paths with middle arc over \(\pi\) (no gap exists if \(\ell_1 \ge \ell_2\)). Coincident endpoints yield \(\{0\} \cup [2\pi r, \infty)\); for a goal straight ahead at \(1.5r\), the attainable set is roughly \([1.500r, 1.538r] \cup [7.783r, \infty)\).</p>
+  <p>Whereas standard elongation can require up to six curvature switches, Rao and Tripathy reach every attainable length with at most two switches using three tangent circular arcs \(C_{r_1}C_{r_2}C_{r_3}\) with signed radii (\(|r_i| \ge r\), positive for left turns and negative for right turns). For fixed terminal circles \((o_1, r_1)\) and \((o_3, r_3)\) with \(d(o_1, o_3) &gt; |r_3 - r_1|\), the middle center \(o_2\) traces the hyperbola \(|d(o_2, o_1) - d(o_2, o_3)| = |r_1 - r_3|\), parameterized by \(k\) to match \(L\).</p>
+  <p>For arrival-time (TOA) delay absorption at constant speed, Variny, Moleski, and Wilhelm pair two \(G^1\)-continuous curvature-constrained quadratic B&eacute;zier curves</p>
+  <p>$$\begin{gathered} B(\gamma) = (1-\gamma)^2 P_0 + 2\gamma(1-\gamma) P_1 \\ + \gamma^2 P_2, \quad \gamma \in [0, 1], \end{gathered}$$</p>
+  <p>with single-bank Dubins entry and exit turns to match the approach heading, since quadratic B&eacute;zier curves alone do not enforce initial and final headings. Because a quadratic B&eacute;zier segment&rsquo;s arc length \(L_b\) and peak curvature \(\kappa_{\max}\) are closed-form functions of \((P_0, P_1, P_2)\), moving interior control points adjusts \(L_b\) to match the prescribed length \(L\) while keeping \(\kappa_{\max} \le 1/r\), and placing each shared knot on the line connecting adjacent interior control points maintains \(G^1\) continuity.</p>
+
+  <figure class="method-fig"><img src="img/method/prescribed-length.svg" alt="A straight shortest path, a longer path between the same points, and a bar showing which lengths are possible." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>For a goal straight ahead at three turn radii, some lengths slightly above the shortest are attainable, followed by a gap. All lengths beyond the gap are attainable.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the gray handles to change their headings. In the bar below the figure, the green parts are attainable lengths and the red parts are not. The black mark is the selected length \(L\), which is set with the slider or by selecting a point of the bar. The dashed curve is the shortest path. Checking the minimum-curvature-discontinuity box plots the three-arc \(C_{r_1}C_{r_2}C_{r_3}\) path (solid orange, with dots at curvature switches) alongside the default elongated path (dashed blue). Checking the quadratic B&eacute;zier TOA box plots a position-to-position curvature-constrained quadratic B&eacute;zier elongation (solid orange, using one or more \(G^1\)-joined segments without the paper&rsquo;s Dubins entry and exit heading-matching turns) and its control polygon (dashed teal) alongside the Dubins baseline (dashed blue).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <canvas id="strip" style="width:100%;height:56px;display:block;margin-top:8px;cursor:pointer" aria-label="Attainable lengths"></canvas>
+      </div>
+      <div class="controls">
+<div class="control">
+<label><span>Example</span></label>
+<select id="preset">
+<option value="far">Distant goal</option>
+<option value="ahead" selected>Goal close ahead</option>
+<option value="offset">Goal offset to the side</option>
+<option value="loop">Start equals goal</option>
+<option value="corner">Two quarter turns</option>
+</select>
+</div>
+<div class="control">
+<label><span>Path length \(L\)</span> <span class="val" id="length-val"></span></label>
+<input type="range" id="length" min="0" max="1000" step="1" value="600">
+</div>
+<div class="control">
+<label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+<input type="range" id="radius" min="0.3" max="2.5" step="0.01" value="1">
+</div>
+<div class="control">
+<label><span><input type="checkbox" id="min-disc-mode"> Minimum curvature discontinuities (Rao and Tripathy, 2025)</span></label>
+</div>
+<div class="control">
+<label><span><input type="checkbox" id="bezier-toa-mode"> Quadratic B&eacute;zier TOA elongation (Variny et al., 2025)</span></label>
+</div>
+<div class="readout">
+<div class="len">shortest length: <span id="lm-out">&ndash;</span></div>
+<div class="len">attainable: <span id="set-out">&ndash;</span></div>
+<div id="path-out">&ndash;</div>
+<div id="min-disc-out" style="margin-top:6px" hidden></div>
+<div id="bezier-toa-out" style="margin-top:6px" hidden></div>
+<div id="why-out" style="margin-top:6px"></div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="reset-btn">Reset example</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">Z. Chen, K. Wang, and H. Shi, &ldquo;Elongation of curvature-bounded path,&rdquo; <em>Automatica</em>, vol. 151, art. 110936, 2023. <a href="https://doi.org/10.1016/j.automatica.2023.110936">doi:10.1016/j.automatica.2023.110936</a> (preprint: <a href="https://arxiv.org/abs/2109.02125">arXiv:2109.02125</a>)</div></li>
+    <li><div class="cite">A. K. Rao and T. Tripathy, &ldquo;Trajectory elongation strategies with minimum curvature discontinuities for a Dubins vehicle,&rdquo; <em>Automatica</em>, vol. 182, art. 112550, 2025. <a href="https://doi.org/10.1016/j.automatica.2025.112550">doi:10.1016/j.automatica.2025.112550</a> (preprint: <a href="https://arxiv.org/abs/2410.04129">arXiv:2410.04129</a>)</div></li>
+    <li><div class="cite">M. Variny, T. W. Moleski, and J. Wilhelm, &ldquo;Cascading delay mitigation with quadratic B&eacute;zier curve trajectory planning,&rdquo; <em>AIAA SCITECH 2025 Forum</em>, 2025. <a href="https://doi.org/10.2514/6.2025-1545">doi:10.2514/6.2025-1545</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/cooperative-timing.js?v=20261226v"></script>
+<script src="js/prescribed-length.js?v=20261227f"></script>
+<script src="js/prescribed-length-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

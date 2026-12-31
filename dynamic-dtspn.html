@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamically constrained variable-speed Dubins TSP with neighborhoods | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time closed tour through circular target neighborhoods for a variable-speed fixed-wing UAV with bounded longitudinal and lateral acceleration (Jang, Chae, and Choi, 2017), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dynamic-dtspn.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dynamically constrained variable-speed Dubins TSP with neighborhoods | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time closed tour through circular target neighborhoods for a variable-speed fixed-wing UAV with bounded longitudinal and lateral acceleration (Jang, Chae, and Choi, 2017), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/dynamic-dtspn.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dynamic-dtspn.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Variable-speed Dubins TSP with circular target neighborhoods showing slow tight turns and fast straight legs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dynamically constrained variable-speed Dubins TSP with neighborhoods | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time closed tour through circular target neighborhoods for a variable-speed fixed-wing UAV with bounded longitudinal and lateral acceleration (Jang, Chae, and Choi, 2017), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dynamic-dtspn.png">
+<meta name="twitter:image:alt" content="Variable-speed Dubins TSP with circular target neighborhoods showing slow tight turns and fast straight legs">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dynamic-dtspn.html#webpage", "name": "Dynamically constrained variable-speed Dubins TSP with neighborhoods", "description": "Minimum-time closed tour through circular target neighborhoods for a variable-speed fixed-wing UAV with bounded longitudinal and lateral acceleration (Jang, Chae, and Choi, 2017), with an interactive visualization.", "url": "https://dubinspaths.com/dynamic-dtspn.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dynamic-dtspn.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dynamically constrained variable-speed Dubins TSP with neighborhoods", "item": "https://dubinspaths.com/dynamic-dtspn.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dynamically constrained variable-speed Dubins TSP with neighborhoods</h1>
+  <p class="lede">Minimum-time closed tours through circular sensing neighborhoods for a fixed-wing UAV that varies its speed and turning radius under bounded longitudinal and lateral acceleration.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins traveling salesman problem with neighborhoods for a vehicle that can change its speed and turn radius.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a fixed-wing unmanned aerial vehicle (UAV) in level planar flight visiting \(n\) remote-sensing or wireless-collection tasks, where each task \(i \in \{1, \dots, n\}\) can be served from anywhere inside a circular disk neighborhood \(D_i = B(\mathbf{c}_i, r) \subset \mathbb{R}^2\) centered at \(\mathbf{c}_i\) with radius \(r\). Following Jang, Chae, and Choi (2017), the vehicle state consists of position \((x, y)\), heading \(\theta\), and forward speed \(v \in [v_{\min}, v_{\max}]\), governed by</p>
+  <p>$$ \begin{aligned} \dot{x} &= v \cos\theta, \qquad \dot{y} = v \sin\theta, \\ \dot{v} &= u_a = c_1 u_1, \qquad \dot{\theta} = \frac{u_l}{v} = \frac{c_2}{v} u_2, \end{aligned} $$</p>
+  <p>where \(u_1, u_2 \in [-1, 1]\) are normalized thrust and steering inputs, \(u_a \in [-a_{\max}, a_{\max}]\) (with \(a_{\max} = c_1\)) is longitudinal acceleration, and \(u_l = v \dot{\theta} \in [-a_{l,\max}, a_{l,\max}]\) is lateral acceleration. For coordinated level turns with maximum load factor \(n_{\max}\), the lateral acceleration ceiling is \(a_{l,\max} = c_2 = g\sqrt{n_{\max}^2 - 1}\).</p>
+  <p>The signed path curvature \(\kappa(t) = \dot{\theta}/v = u_l / v^2\) satisfies \(|\kappa(t)| \le a_{l,\max} / v(t)^2\), which produces a speed-dependent minimum turning radius</p>
+  <p>$$ R(v) = \frac{v^2}{a_{l,\max}}, \qquad R_{\min} = \frac{v_{\min}^2}{a_{l,\max}}, \qquad R_{\max} = \frac{v_{\max}^2}{a_{l,\max}}. $$</p>
+  <p>Because \(R(v)\) scales quadratically with speed, slowing from \(v_{\max}\) to \(v_{\min}\) shrinks the turning radius by \((v_{\min}/v_{\max})^2\). The Dynamically-Constrained Traveling Salesman Problem with Neighborhoods (DC-TSPN) seeks a closed, dynamically feasible trajectory \((x(t), y(t))\) for \(t \in [0, T]\) with \((x(0), y(0), \theta(0), v(0)) = (x(T), y(T), \theta(T), v(T))\) that visits every disk \(D_i\) at least once while minimizing total flight time \(T\).</p>
+
+  <h2>2. Method</h2>
+  <p>Jang, Chae, and Choi (2017) solve the DC-TSPN through a four-step sampling-based roadmap and continuous refinement pipeline that connects neighborhood state samples with minimum-time dynamically feasible legs:</p>
+  <ol>
+    <li><strong>Quasi-random boundary sampling and reduced roadmap:</strong> Along the boundary of each disk \(D_i\), \(m\) quasi-random state samples \((\mathbf{p}, \theta, v)\) are generated with inward-entering headings and speeds in \([v_{\min}, v_{\max}]\) (this visualization uses a Halton sequence). Before evaluating the variable-speed minimum-time leg between two samples of different disks, a devious-path filter checks the shortest Dubins length \(L_{\mathrm{Dubins}}(R_{\min})\) at minimum turning radius \(R_{\min}\) and skips pairs exceeding twice the Euclidean separation, substantially reducing roadmap construction work.</li>
+    <li><strong>Necessarily intersecting neighborhoods:</strong> Because the UAV dynamics are nonholonomic, any trajectory entering or leaving a sample state \(s\) lies between its left-most and right-most maximally steered trajectories (maximally accelerating before \(s\) and maximally decelerating after \(s\)). Any neighborhood \(D_k\) intersecting both extreme trajectories (or directly containing \(s\)) is unavoidably visited whenever the tour passes through \(s\). Representing these concomitant visits as intersection nodes and transforming the resulting Generalized TSP (GTSP) into an Asymmetric TSP (ATSP) via a modified Noon&ndash;Bean transformation (Noon and Bean, 1993) prevents unnecessary looping in densely clustered or overlapping disks (extending Isaacs and Hespanha, 2013).</li>
+    <li><strong>ATSP / GTSP tour optimization:</strong> Solving the transformed ATSP (Jang, Chae, and Choi use the LKH-2 heuristic solver) and mapping the solution back to the GTSP yields a closed sequence of roadmap edges covering all \(n\) neighborhoods.</li>
+    <li><strong>Continuous alternating tour refinement:</strong> The discrete roadmap tour is re-partitioned at the entry states of all \(n\) neighborhoods in visiting order. Keeping the visiting order fixed, the algorithm alternates between even-indexed and odd-indexed waypoints, fixing the two adjacent states \(\mathbf{s}_{k-1}\) and \(\mathbf{s}_{k+1}\) while continuously optimizing the middle state \((\mathbf{p}_k, \theta_k, v_k) \in \overline{D}_k \times [0, 2\pi) \times [v_{\min}, v_{\max}]\) to shorten the two-leg travel time.</li>
+  </ol>
+  <figure class="method-fig"><img src="img/method/dynamic-dtspn.svg" alt="Five circular target neighborhoods visited by a closed variable-speed tour colored blue on tight slow turns and amber-red on fast straight legs, with a wider dashed constant-speed baseline loop and an overlapping disk pair showing left and right extreme turning bounds." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Variable-speed DC-TSPN tour (blue slow turns near \(v_{\min}\), amber-red fast cruise near \(v_{\max}\)) compared with a constant-maximum-speed DTSPN loop (dashed). Quasi-random entering-state samples sit on disk boundaries, and extreme steering funnels identify necessarily intersecting neighborhoods.</figcaption></figure>
+  <p>For related planners, see <a href="dtspn.html">Dubins TSP with neighborhoods</a> for constant-speed disk tours, <a href="variable-speed-tsp.html">variable-speed Dubins TSP</a> for point-target variable-speed tours, and <a href="dubins-tsp.html">Dubins TSP</a> for constant-speed point tours.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag any numbered target center to move its disk neighborhood \(D_i\). The closed DC-TSPN tour is colored by live speed \(v(t)\) from cool blue near \(v_{\min}\) (tight decelerated turns) to warm amber and red near \(v_{\max}\) (fast transit legs). Toggle the constant-speed baseline to compare against a fixed-\(v_{\max}\) DTSPN tour on the same disks. Click <strong>Play</strong> or drag across the companion diagnostic plot below the map to inspect live speed \(v(t)\), lateral acceleration \(|u_l(t)|\), and turning radius \(R(v(t))\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile-canvas" style="display:block;width:100%;height:168px;margin-top:10px;border:1px solid var(--panel-border);border-radius:2px;touch-action:none;cursor:ew-resize;" aria-label="Speed and lateral acceleration profiles over tour time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Target layout</label>
+          <select id="preset">
+            <option value="hairpin-ridge">Hairpin 6-target ridge</option>
+            <option value="overlapping-survey">Overlapping-disks 6-target survey</option>
+            <option value="tight-cluster" selected>Tight 5-target cluster</option>
+            <option value="mixed-tour">Wide-and-tight 7-target mixed tour</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Neighborhood radius \(r\)</span> <span class="val" id="disk-radius-val"></span></label>
+          <input type="range" id="disk-radius" min="0" max="130" step="5" value="55">
+        </div>
+        <div class="control">
+          <label><span>Speed ratio \(v_{\min} / v_{\max}\)</span> <span class="val" id="speed-ratio-val"></span></label>
+          <input type="range" id="speed-ratio" min="0.35" max="1.00" step="0.05" value="0.45">
+        </div>
+        <div class="control">
+          <label><span>Max lateral accel \(a_{l,\max}\)</span> <span class="val" id="lat-accel-val"></span></label>
+          <input type="range" id="lat-accel" min="4" max="14" step="0.5" value="6">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-baseline" checked> <span>Compare constant-speed DTSPN (\(v_{\max}\))</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-samples"> <span>Show Halton roadmap samples</span></label>
+        </div>
+        <div class="control">
+          <label><span>Mission time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-slider" min="0" max="60" step="0.1" value="0">
+        </div>
+        <div class="readout">
+          <div class="len">DC-TSPN time \(T\): <span id="time-out">&ndash;</span></div>
+          <div>constant \(v_{\max}\) DTSPN: <span id="const-out">&ndash;</span></div>
+          <div>time savings: <span id="savings-out">&ndash;</span></div>
+          <div>turn radius \(R(v)\): <span id="radii-out">&ndash;</span></div>
+          <div>roadmap: <span id="roadmap-out">&ndash;</span></div>
+          <div>visit order: <span id="order-out">&ndash;</span></div>
+          <div>aircraft: <span id="veh-out">&ndash;</span></div>
+          <div>compute: <span id="solve-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">Maximum speed is fixed at \(v_{\max} = 40\text{ m/s}\) with symmetric longitudinal acceleration \(|u_a| \le 10\text{ m/s}^2\) (grid spacing \(100\text{ m}\)).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <div style="overflow-x:auto;max-width:100%;">
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Maximum speed \(v_{\max}\)</td><td>\(40\text{ m/s}\)</td><td>small fixed-wing UAV scale adapted from Jang et al. (2017), Sec. 4 (\(460\text{ m/s}\) in a \(10\text{ km}\) arena)</td></tr>
+    <tr><td>Speed ratio \(v_{\min} / v_{\max}\)</td><td>\(0.45\) default (slider \([0.35, 1.00]\))</td><td>Jang et al. (2017), Sec. 4 uses \(0.54\)</td></tr>
+    <tr><td>Longitudinal accel \(a_{\max}\)</td><td>\(10\text{ m/s}^2\) (\(u_a \in [-10, 10]\text{ m/s}^2\))</td><td>symmetric \(c_1 u_1\) with \(u_1 \in [-1, 1]\) (Jang et al., Eq. 1)</td></tr>
+    <tr><td>Max lateral accel \(a_{l,\max}\)</td><td>\(6\text{ m/s}^2\) default (slider \([4, 14]\text{ m/s}^2\))</td><td>steering constant \(c_2\) in Jang et al. (2017), Eq. (1) (Sec. 4 uses \(37.96\text{ m/s}^2\))</td></tr>
+    <tr><td>Neighborhood radius \(r\)</td><td>\(55\text{ m}\) default (slider \([0, 130]\text{ m}\))</td><td>Jang et al. (2017), Sec. 4 (\(r / L = 0.10\))</td></tr>
+    <tr><td>Quasi-random (Halton) samples per disk</td><td>\(7\) to \(8\) boundary entering states</td><td>chosen for interactive speed (Jang et al., 2017, Sec. 4 uses \(10\) to \(20\))</td></tr>
+  </table>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. T. Isaacs and J. P. Hespanha, &ldquo;Dubins Traveling Salesman Problem with Neighborhoods: A Graph-Based Approach,&rdquo; <em>Algorithms</em>, vol. 6, no. 1, pp. 84&ndash;99, 2013. <a href="https://doi.org/10.3390/a6010084" target="_blank" rel="noopener">doi:10.3390/a6010084</a></div></li>
+    <li><div class="cite">D.-S. Jang, H.-J. Chae, and H.-L. Choi, &ldquo;Optimal control-based UAV path planning with dynamically-constrained TSP with neighborhoods,&rdquo; <em>2017 17th International Conference on Control, Automation and Systems (ICCAS)</em>, pp. 373&ndash;378, 2017. <a href="https://doi.org/10.23919/ICCAS.2017.8204468" target="_blank" rel="noopener">doi:10.23919/ICCAS.2017.8204468</a> (<a href="https://arxiv.org/abs/1612.06008" target="_blank" rel="noopener">arXiv:1612.06008</a>)</div></li>
+    <li><div class="cite">C. E. Noon and J. C. Bean, &ldquo;An Efficient Transformation Of The Generalized Traveling Salesman Problem,&rdquo; <em>INFOR: Information Systems and Operational Research</em>, vol. 31, no. 1, pp. 39&ndash;44, 1993. <a href="https://doi.org/10.1080/03155986.1993.11732212" target="_blank" rel="noopener">doi:10.1080/03155986.1993.11732212</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dynamic-dtspn.js?v=20261227a"></script>
+<script src="js/dynamic-dtspn-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

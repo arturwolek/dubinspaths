@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time-optimal paths for a Dubins airplane | Dubins Paths Explorer</title>
+<meta name="description" content="Time-optimal paths for a Dubins airplane (Chitsaz and LaValle, 2007), with an interactive 3D visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/chitsaz.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Time-optimal paths for a Dubins airplane | Dubins Paths Explorer">
+<meta property="og:description" content="Time-optimal paths for a Dubins airplane (Chitsaz and LaValle, 2007), with an interactive 3D visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/chitsaz.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/chitsaz.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top views of the path in the three altitude cases">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time-optimal paths for a Dubins airplane | Dubins Paths Explorer">
+<meta name="twitter:description" content="Time-optimal paths for a Dubins airplane (Chitsaz and LaValle, 2007), with an interactive 3D visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/chitsaz.png">
+<meta name="twitter:image:alt" content="Top views of the path in the three altitude cases">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/chitsaz.html#webpage", "name": "Time-optimal paths for a Dubins airplane", "description": "Time-optimal paths for a Dubins airplane (Chitsaz and LaValle, 2007), with an interactive 3D visualization and references.", "url": "https://dubinspaths.com/chitsaz.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/chitsaz.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Time-optimal paths for a Dubins airplane", "item": "https://dubinspaths.com/chitsaz.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Time-optimal paths for a Dubins airplane</h1>
+  <p class="lede">A Dubins car with an altitude coordinate and a bounded vertical speed, following Chitsaz and LaValle (2007).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the minimum-time problem for the Dubins airplane, which is a Dubins car in the horizontal plane with a bounded climb rate.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>The Dubins airplane has a position \((x, y, z)\) and a heading \(\theta\). Its horizontal speed \(V\) is constant, and its vertical speed and turn rate are bounded independently:</p>
+  <p>$$\begin{aligned} dx/dt &= V \cos\theta, & dy/dt &= V \sin\theta, \\ dz/dt &= w\,u_z, & d\theta/dt &= (V/r)\,u_\theta \end{aligned}$$</p>
+  <p>$$|u_z| \le 1, \quad |u_\theta| \le 1$$</p>
+  <p>where \(w\) is the maximum vertical speed and \(r\) is the minimum turn radius. The paper states the model in units where \(V\), \(w\), and \(r\) are each equal to one. The objective is to reach a goal position and heading in minimum time.</p>
+
+  <h2>2. Method</h2>
+  <p>Let \(D\) be the length of the shortest Dubins car path to the goal position and heading, and let \(h = |\Delta z|\,V/w\) be the horizontal distance needed to change altitude by \(\Delta z\) at the maximum vertical speed. Since the travel time is at least \(\max(D, h)/V\), a feasible path of horizontal length \(\max(D, h)\) is time-optimal. The paper distinguishes three cases.</p>
+  <table class="words">
+    <tr><th>Altitude</th><th>Condition</th><th>Path</th></tr>
+    <tr><td>Low</td><td>\(h \le D\)</td><td>Shortest Dubins path, with \(|u_z| = h/D\)</td></tr>
+    <tr><td>Medium</td><td>\(D \lt h \lt D + 2\pi r\)</td><td>A car path of length \(h\) with \(|u_z| = 1\), when one exists; otherwise a longer path with \(|u_z| \lt 1\)</td></tr>
+    <tr><td>High</td><td>\(h \ge D + 2\pi r\)</td><td>Shortest Dubins path and a circle of radius \((h - D)/(2\pi)\), with \(|u_z| = 1\)</td></tr>
+  </table>
+  <figure class="method-fig"><img src="img/method/chitsaz.svg" alt="Top views of the path in the three altitude cases" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Top views of the three altitude cases. A small climb uses the shortest Dubins path, a medium climb uses a longer path (here with a larger turn radius), and a large climb adds a circle.</figcaption></figure>
+  <h3>Medium altitude</h3>
+  <p>A car path of length \(T \ge h\) reaches the goal at time \(T/V\) with \(|u_z| = h/T \le 1\). The minimum time is therefore set by the smallest length \(T \ge h\) that a car path between the two planar configurations can have. Chitsaz and LaValle reduce the medium case to this problem of a path of given length, describe the extremals that minimize \(\int u_\theta^2\,dt\) among paths of that length (turns, straight segments, and pieces of planar elastica), and note that an analytical solution for the control synthesis remains open. All paths of the same length take the same time, so the minimum time does not depend on which of them is chosen.</p>
+  <p>Chen, Wang, and Shi (2023) later determined all attainable lengths. With \(D\) the shortest length, they are either every \(T \ge D\), or every \(T\) in \([D, \ell_1] \cup [\ell_2, \infty)\) for two lengths \(\ell_1 \lt \ell_2\) given in closed form. The result is used here after first applying their Lemma 1: if a shortest path has two points with opposite headings (for example two turns in the same direction whose angles add to at least \(\pi\)), then every length \(T \ge D\) is attainable. If \(h\) is attainable, a path of length \(h\) made of turns and straight segments is constructed and \(|u_z| = 1\). If \(\ell_1 \lt h \lt \ell_2\), a path of length \(\ell_2\) is flown with \(|u_z| = h/\ell_2\). Segment parameters that have no closed form are found by bisection, to within \(10^{-6}\) in length for \(r = 1\).</p>
+  <p>In the high case, the path menu also includes paths with the circle at the start and with several smaller circles (each of radius at least \(r\)). In the medium case, it also lists other paths of length \(h\) from two simple families (a larger turn radius, or one added turn or straight segment), when a numerical search finds them. All entries in the menu take the same time.</p>
+  <p><strong>Differences from the paper:</strong> the elastica paths, which minimize \(\int u_\theta^2\,dt\) among the time-optimal paths, are not computed.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Choose an altitude case or move the sliders. When several paths of the same length are found, select among them with the path menu. Drag the 3D view to rotate it. In the top view, drag the goal marker to move it, or drag the small dot to change the goal heading.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Horizontal speed \(V = 1\), minimum turn radius \(r = 1\), and \(w/V = 0.3\).</li>
+      <li>Start \((-2, -1, 0)\), heading \(0^\circ\); goal \((4, 2)\), heading \(90^\circ\), altitude change \(2.4\).</li>
+    </ul>
+    <div><strong>Source:</strong> The paper takes \(r = 1\) and a maximum altitude rate of \(1\) (Chitsaz and LaValle, Sec. II). The value \(w/V = 0.3\), the start and goal, and the altitude cases were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <canvas id="profile" style="width:100%;border:1px solid var(--panel-border);margin-top:8px;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Altitude case</label>
+          <select id="preset">
+            <option value="high">High</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="" selected>Set by sliders</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="solution">Path (all take the minimum time)</label>
+          <select id="solution"></select>
+        </div>
+        <div class="readout">
+          <div>case: <span class="word" id="regime-out">&ndash;</span></div>
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div>segments: <span id="word-out">&ndash;</span></div>
+          <div>\(D\): <span id="d-out">&ndash;</span></div>
+          <div>\(h\): <span id="h-out">&ndash;</span></div>
+          <div>\(|u_z|\): <span id="uz-out">&ndash;</span></div>
+          <div id="status-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="control"><label><input type="checkbox" id="show-all" checked> Show all paths found</label></div>
+        <div class="control"><label><input type="checkbox" id="show-dubins" checked> Show shortest Dubins path (ground)</label></div>
+        <div class="control"><label><input type="checkbox" id="show-shadow" checked> Show ground projection</label></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d">3D view</button>
+          <button class="btn secondary" id="view-top">Top view</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <div class="control">
+          <label for="dz">Goal altitude change <span class="val" id="dz-val">2.4</span></label>
+          <input type="range" id="dz" min="-8" max="8" step="0.01" value="2.4">
+        </div>
+        <div class="control">
+          <label for="gx"><span>Goal \(x\)</span> <span class="val" id="gx-val">4</span></label>
+          <input type="range" id="gx" min="-6" max="6" step="0.01" value="4">
+        </div>
+        <div class="control">
+          <label for="gy"><span>Goal \(y\)</span> <span class="val" id="gy-val">2</span></label>
+          <input type="range" id="gy" min="-6" max="6" step="0.01" value="2">
+        </div>
+        <div class="control">
+          <label for="gth">Goal heading (deg) <span class="val" id="gth-val">90</span></label>
+          <input type="range" id="gth" min="-180" max="180" step="1" value="90">
+        </div>
+        <div class="control">
+          <label for="th0">Start heading (deg) <span class="val" id="th0-val">0</span></label>
+          <input type="range" id="th0" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="control">
+          <label for="r">Minimum turn radius <span class="val" id="r-val">1</span></label>
+          <input type="range" id="r" min="0.3" max="3" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label for="climb">Max. vertical / horizontal speed <span class="val" id="climb-val">0.3</span></label>
+          <input type="range" id="climb" min="0.05" max="1" step="0.01" value="0.3">
+        </div>
+        <p class="hint">The horizontal speed is one unit, so the travel time equals the horizontal path length. The lower plot shows altitude against horizontal path length, with \(D\) and \(h\) marked.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">Z. Chen, K. Wang, and H. Shi, &ldquo;Elongation of curvature-bounded path,&rdquo; <em>Automatica</em>, vol. 151, art. 110936, 2023. <a href="https://doi.org/10.1016/j.automatica.2023.110936">doi:10.1016/j.automatica.2023.110936</a> (preprint: <a href="https://arxiv.org/abs/2109.02125">arXiv:2109.02125</a>)</div></li>
+    <li><div class="cite">H. Chitsaz and S. M. LaValle, &ldquo;Time-optimal paths for a Dubins airplane,&rdquo; <em>46th IEEE Conference on Decision and Control</em>, 2007, pp. 2379&ndash;2384. <a href="https://doi.org/10.1109/cdc.2007.4434966">doi:10.1109/cdc.2007.4434966</a> (<a href="https://lavalle.pl/papers/ChiLav07b.pdf">authors&rsquo; copy</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/cooperative-timing.js?v=20261228a"></script>
+<script src="js/chitsaz.js?v=20261228a"></script>
+<script src="js/chitsaz-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

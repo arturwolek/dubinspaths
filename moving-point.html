@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rendezvous with a point on a circle | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time Dubins path rendezvous with a point moving along a circular orbit, with an interactive animation, draggable start pose, and reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/moving-point.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rendezvous with a point on a circle | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time Dubins path rendezvous with a point moving along a circular orbit, with an interactive animation, draggable start pose, and reference.">
+<meta property="og:url" content="https://dubinspaths.com/moving-point.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/moving-point.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Dubins car path meeting a point that moves on a circle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rendezvous with a point on a circle | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time Dubins path rendezvous with a point moving along a circular orbit, with an interactive animation, draggable start pose, and reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/moving-point.png">
+<meta name="twitter:image:alt" content="A Dubins car path meeting a point that moves on a circle">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/moving-point.html#webpage", "name": "Rendezvous with a point moving on a circle", "description": "Minimum-time Dubins path rendezvous with a point moving along a circular orbit, with an interactive animation, draggable start pose, and reference.", "url": "https://dubinspaths.com/moving-point.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/moving-point.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Rendezvous with a point moving on a circle", "item": "https://dubinspaths.com/moving-point.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Rendezvous with a point moving on a circle</h1>
+  <p class="lede">The earliest time at which a Dubins car can meet a point that moves on a circle, with the same heading as the motion of the point.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car must meet a point that moves on a circle.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>Consider a Dubins car with unit speed and minimum turning radius \(r\), and a point that moves with constant speed \(v\) on a circle of center \(c\) and radius \(\rho\). The car must reach the position of the point at the same time \(t\), with its heading tangent to the circle in the direction of motion. An example is an aircraft that joins another aircraft in a circular holding pattern.</p>
+
+  <h2>2. Method</h2>
+  <p>Let \(D(t)\) be the length of the shortest path of type circular arc, straight segment, circular arc (CSC) from the start pose to the pose of the point at time \(t\). Manyam et al. (2019) assume that every point of the target circle is more than four turning radii from the start (the \(4r\) condition). Under this condition they prove that \(D\) is continuous and that the shortest interception path is a Dubins path, and they find the meeting point by bisection on the travel times of the two vehicles. The interception time therefore solves</p>
+  <p>$$ t^{*} = \min \{\, t \ge 0 : D(t) = t \,\}. $$</p>
+  <figure class="method-fig"><img src="img/method/moving-point.svg" alt="A Dubins car path meeting a point that moves on a circle" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The car and the point reach the meeting pose at the same time. Because the car has unit speed, the length of its path equals that time.</figcaption></figure>
+  <p><strong>What the demo computes.</strong> Under the \(4r\) condition, the derivative of the path length with respect to the pose of the point is bounded, which gives \(|\dot D| \le K = v\,(1 + 2r/\rho)\). Starting from \(t=0\), the time is advanced by \((D(t)-t)/(1+K)\) until \(D(t)-t \le 10^{-9}\). Such a step cannot pass the first root, so the earliest meeting time is returned. This marching replaces the bisection of the paper and solves the same equation. When the condition does not hold, which the readout reports, all six Dubins words are searched for the first time at which a word has length \(t\); that path is feasible but need not be the shortest. The button loads the test scenario of the paper: start at the origin heading along the \(x\) axis, circle of radius 1 centered at \((-4, 3)\), target starting at angle \(\pi\) with speed \(1.2\), and turning radius 1.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it and drag its small handle to change the heading. Drag the <strong>center</strong> marker to move the circle. The car (blue) and the point (green) move to the rendezvous.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+<div class="control">
+<label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+<input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="0.75">
+</div>
+<div class="control">
+<label><span>Circle radius \(\rho\)</span> <span class="val" id="rho-val"></span></label>
+<input type="range" id="rho" data-key="rho" min="0.5" max="3" step="0.01" value="2">
+</div>
+<div class="control">
+<label><span>Speed of the point \(v\)</span> <span class="val" id="speed-val"></span></label>
+<input type="range" id="speed" data-key="v" min="0.05" max="1.5" step="0.01" value="0.5">
+</div>
+<div class="control">
+<label for="phase"><span>Position of the point at \(t = 0\) (degrees)</span><span class="val" id="phase-val">0 deg</span></label>
+<input type="range" id="phase" min="0" max="360" step="1" value="0">
+</div>
+<div class="control">
+<label for="direction">Direction of the point</label>
+<select id="direction"><option value="-1">clockwise</option><option value="1" selected>counterclockwise</option></select>
+</div>
+<div class="control"><label><input type="checkbox" id="animate" checked> Animate</label></div>
+<div class="readout">
+<div>path: <span class="word" id="word-out">&ndash;</span></div>
+<div class="len">rendezvous time \(t\): <span id="len-out">&ndash;</span></div>
+<div>separation condition: <span id="sep-out">&ndash;</span></div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="paper-btn">Scenario of the paper</button> <button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. G. Manyam, D. W. Casbeer, A. L. Von Moll, and Z. E. Fuchs, “Optimal Dubins paths to intercept a moving target on a circle,” <em>Proceedings of the American Control Conference</em>, pp. 828&ndash;834, 2019. <a href="https://doi.org/10.23919/ACC.2019.8814913">doi:10.23919/ACC.2019.8814913</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/path-to-circle.js?v=20261225q"></script>
+<script src="js/moving-point.js?v=20261226n"></script>
+<script src="js/moving-point-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

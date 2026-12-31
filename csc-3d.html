@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All CSC paths in 3D | Dubins Paths Explorer</title>
+<meta name="description" content="All curve-straight-curve paths of bounded curvature between two positions and directions in 3D (Baez, Navkar, and Becker), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/csc-3d.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="All CSC paths in 3D | Dubins Paths Explorer">
+<meta property="og:description" content="All curve-straight-curve paths of bounded curvature between two positions and directions in 3D (Baez, Navkar, and Becker), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/csc-3d.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/csc-3d.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three curved-straight-curved paths in 3D between the same start and goal directions, with the joints of the shortest one marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All CSC paths in 3D | Dubins Paths Explorer">
+<meta name="twitter:description" content="All curve-straight-curve paths of bounded curvature between two positions and directions in 3D (Baez, Navkar, and Becker), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/csc-3d.png">
+<meta name="twitter:image:alt" content="Three curved-straight-curved paths in 3D between the same start and goal directions, with the joints of the shortest one marked">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/csc-3d.html#webpage", "name": "All CSC paths between two poses in 3D", "description": "All curve-straight-curve paths of bounded curvature between two positions and directions in 3D (Baez, Navkar, and Becker), with an interactive visualization.", "url": "https://dubinspaths.com/csc-3d.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/csc-3d.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "All CSC paths between two poses in 3D", "item": "https://dubinspaths.com/csc-3d.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>All CSC paths between two poses in 3D</h1>
+  <p class="lede">Paths of bounded curvature in 3D that consist of a circular arc, a straight segment, and a second circular arc (CSC), computed with the analytic method of Baez, Navkar, and Becker.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the three-dimensional form of the arc, straight line, arc family of Dubins paths.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle that moves forward in 3D with a turning radius of at least \(r\). The start is at the origin with direction along \(+z\), and the goal is a position \(x_g\) and a unit direction vector \(v_g\). (Any other start can be reduced to this case by a translation and a rotation.) A CSC path is described by five quantities: the angle \(\psi_1\) of the first arc, the angle \(\phi_1\) of its bending plane, the length \(d \ge 0\) of the straight segment, and the corresponding angles \(\psi_2\) and \(\phi_2\) of the second arc. The path length is</p>
+  <p>$$ L = r(\psi_1 + \psi_2) + d. $$</p>
+  <p>Only CSC paths are computed here. Other path types, such as paths with three curved parts, are not included, and so the shortest CSC path may not be the shortest path.</p>
+
+  <h2>2. Method</h2>
+  <p>The method of Baez et al. treats the path as a manipulator with two revolute joints, one prismatic joint, and two more revolute joints (RRPRR). The joint variables are related to the path by</p>
+  <p>$$ \begin{gathered} \phi_1 = \theta_1, \quad \psi_1 = \pi - \theta_2, \quad d = d_3, \\ \phi_2 = \theta_4 - \pi, \quad \psi_2 = \pi - \theta_5, \end{gathered} $$</p>
+  <p>and finding the path is an inverse kinematics problem,</p>
+  <p>$$ A_3 A_4 A_5 = A_2^{-1} A_1^{-1} A_{\text{hand}}, $$</p>
+  <p>where \(A_i\) is the transformation matrix of joint \(i\), and \(A_{\text{hand}}\) contains \(x_g\) and \(v_g\). Following the elimination method of Raghavan and Roth, 14 equations are formed, \(\theta_1\) and \(\theta_2\) are eliminated, and the remaining six equations and their products with \(d_3\) give a \(12 \times 12\) linear system. A nonzero solution requires the determinant of this system to vanish, which yields a polynomial of degree 12 in \(\tan(\theta_4/2)\). Each real root then determines \(d_3\), \(\theta_5\), \(\theta_1\), and \(\theta_2\), and solutions with \(d_3 &lt; 0\) are discarded. In one million random trials, the authors found between two and seven paths.</p>
+  <figure class="method-fig"><img src="img/method/csc-3d.svg" alt="Three curved-straight-curved paths in 3D between the same start and goal directions, with the joints of the shortest one marked" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The shortest of the computed paths (orange) and two other solutions with the same start and goal. Each path consists of a turn, a straight segment, and a second turn.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Select an example or change the goal with the sliders. The selected path is orange, and the other paths are gray. Drag the view to rotate it.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Start at the origin with direction \((0, 0, 1)\), and turning radius \(r = 1\).</li>
+      <li>Goal position \((2.64101, -1.78042, -0.371051)\) and goal direction \((-0.323321, 0.729589, 0.602631)\).</li>
+    </ul>
+    <div><strong>Source:</strong> Baez et al., Sec. II and Fig. 6 (a configuration with seven paths).</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas" aria-label="3D view of the paths"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Example</label>
+          <select id="preset">
+            <option value="custom">Custom</option>
+            <option value="planar">Goal in a plane with the start direction</option>
+            <option value="axis">Goal on the z axis, reversed direction</option>
+            <option value="fig6" selected>Seven paths (Fig. 6 of the paper)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="solution">Path (sorted by length)</label>
+          <select id="solution"></select>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-all" checked> Show all paths</span></label>
+        </div>
+        <div class="control">
+          <label for="view-select">View</label>
+          <select id="view-select">
+            <option value="oblique" selected>3D</option>
+            <option value="side">Side</option>
+            <option value="top">Top</option>
+          </select>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div class="len">paths found: <span id="count-out"></span></div>
+          <div id="readout" style="white-space:pre-line"></div>
+          <div id="message"></div>
+        </div>
+        <div class="control">
+          <label for="gx"><span>Goal \(x\)</span> <span class="val" id="gx-val"></span></label>
+          <input type="range" id="gx" min="-5" max="5" step="any" value="2.64101">
+        </div>
+        <div class="control">
+          <label for="gy"><span>Goal \(y\)</span> <span class="val" id="gy-val"></span></label>
+          <input type="range" id="gy" min="-5" max="5" step="any" value="-1.78042">
+        </div>
+        <div class="control">
+          <label for="gz"><span>Goal \(z\)</span> <span class="val" id="gz-val"></span></label>
+          <input type="range" id="gz" min="-5" max="5" step="any" value="-0.371051">
+        </div>
+        <div class="control">
+          <label for="gaz"><span>Goal direction, azimuth (deg)</span> <span class="val" id="gaz-val"></span></label>
+          <input type="range" id="gaz" min="-180" max="180" step="any" value="0">
+        </div>
+        <div class="control">
+          <label for="gel"><span>Goal direction, elevation (deg)</span> <span class="val" id="gel-val"></span></label>
+          <input type="range" id="gel" min="-90" max="90" step="any" value="0">
+        </div>
+        <div class="control">
+          <label for="rho"><span>Turning radius \(r\)</span> <span class="val" id="rho-val"></span></label>
+          <input type="range" id="rho" min="0.3" max="2.5" step="any" value="1">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/aabecker/dubins3D">dubins3D</a>. Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">V. M. Baez, N. Navkar, and A. T. Becker, &ldquo;An analytic solution to the 3D CSC Dubins path problem,&rdquo; <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, pp. 7157&ndash;7163, 2024. <a href="https://doi.org/10.1109/ICRA57147.2024.10611360">doi:10.1109/ICRA57147.2024.10611360</a> (<a href="https://arxiv.org/abs/2405.08710">arXiv:2405.08710</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/csc-3d.js?v=20261227c"></script>
+<script src="js/csc-3d-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

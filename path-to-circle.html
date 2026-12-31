@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Dubins path to a circle | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest Dubins path from a configuration to a target circle with a tangential arrival, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/path-to-circle.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shortest Dubins path to a circle | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest Dubins path from a configuration to a target circle with a tangential arrival, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/path-to-circle.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/path-to-circle.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The shortest path to a target circle and shortest paths to other arrival points on the circle.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shortest Dubins path to a circle | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest Dubins path from a configuration to a target circle with a tangential arrival, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/path-to-circle.png">
+<meta name="twitter:image:alt" content="The shortest path to a target circle and shortest paths to other arrival points on the circle.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/path-to-circle.html#webpage", "name": "Shortest Dubins path to a circle", "description": "Shortest Dubins path from a configuration to a target circle with a tangential arrival, with an interactive visualization and references.", "url": "https://dubinspaths.com/path-to-circle.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/path-to-circle.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Shortest Dubins path to a circle", "item": "https://dubinspaths.com/path-to-circle.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Shortest Dubins path to a circle</h1>
+  <p class="lede">The shortest path of bounded curvature from a given position and heading to any point of a circle, arriving tangent to it.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with a circle as the goal.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car, i.e., a vehicle that moves forward with unit speed and turns with a radius of at least \(r\),</p>
+  <p>$$ \begin{gathered} \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} = u, \quad |u| \le 1/r \end{gathered} $$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. The start configuration is given. The goal is a circle with center \(c\) and radius \(\rho\), and the vehicle must arrive at any point of the circle with its heading tangent to the circle, either counterclockwise (ccw) or clockwise (cw). An example is an aircraft that joins a circular holding pattern over a ground sensor. With \(\alpha\) denoting the angle of the arrival point, the arrival position is \(c + \rho(\cos\alpha, \sin\alpha)\) and the arrival heading is \(\alpha \pm 90^\circ\).</p>
+
+  <h2>2. Method</h2>
+  <p>For a fixed \(\alpha\), the problem is the usual Dubins problem, with the six words LSL, RSR, LSR, RSL, RLR, and LRL (L and R are left and right arcs of radius \(r\), and S is a straight segment). Thus, the shortest path to the circle follows from minimizing over \(\alpha\). Manyam et al. studied the four words with a straight segment for \(\rho = r\), assuming that the start is more than \(4r\) from every point of the circle.</p>
+  <p>When the final arc and the circle turn in opposite directions, a minimum with all three segments present has a straight segment that is in line with the center of the circle. In this case, the final arc angle \(\phi\) satisfies \(\cos\phi = r/(r + \rho)\), which gives \(\phi = 60^\circ\) for the minimum (and \(300^\circ\) for the maximum) when \(\rho = r\).</p>
+  <figure class="method-fig"><img src="img/method/path-to-circle.svg" alt="The shortest path to a target circle and shortest paths to other arrival points on the circle." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>For each arrival point the problem is an ordinary Dubins problem. The shortest path to the circle is found by minimizing over the arrival point (counterclockwise arrival is shown).</figcaption></figure>
+  <p>Chen (2020) removes the distance and radius restrictions using Pontryagin&rsquo;s Maximum Principle for arbitrary positive \(r\) and \(\rho\), including small circles (\(\rho &lt; r\)) and large circles (\(\rho &gt; 2r\)) where the final arc can be internally tangent to the target circle. Any shortest path belongs to a sufficient family of 12 types: \(\mathrm{CCC}\) (\(\mathrm{RLR}, \mathrm{LRL}\)), \(\mathrm{CSC}\) (\(\mathrm{RSR}, \mathrm{RSL}, \mathrm{LSL}, \mathrm{LSR}\)), \(\mathrm{SC}\) (\(\mathrm{SR}, \mathrm{SL}\)), \(\mathrm{CC}\) (\(\mathrm{RL}, \mathrm{LR}\)), and \(\mathrm{C}\) (\(\mathrm{R}, \mathrm{L}\)); pure \(\mathrm{CS}\) paths are excluded because any straight segment must be collinear with the circle center \(c\). For \(\mathrm{CSC}\) and \(\mathrm{SC}\) paths, the final arc angle satisfies \(\alpha_c = \arccos(r/(\rho + r))\) for external tangency or \(\alpha_c = \pi - \arccos(r/(\rho - r))\) for internal tangency when \(\rho &gt; 2r\). For \(\mathrm{CCC}\) paths, the two arc-to-arc switching points and the circle center \(c\) are collinear, reducing the arrival angle to closed-form algebraic roots (a quartic in the half-angle tangent, or equivalently a quadratic in the cosine of the angle between the start and final turn centers), while \(\mathrm{CC}\) paths follow from circle-circle intersection.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it and drag its small handle to change the heading. Drag the <strong>circle</strong> marker to move the target circle. The shortest path is orange and the target circle is green. Checking <strong>Arbitrary circle radius with CCC (Chen, 2020)</strong> switches to the closed-form 12-type solver over \(\rho \in [0.2, 5.0]\) and marks the collinear switching points of \(\mathrm{CCC}\) paths. The plot below shows the length of the shortest path to each point of the circle.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><span>Target circle radius \(\rho\)</span> <span class="val" id="rho-val"></span></label>
+          <input type="range" id="rho" data-key="rho" min="0.2" max="3" step="0.01" value="1.5">
+        </div>
+        <div class="control">
+          <label for="direction">Direction on the circle</label>
+          <select id="direction">
+            <option value="-1">clockwise</option>
+            <option value="1">counterclockwise</option>
+            <option value="either" selected>either</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show the other candidates</label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="arbitrary-radius-mode"> Arbitrary circle radius with CCC (Chen, 2020)</span></label>
+        </div>
+        <p class="hint" id="chen-note" hidden>Target radius \(\rho\) spans \([0.2, 5.0]\); solved analytically over Chen&rsquo;s 12-type family.</p>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div>arrival angle \(\alpha\): <span id="angle-out">&ndash;</span></div>
+          <div>final arc: <span id="arc-out">&ndash;</span></div>
+          <div id="cond-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Length against arrival angle</h3>
+  <p>The curves show the shortest length to each point of the circle for counterclockwise (blue) and clockwise (green) arrival, with breaks where the length jumps.</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">Z. Chen, &ldquo;On Dubins paths to a circle,&rdquo; <em>Automatica</em>, vol. 117, 108996, 2020. <a href="https://doi.org/10.1016/j.automatica.2020.108996">doi:10.1016/j.automatica.2020.108996</a> (<a href="https://arxiv.org/abs/1907.09265">preprint</a>)</div></li>
+    <li><div class="cite">S. G. Manyam, D. Casbeer, A. L. Von Moll, and Z. Fuchs, &ldquo;Shortest Dubins path to a circle,&rdquo; <em>AIAA Scitech 2019 Forum</em>, 2019. <a href="https://doi.org/10.2514/6.2019-0919">doi:10.2514/6.2019-0919</a> (<a href="https://arxiv.org/abs/1804.07238">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/path-to-circle.js?v=20261227c"></script>
+<script src="js/path-to-circle-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

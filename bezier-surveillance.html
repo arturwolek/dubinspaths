@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspection tour with Bézier curves | Dubins Paths Explorer</title>
+<meta name="description" content="Closed inspection tour through circular target neighborhoods along cubic Bézier curves with speed and acceleration limits, by the unsupervised learning method of Faigl and Váňa.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/bezier-surveillance.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inspection tour with Bézier curves | Dubins Paths Explorer">
+<meta property="og:description" content="Closed inspection tour through circular target neighborhoods along cubic Bézier curves with speed and acceleration limits, by the unsupervised learning method of Faigl and Váňa.">
+<meta property="og:url" content="https://dubinspaths.com/bezier-surveillance.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/bezier-surveillance.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A closed tour of cubic Bezier curves from a depot through the sensing disks of the target locations, colored by speed.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inspection tour with Bézier curves | Dubins Paths Explorer">
+<meta name="twitter:description" content="Closed inspection tour through circular target neighborhoods along cubic Bézier curves with speed and acceleration limits, by the unsupervised learning method of Faigl and Váňa.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/bezier-surveillance.png">
+<meta name="twitter:image:alt" content="A closed tour of cubic Bezier curves from a depot through the sensing disks of the target locations, colored by speed.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/bezier-surveillance.html#webpage", "name": "Inspection tour with B\u00e9zier curves", "description": "Closed inspection tour through circular target neighborhoods along cubic B\u00e9zier curves with speed and acceleration limits, by the unsupervised learning method of Faigl and V\u00e1\u0148a.", "url": "https://dubinspaths.com/bezier-surveillance.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/bezier-surveillance.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Inspection tour with B\u00e9zier curves", "item": "https://dubinspaths.com/bezier-surveillance.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Inspection tour with B&eacute;zier curves</h1>
+  <p class="lede">Fast closed monitoring trajectories that pass through a sensing disk around each target along cubic B&eacute;zier segments with speed and acceleration limits.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is an alternative to a Dubins tour in which limits on speed and acceleration replace the fixed speed and turn radius.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>An aerial vehicle has to take a snapshot of each of \(n\) locations \(s_i\) and return to its start, the depot, in as little time as possible (Faigl and V&aacute;&#328;a, 2018). A location counts as seen when the trajectory passes within the sensing distance \(\delta\) of it; the depot is visited exactly. Faigl and V&aacute;&#328;a formulate the problem in 3D with locations at different altitudes, separate horizontal limits \((v_{\mathrm{horiz}}, a_{\mathrm{horiz}})\) and vertical limits \((v_{\mathrm{vert}}, a_{\mathrm{vert}})\), and both a heading \(\theta_i\) and a climb/dive angle \(\psi_i\) at each waypoint. This page presents the planar (2D, constant-altitude) case, as in the 2D benchmarks of the paper, with horizontal speed and acceleration limits \(v_{\max} = v_{\mathrm{horiz}}\) and \(a_{\max} = a_{\mathrm{horiz}}\). The trajectory is a closed chain of cubic B&eacute;zier curves,</p>
+  <p>$$\begin{aligned} X(\tau) &= P_0(1-\tau)^3 + 3P_1\tau(1-\tau)^2 \\ &\quad + 3P_2\tau^2(1-\tau) + P_3\tau^3, \quad \tau\in[0,1].\end{aligned}$$</p>
+  <p>In the plane, each waypoint \(\nu_i\) carries a heading \(\theta_i\) and two handle lengths, \(l_{ai}\) for the outgoing curve and \(l_{bi}\) for the incoming one. The neighboring control points are \(\nu_i + l_{ai}(\cos\theta_i,\sin\theta_i)\) and \(\nu_i - l_{bi}(\cos\theta_i,\sin\theta_i)\), so consecutive curves are tangent continuous.</p>
+  <p>The travel time estimate comes from a velocity profile along the curves. The speed is limited by \(v \le \min\big(v_{\max}, \sqrt{a_{\max}/\kappa}\big)\), where \(\kappa\) is the curvature, and the tangential acceleration by \(a_{\mathrm{tan}}^2 \le a_{\max}^2 - v^4\kappa^2\). The vehicle starts and ends at the depot at rest, and a forward and a backward pass over the samples give the fastest profile.</p>
+
+  <h2>2. Method</h2>
+  <p>The visiting order and the trajectory are learned together by a growing ring of waypoints, a form of self-organizing map. In each learning epoch every location \(s\) is presented in random order:</p>
+  <ol>
+    <li>A new winner waypoint \(\nu^\ast\) is created on the current trajectory at the point closest to \(s\).</li>
+    <li>If it lies farther than \(\delta\) from \(s\), a point \(s_p\) is taken inside the disk, on the segment toward \(s\). The winner and its neighbors in the ring move toward \(s_p\): \(\nu \leftarrow \nu + \mu f(\sigma,d)(s_p-\nu)\), with \(f(\sigma,d)=e^{-d^2/\sigma^2}\) for \(d \lt 0.2M\) and \(f=0\) otherwise. Here \(d\) is the number of waypoints between \(\nu\) and \(\nu^\ast\), and \(M\) is the size of the ring.</li>
+  </ol>
+  <p>After each epoch, waypoints that did not win are removed and each waypoint&rsquo;s \(\theta_i\), \(l_{ai}\), and \(l_{bi}\) (together with \(\psi_i\) in 3D) are adjusted by local hill climbing over the three-waypoint subchain \((\nu_{i-1}, \nu_i, \nu_{i+1})\). In Faigl and V&aacute;&#328;a (2018), the gain \(\sigma\) starts at \(12.41n+0.6\) and decreases by \(10\%\) per epoch, \(\mu = 0.5\), local optimization runs for three passes per epoch using \(200\) samples per curve, and learning stops early once all winners lie within their \(\delta\)-disks (or within \(10^{-3}\) of \(s_p\)), up to \(100\) epochs.</p>
+  <p>To stay responsive in the browser, the implementation on this page runs all \(100\) learning epochs with one coarse pass of local optimization per epoch (\(20\) samples per curve, step \(0.02\pi\) for headings and \(1\%\) of the handle range for lengths). As an addition not present in Faigl and V&aacute;&#328;a (2018), after the learning epochs finish this page evaluates candidate visiting orders from the learned ring, Held&ndash;Karp orders for small \(n\), and 2-opt neighbors, and refines them jointly over waypoint disk positions, headings, and handle lengths against the full-tour \(200\)-sample velocity profile, reporting the fastest admissible trajectory.</p>
+  <p>The returned trajectory satisfies the sensing-disk, speed, and acceleration constraints, though global optimality over all continuous cubic B&eacute;zier tours is not certified.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the depot or the numbered locations. The gray curve is the ring while it learns; the final trajectory is colored by speed from orange (slow) to blue (near \(v_{\max}\)), and the lower panel shows the speed over time. The grid spacing is \(5\,\mathrm{m}\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile" style="width:100%;height:110px;display:block;margin-top:8px" aria-label="Speed profile over flight time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span>Sensing distance \(\delta\)</span> <span class="val" id="disk-r-val"></span></label>
+          <input type="range" id="disk-r" min="0" max="5" step="0.25" value="2">
+        </div>
+        <div class="control">
+          <label><span>Max speed \(v_{\max}\)</span> <span class="val" id="vmax-val"></span></label>
+          <input type="range" id="vmax" min="2" max="10" step="0.5" value="5">
+        </div>
+        <div class="control">
+          <label><span>Max acceleration \(a_{\max}\)</span> <span class="val" id="amax-val"></span></label>
+          <input type="range" id="amax" min="0.5" max="5" step="0.5" value="2">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-handles"> <span>Show B&eacute;zier control handles</span></label>
+        </div>
+        <div class="readout">
+          <div>learning epoch: <span id="epoch-out">&ndash;</span></div>
+          <div class="len">travel time: <span id="time-out">&ndash;</span></div>
+          <div>peak speed: <span id="spd-out">&ndash;</span></div>
+          <div>visiting order: <span id="order-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="seed-btn">New random order</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Default \(v_{\max}\), \(a_{\max}\)</td><td>\(5\,\mathrm{m/s}\), \(2\,\mathrm{m/s^2}\)</td><td>paper, Sec. IV (horizontal limits \(v_{\mathrm{horiz}}, a_{\mathrm{horiz}}\))</td></tr>
+    <tr><td>Default \(\delta\)</td><td>\(2\,\mathrm{m}\)</td><td>paper, Sec. IV-D</td></tr>
+    <tr><td>Learning rate, gain decreasing rate, max epochs</td><td>\(0.5\), \(0.1\), \(100\)</td><td>paper, Sec. III (this page runs all \(100\) epochs without early stopping)</td></tr>
+    <tr><td>Samples per B&eacute;zier curve</td><td>\(200\) for tour evaluation and final refinement; \(20\) during per-epoch local optimization</td><td>paper, Sec. III specifies \(200\) throughout</td></tr>
+    <tr><td>Optimization steps</td><td>\(0.02\pi\) for headings and \(1\%\) of \(\min(v_{\max}^2/a_{\max}, \mathrm{span})\) for lengths during epochs (\(1\) pass); multi-scale down to \(0.005\,\mathrm{rad}\) and \(0.2\%\) in final refinement</td><td>paper, Sec. III specifies \(0.01\pi\) for angles, \(0.5\%\) of the variable range for lengths, and \(3\) passes per epoch; this page uses coarser epoch steps plus added post-hoc refinement</td></tr>
+  </table>
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/comrob/cetsp-bezier-gsoa">cetsp-bezier-gsoa</a>. Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. Faigl and P. V&aacute;&#328;a, &ldquo;Surveillance Planning With B&eacute;zier Curves,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 3, no. 2, pp. 750&ndash;757, April 2018. <a href="https://doi.org/10.1109/LRA.2018.2789844" target="_blank" rel="noopener">doi:10.1109/LRA.2018.2789844</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/bezier-surveillance.js?v=20261228b"></script>
+<script src="js/bezier-surveillance-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

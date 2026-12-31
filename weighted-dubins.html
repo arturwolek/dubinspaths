@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weighted Markov-Dubins problem | Dubins Paths Explorer</title>
+<meta name="description" content="Planar paths of bounded curvature with penalties on left and right turns, with an interactive visualization and a reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/weighted-dubins.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Weighted Markov-Dubins problem | Dubins Paths Explorer">
+<meta property="og:description" content="Planar paths of bounded curvature with penalties on left and right turns, with an interactive visualization and a reference.">
+<meta property="og:url" content="https://dubinspaths.com/weighted-dubins.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/weighted-dubins.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A shortest path and a penalized path between the same position with opposite headings.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Weighted Markov-Dubins problem | Dubins Paths Explorer">
+<meta name="twitter:description" content="Planar paths of bounded curvature with penalties on left and right turns, with an interactive visualization and a reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/weighted-dubins.png">
+<meta name="twitter:image:alt" content="A shortest path and a penalized path between the same position with opposite headings.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/weighted-dubins.html#webpage", "name": "Weighted Markov\u2013Dubins problem", "description": "Planar paths of bounded curvature with penalties on left and right turns, with an interactive visualization and a reference.", "url": "https://dubinspaths.com/weighted-dubins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/weighted-dubins.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Weighted Markov\u2013Dubins problem", "item": "https://dubinspaths.com/weighted-dubins.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Weighted Markov&ndash;Dubins problem</h1>
+  <p class="lede">Planar paths of bounded curvature between two configurations when left and right turns carry penalties.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with extra costs on left and right turns.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>A vehicle moves forward at unit speed from a given position and heading to another. Its turning radius is at least \(r_L\) to the left and \(r_R\) to the right. Kumar, Darbha, Manyam, and Casbeer (2023) minimize the integral</p>
+  <p>$$J = \int (1 + \mu_L u_L + \mu_R u_R) \, dt,$$</p>
+  <p>where \(u_L \in [0, 1/r_L]\) and \(u_R \in [0, 1/r_R]\) are the left and right turn rates, the heading rate is \(u_L - u_R\), and the penalties \(\mu_L\), \(\mu_R\) are not negative. A left turn through the angle \(\phi\) therefore costs \((r_L + \mu_L)\phi\), a right turn costs \((r_R + \mu_R)\phi\), and a straight segment costs its length. One motivation given by the authors is an aircraft that needs additional thrust to hold altitude and airspeed in a turn. With both penalties equal to zero, the problem is the <a href="asymmetric-dubins.html">asymmetric left and right turn problem</a>, and with equal radii it is the <a href="dubins-2d.html">Dubins car</a>.</p>
+
+  <h2>2. Candidate paths</h2>
+  <p>Here L and R denote turns at the minimum radius, S a straight segment, and C either turn. The authors use Pontryagin&rsquo;s minimum principle and show that an optimal path belongs to the following list of at most 21 types, or is a shorter form of one of them.</p>
+  <table class="words">
+    <tr><th>Segments</th><th>Types</th></tr>
+    <tr><td>1</td><td>S, L, R</td></tr>
+    <tr><td>2</td><td>SL, SR, LS, RS, LR, RL</td></tr>
+    <tr><td>3</td><td>LSL, LSR, RSL, RSR, SLS, SRS</td></tr>
+    <tr><td>4</td><td>LSRS, SRSL, RSLS, SLSR</td></tr>
+    <tr><td>5</td><td>LSRSL, RSLSR</td></tr>
+  </table>
+  <p>The type CCC of the Dubins car is absent when a penalty is positive. In the four- and five-segment types, one parameter \(\theta \in (0, \pi/2)\) fixes the inner segments. Each turn that has a straight segment on both sides has the angle \(2\pi - 2\theta\), and each straight segment between a left and a right turn has the length</p>
+  <p>$$\ell = (\mu_L + \mu_R) / \tan\theta.$$</p>
+  <p>In the notation of the paper, \(\cos\theta = 1/\lambda\), where \(\lambda &gt; 1\) is the constant norm of the position adjoint. As both penalties go to zero, \(\ell\) goes to zero and LSRSL becomes LRL.</p>
+
+  <figure class="method-fig"><img src="img/method/weighted-dubins.svg" alt="A shortest path and a penalized path between the same position with opposite headings." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Start and goal share a position and have opposite headings. With turn penalties of 1, the path of least cost (RSLSR) is longer than the shortest path but includes straight segments.</figcaption></figure>
+  <h3>Construction of the candidates</h3>
+  <p>The paper derives closed-form expressions for the segment parameters but does not list them, so the expressions below were derived for this page from the paper's structure of each type, and every candidate is obtained without iteration.</p>
+  <p>Types with at most three segments follow from tangent lines between turning circles (CSC, which includes the one- and two-segment types as zero-length cases) or from two linear equations (SCS). Let \(\mu = \mu_L + \mu_R\) and \(\rho = r_L + r_R\). For LSRS, SRSL, RSLS, and SLSR, the heading condition fixes the free turn. Let \(V_\perp\) be the component, to the left of the heading \(h\) of the free straight segment, of the vector from the initial position (or turning center) to the final turning center (or position), measured from the circle center on the side of the free straight segment. With \(\sigma = 1\) if the first turn of the type is to the left and \(\sigma = -1\) otherwise,
+  $$\cos 2\theta = -\frac{\sigma V_\perp + \mu}{\rho + \mu},$$
+  and the component along \(h\) gives the length of the free straight segment. For LSRSL and RSLSR, the distance \(d\) between the centers of the first and last turning circles depends on \(\theta\) only, and \(q = \sin\theta\) satisfies
+  $$(\rho + \mu)\, q^2 \mp \tfrac{d}{2}\, q - \mu = 0,$$
+  whose positive roots that do not exceed one give the candidates. The direction of the line of centers then gives the remaining angles.</p>
+  <p>Every candidate that reaches the goal is kept and the one of least cost is returned. The paper states further bounds on some segments, which are not needed to select the minimum and are not enforced. The paper assumes that at least one penalty is positive. With both penalties zero, the five-segment formulas reduce to CCC paths, and these are accepted here.</p>
+  <p>For the example of the paper below, an LSRSL path is obtained with turns of \(32.53^\circ\), \(245.07^\circ\), and \(32.53^\circ\) and straight segments of length \(1.28\), which agrees with the values reported in the paper. The model is planar, at unit speed, without obstacles or wind.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>The solid path has the least cost. The dashed path has the least length, with its cost under the same penalties shown for comparison. Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the gray handles to change their headings. In the initial setting, right turns are penalized more heavily than left turns (\(\mu_R = 3\), \(\mu_L = 0.1\)). The <strong>Paper example</strong> button loads the example of the paper, in which both markers are at the same point.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(r_L = r_R = 1\) and turn penalties \(\mu_L = 0.1\), \(\mu_R = 3\).</li>
+      <li>Start at \((-2, 0)\) and goal at \((2, 0)\), both with heading \(90^\circ\).</li>
+    </ul>
+    <div><strong>Source:</strong> chosen for this page. The paper example (Kumar et al., Sec. IV, p. 8 of the arXiv preprint) uses \(\mu_L = \mu_R = 1\) with start and goal at the same point and headings \(0^\circ\) and \(180^\circ\).</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+<div class="control">
+<label><span>Left turning radius \(r_L\)</span> <span class="val" id="rl-val"></span></label>
+<input type="range" id="rl" min="0.3" max="2.5" step="0.01" value="1">
+</div>
+<div class="control">
+<label><span>Right turning radius \(r_R\)</span> <span class="val" id="rr-val"></span></label>
+<input type="range" id="rr" min="0.3" max="2.5" step="0.01" value="1">
+</div>
+<div class="control">
+<label><span>Left turn penalty \(\mu_L\)</span> <span class="val" id="mul-val"></span></label>
+<input type="range" id="mul" min="0" max="4" step="0.01" value="0.1">
+</div>
+<div class="control">
+<label><span>Right turn penalty \(\mu_R\)</span> <span class="val" id="mur-val"></span></label>
+<input type="range" id="mur" min="0" max="4" step="0.01" value="3">
+</div>
+<div class="readout">
+<div>path: <span class="word" id="word-out">&ndash;</span></div>
+<div>segments: <span id="segs-out">&ndash;</span></div>
+<div>length: <span id="len-out">&ndash;</span></div>
+<div class="len">cost: <span id="cost-out">&ndash;</span></div>
+<div>least length (dashed): <span id="plain-out">&ndash;</span></div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="paper-btn">Paper example</button><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">D. P. Kumar, S. Darbha, S. G. Manyam, and D. Casbeer, &ldquo;The weighted Markov-Dubins problem,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 8, no. 3, pp. 1563&ndash;1570, 2023. <a href="https://doi.org/10.1109/LRA.2023.3239316">doi:10.1109/LRA.2023.3239316</a> (<a href="https://arxiv.org/abs/2211.06908">arXiv:2211.06908</a>). The summary on this page follows the arXiv version.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/weighted-dubins.js?v=20261228a"></script>
+<script src="js/weighted-dubins-app.js?v=20261229v"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

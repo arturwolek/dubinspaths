@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Line coverage with turning costs | Dubins Paths Explorer</title>
+<meta name="description" content="Capacitated single- and multi-vehicle line coverage of linear networks with Dubins deadheading transitions and smooth corner arcs, with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/line-coverage.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Line coverage with turning costs | Dubins Paths Explorer">
+<meta property="og:description" content="Capacitated single- and multi-vehicle line coverage of linear networks with Dubins deadheading transitions and smooth corner arcs, with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/line-coverage.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/line-coverage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two closed coverage routes from a common depot servicing linear segments with dashed Dubins deadheading transitions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Line coverage with turning costs | Dubins Paths Explorer">
+<meta name="twitter:description" content="Capacitated single- and multi-vehicle line coverage of linear networks with Dubins deadheading transitions and smooth corner arcs, with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/line-coverage.png">
+<meta name="twitter:image:alt" content="Two closed coverage routes from a common depot servicing linear segments with dashed Dubins deadheading transitions">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/line-coverage.html#webpage", "name": "Line coverage with turning costs", "description": "Capacitated single- and multi-vehicle line coverage of linear networks with Dubins deadheading transitions and smooth corner arcs, with an interactive visualization.", "url": "https://dubinspaths.com/line-coverage.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/line-coverage.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Line coverage with turning costs", "item": "https://dubinspaths.com/line-coverage.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Line coverage with turning costs</h1>
+  <p class="lede">Closed routes for resource-constrained curvature-bounded vehicles that service every segment of a linear network while minimizing total travel cost.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The vehicles can be Dubins cars, whose turn radius affects the cost of moving between segments of the network.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a connected undirected graph \(G = (V, E, E_r)\) that models a network of linear infrastructure (such as roads, power lines, or pipelines), where \(V\) is the set of vertices and \(E_r \subseteq E\) is the set of required edges. Each required edge \(e = (u, v) \in E_r\) of length \(\ell_e\) must be traversed once in either of two opposite service directions, denoted by the directed arcs \(a_e\) and \(\bar{a}_e\). Between consecutive serviced segments, a vehicle travels in deadheading mode without collecting data.</p>
+  <p>For a curvature-constrained vehicle modeled as a Dubins car with minimum turning radius \(r\), the planar kinematics with respect to arc length \(s\) are</p>
+  <p>$$ \begin{aligned} \frac{dx}{ds} &= \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} &= u, \quad |u| \le \frac{1}{r}, \end{aligned} $$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. Each directed service arc \(a\) enters at pose \(q^{\text{entry}}(a)\) and exits at pose \(q^{\text{exit}}(a)\), aligned with the segment direction. Given a depot pose \(q_0 = (x_0, y_0, \theta_0)\), the shortest deadheading transitions are planar <a href="dubins-2d.html">Dubins paths</a> of length \(D_r\), yielding asymmetric transition costs</p>
+  <p>$$ \begin{aligned} c_d(q_0, a) &= D_r(q_0, q^{\text{entry}}(a)), \\ c_d(a_1, a_2) &= D_r(q^{\text{exit}}(a_1), q^{\text{entry}}(a_2)), \\ c_d(a, q_0) &= D_r(q^{\text{exit}}(a), q_0). \end{aligned} $$</p>
+  <p>When two consecutive required arcs \(a_1\) and \(a_2\) meet at a shared corner vertex with turn angle \(\phi \in (0, \pi)\), the smooth-turn model of Agarwal and Akella (2024) motivates a circular corner arc, allowed here of radius \(r\) tangent to both segments whenever the maximum corner deviation \(\delta = r(\sec(\phi/2) - 1)\) does not exceed a tolerance \(\delta_{\max}\) and the trim distance \(t = r\tan(\phi/2)\) fits within half of each incident edge length. The half-edge condition on the trim is adopted on this page (the paper uses a half-edge rule to bound deceleration and acceleration). It prevents adjacent trims from overlapping and replaces \(2t\) of straight travel with an arc of length \(r\phi\); sharper corners or non-adjacent transitions fall back to exact Dubins curves.</p>
+  <p>Following Agarwal and Akella (2024), each closed route \(\pi_k\) starts and ends at \(q_0\) and must respect a per-vehicle resource capacity \(c(\pi_k) \le Q\). The objective is to cover every required edge in \(E_r\) exactly once while minimizing total route cost \(\sum_{k=1}^{K} c(\pi_k)\), where the number of routes \(K\) emerges from the capacity \(Q\).</p>
+
+  <h2>2. Method</h2>
+  <p>Agarwal and Akella (2023) formulate single-robot line coverage as an asymmetric arc-routing integer linear program that generalizes the rural postman problem, solving a minimum-cost network flow relaxation followed by resolution of ambiguous service directions and an asymmetric traveling salesman tour over connected components.</p>
+  <p>For resource-constrained multi-robot coverage with turning costs, Agarwal and Akella (2024) introduce Merge-Embed-Merge with turning costs (MEM-Turns, Algorithm 1 and Section IV-C). First, one closed route from the depot is initialized for each required edge in its shorter direction. Next, for every pair of active routes, all eight ordered and reversed merge permutations are evaluated using the Dubins and smooth-corner transition costs, and all feasible non-negative-saving merges satisfying \(c(\pi) \le Q\) are inserted into a binary max-heap. At each step, the highest-saving active merge is committed and the newly formed route is embedded against all remaining active routes until the heap empties.</p>
+  <figure class="method-fig"><img src="img/method/line-coverage.svg" alt="Two closed coverage routes from a common depot servicing linear segments with dashed Dubins deadheading transitions" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Two closed routes from a common depot covering a linear network. Solid segments indicate servicing directions, and dashed curves show Dubins deadheading transitions.</figcaption></figure>
+  <p>For small networks (\(|E_r| \le 12\)), the exact global optimum of the capacitated formulation is computed by default via subset Held&ndash;Karp dynamic programming followed by exact capacitated set partitioning. MEM-Turns augmented on this page with a capacity-feasible post-merge local search (intra-route exact reordering, route re-merging, single-edge relocation, and edge swaps; not part of Agarwal and Akella, 2024) is also selectable for comparison and handles larger networks.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the black square to move the depot, drag the gray handle to rotate the depot heading, or drag any white vertex to reshape the required network. Thick solid lines with arrows are serviced segments, solid corner arcs are smooth transitions within \(\delta_{\max}\), and dashed curves are Dubins deadheading transitions.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="scene">Network preset</label>
+          <select id="scene">
+            <option value="grid">Grid network</option>
+            <option value="corridor" selected>Power-line corridor</option>
+            <option value="junction">Road junction</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="algo">Planner</label>
+          <select id="algo">
+            <option value="exact" selected>Exact capacitated optimum (DP)</option>
+            <option value="mem">MEM-Turns (Agarwal &amp; Akella 2024) + local search</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Capacity \(Q\)</span> <span class="val" id="cap-val"></span></label>
+          <input type="range" id="cap-frac" min="0.40" max="1.00" step="0.05" value="0.60">
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.25" max="1.5" step="0.05" value="0.6">
+        </div>
+        <div class="control">
+          <label><span>Corner tolerance \(\delta_{\max}\)</span> <span class="val" id="delta-val"></span></label>
+          <input type="range" id="delta-max" min="0.00" max="0.80" step="0.05" value="0.35">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-deadhead" checked> Show deadheading paths</label>
+        </div>
+        <div class="readout">
+          <div>routes: <span id="routes-out">&ndash;</span></div>
+          <div>service: <span id="service-out">&ndash;</span></div>
+          <div>deadhead: <span id="deadhead-out">&ndash;</span></div>
+          <div class="len">total: <span id="total-out">&ndash;</span></div>
+          <div>vs exact opt: <span id="gap-out">&ndash;</span></div>
+          <div id="table-out" style="margin-top:6px;"></div>
+          <div id="verify-out" style="margin-top:6px;color:var(--ink-faint);font-size:0.78rem;"></div>
+        </div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. Setting \(\delta_{\max} = 0\) enforces strict Dubins transitions at every corner; increasing \(\delta_{\max}\) enables smooth tangent corner arcs as in Agarwal and Akella (2024).</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/UNCCharlotte-CS-Robotics/LineCoverage-library" target="_blank" rel="noopener">LineCoverage-library</a> (GPL-3.0).</p>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. Agarwal and S. Akella, &ldquo;The single robot line coverage problem: Theory, algorithms, and experiments,&rdquo; <em>Networks</em>, vol. 82, no. 4, pp. 479&ndash;505, 2023. <a href="https://doi.org/10.1002/net.22171">doi:10.1002/net.22171</a> (preprint: <a href="https://arxiv.org/abs/2208.09861">arXiv:2208.09861</a>)</div></li>
+    <li><div class="cite">S. Agarwal and S. Akella, &ldquo;Line Coverage With Multiple Robots: Algorithms and Experiments,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 40, pp. 1664&ndash;1683, 2024. <a href="https://doi.org/10.1109/TRO.2024.3355802">doi:10.1109/TRO.2024.3355802</a> (preprint: <a href="https://arxiv.org/abs/2208.09419">arXiv:2208.09419</a>)</div>
+    <div class="meta">Code: <a href="https://github.com/UNCCharlotte-CS-Robotics/LineCoverage-library">LineCoverage-library</a> (C++, GPL-3.0).</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/line-coverage.js?v=20261228r2"></script>
+<script src="js/line-coverage-app.js?v=202612290640"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

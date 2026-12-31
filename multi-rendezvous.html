@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rendezvous of several Dubins vehicles | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time rendezvous of several Dubins vehicles with equally spaced arrival headings, with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/multi-rendezvous.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rendezvous of several Dubins vehicles | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time rendezvous of several Dubins vehicles with equally spaced arrival headings, with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/multi-rendezvous.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/multi-rendezvous.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three Dubins vehicles starting from different poses and following equal-length paths to a common destination with evenly spaced arrival headings.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rendezvous of several Dubins vehicles | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time rendezvous of several Dubins vehicles with equally spaced arrival headings, with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/multi-rendezvous.png">
+<meta name="twitter:image:alt" content="Three Dubins vehicles starting from different poses and following equal-length paths to a common destination with evenly spaced arrival headings.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/multi-rendezvous.html#webpage", "name": "Rendezvous of several Dubins vehicles", "description": "Minimum-time rendezvous of several Dubins vehicles with equally spaced arrival headings, with an interactive visualization.", "url": "https://dubinspaths.com/multi-rendezvous.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/multi-rendezvous.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Rendezvous of several Dubins vehicles", "item": "https://dubinspaths.com/multi-rendezvous.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Rendezvous of several Dubins vehicles</h1>
+  <p class="lede">Several vehicles with bounded turning radius that reach a common destination at the same time, with equally spaced arrival headings.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Several Dubins cars must reach one destination at the same time.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider \(n\) Dubins cars that move forward with unit speed and turn with a radius of at least \(r\),</p>
+  <p>$$ \begin{gathered} \dot{x}_i = \cos\theta_i, \quad \dot{y}_i = \sin\theta_i, \\ \dot{\theta}_i = u_i, \quad |u_i| \le \frac{1}{r}, \end{gathered} $$</p>
+  <p>where \((x_i, y_i)\) is the position of vehicle \(i\), \(\theta_i\) is its heading, and \(u_i\) is its turn rate. The vehicles start from given configurations and must reach a common destination at the same time \(T\). Bhatia and Frazzoli also require that the arrival angles of successive team members be equally separated. On this page, the arrival headings are</p>
+  <p>$$ \psi_i = \varphi + \frac{2 \pi \sigma_i}{n}, \qquad i = 1, \ldots, n, $$</p>
+  <p>where \(\varphi\) is a common rotation and \(\sigma\) is a permutation of \(0, \ldots, n - 1\) that assigns the vehicles to the headings. The objective is to choose \(\varphi\) and \(\sigma\) such that \(T\) is as small as possible.</p>
+
+  <h2>2. Method</h2>
+  <p>Bhatia and Frazzoli assume that every vehicle starts at a distance \(d \ge 7r\) from the destination. Let \(L_i^*(\psi)\) be the length of the shortest path of vehicle \(i\) for the arrival heading \(\psi\). The team cost for a rotation \(\varphi\) is</p>
+  <p>$$ L_T(\varphi) = \max_i L_i^*\!\left(\varphi + \frac{2 \pi \sigma_i}{n}\right). $$</p>
+  <p>The method has two parts:</p>
+  <ul>
+    <li>The rotations at which the derivative of some \(L_i^*\) changes sign divide the interval of \(\varphi\) into pieces. A golden-section search is applied to \(L_T\) on each piece, to a given accuracy.</li>
+    <li>Each path shorter than \(T\) is lengthened by full circles and by a detour on its straight segment: a left-right-left maneuver for a small increase, and a square maneuver otherwise.</li>
+  </ul>
+  <p>In the paper, the vehicles carry out the search by passing variables from one to the next. This page runs the same search in one program. The option to choose the best assignment \(\sigma\) repeats the search for every permutation, and the option with headings in vehicle order corresponds to the paper. If a vehicle is closer than \(7r\), the paper's assumption does not hold, and a sampled search written for this site is used instead, with attainable lengths taken from Chen, Wang, and Shi (see the <a href="prescribed-length.html">prescribed length</a> page). Collisions between vehicles are not considered.</p>
+  <figure class="method-fig"><img src="img/method/multi-rendezvous.svg" alt="Three Dubins vehicles starting from different poses and following equal-length paths to a common destination with evenly spaced arrival headings." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Three vehicles start from different poses and reach a common destination at the same time with equally spaced arrival headings. The closer vehicle follows a lengthened path so that all three paths have the same length.</figcaption></figure>
+
+  <h3>Circular orbit phasing via two-arc path shaping (Oh et al., 2014)</h3>
+  <p>Oh et al. address coordinated standoff tracking of a ground point of interest for constant-speed vehicles entering a circular orbit of radius \(R_{\text{orb}} \ge r\) with a prescribed angular separation \(\sigma_d\). Each vehicle&rsquo;s initial pose is connected to a tangent orbit-insertion pose by two constant-curvature circular arcs meeting tangentially (\(C^1\)/\(G^1\) contact) at a single intermediate vertex \(\mathbf{v}_i\). Compared with a three-segment Dubins path, each two-arc path has one curvature discontinuity rather than two (typically at the expense of a longer path length) and forms a continuous one-parameter family of feasible paths indexed by the initial tangent-to-chord angle \(\phi_s\) (equivalently, the initial arc turning angle \(\theta_s\), subject to \(|\kappa_s|, |\kappa_f| \le 1/r\)). In their simultaneous arrival formulation, tuning each vehicle&rsquo;s shaping parameter equalizes the path lengths; when simultaneous arrival is infeasible or delays occur, Oh et al. propose a two-orbit approach in which vehicles enter an outer orbit and perform staggered two-arc shrink maneuvers to an inner orbit (also extended to a moving point of interest). The orbit mode below applies the single-orbit simultaneous arrival formulation to \(n\) vehicles with equal angular spacing \(2\pi / n\) around a stationary point; when the two-arc length intervals do not overlap, a vehicle enters the orbit early and coasts along it instead of performing the two-orbit maneuver.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the numbered markers to move the vehicles, the gray handles to change their headings, and the black dot to move the destination. The short dashed lines at the destination mark the arrival headings. Use the time slider to display the positions of the vehicles along their paths. </p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span><input type="checkbox" id="orbit-mode"> Circular orbit phasing via two-arc path shaping (Oh et al., 2014)</span></label>
+        </div>
+        <div id="orbit-controls" hidden>
+          <div class="control">
+            <label><span>Circular orbit radius \(R_{\text{orb}}\)</span> <span class="val" id="orb-radius-val"></span></label>
+            <input type="range" id="orb-radius" min="1.2" max="4.0" step="0.1" value="2.5">
+          </div>
+          <div class="control">
+            <label for="orb-dir">Orbit direction</label>
+            <select id="orb-dir">
+              <option value="-1">Clockwise (CW)</option>
+              <option value="1" selected>Counterclockwise (CCW)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <label for="count"><span>Number of vehicles \(n\)</span></label>
+          <select id="count">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label for="mode">Assignment of arrival headings</label>
+          <select id="mode">
+            <option value="best" selected>Best permutation</option>
+            <option value="fixed">In vehicle order</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time" min="0" max="1000" step="1" value="0">
+        </div>
+        <div class="readout">
+          <div class="len"><span id="time-label">rendezvous time \(T\):</span> <span id="time-out">&ndash;</span></div>
+          <div><span id="phi-label">rotation \(\varphi\):</span> <span id="phi-out">&ndash;</span></div>
+          <div id="table-out"></div>
+          <div style="margin-top:6px;"><span id="far-label">all distances at least \(7r\):</span> <span id="far-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+        <p class="hint" id="canvas-hint">The canvas spans \(\pm 8\) length units.</p>
+        <p class="hint" id="orbit-hint" hidden>The canvas spans \(\pm 8\) length units. Hollow rings mark the single two-arc join point \(\mathbf{v}_i\) for each vehicle; advance \(t\) past \(T\) to watch the phased circular orbit.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Bhatia and E. Frazzoli, &ldquo;Decentralized algorithm for minimum-time rendezvous of Dubins vehicles,&rdquo; <em>American Control Conference</em>, 2008, pp. 1343&ndash;1349. <a href="https://doi.org/10.1109/acc.2008.4586679">doi:10.1109/acc.2008.4586679</a></div></li>
+    <li><div class="cite">Z. Chen, K. Wang, and H. Shi, &ldquo;Elongation of curvature-bounded path,&rdquo; <em>Automatica</em>, vol. 151, art. 110936, 2023. <a href="https://doi.org/10.1016/j.automatica.2023.110936">doi:10.1016/j.automatica.2023.110936</a></div></li>
+    <li><div class="cite">H. Oh, D. Turchi, S. Kim, A. Tsourdos, L. Pollini, and B. White, &ldquo;Coordinated standoff tracking using path shaping for multiple UAVs,&rdquo; <em>IEEE Transactions on Aerospace and Electronic Systems</em>, vol. 50, no. 1, pp. 348&ndash;363, 2014. <a href="https://doi.org/10.1109/taes.2013.110712">doi:10.1109/taes.2013.110712</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/cooperative-timing.js?v=20261226v"></script>
+<script src="js/prescribed-length.js?v=20261227f"></script>
+<script src="js/multi-rendezvous.js?v=20261228p"></script>
+<script src="js/multi-rendezvous-app.js?v=20261228p"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obstacle-avoiding Dubins data-collection paths with minimum contact time | Dubins Paths Explorer</title>
+<meta name="description" content="Obstacle-avoiding bounded-curvature data-collection tours with minimum sensor contact time on visiting circles of a tangent graph (Huang and Savkin, 2017), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/contact-time-dubins.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Obstacle-avoiding Dubins data-collection paths with minimum contact time | Dubins Paths Explorer">
+<meta property="og:description" content="Obstacle-avoiding bounded-curvature data-collection tours with minimum sensor contact time on visiting circles of a tangent graph (Huang and Savkin, 2017), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/contact-time-dubins.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/contact-time-dubins.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Closed obstacle-avoiding Dubins data-collection tour with tangent-graph transit legs and upload arcs on circles around the sensor nodes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Obstacle-avoiding Dubins data-collection paths with minimum contact time | Dubins Paths Explorer">
+<meta name="twitter:description" content="Obstacle-avoiding bounded-curvature data-collection tours with minimum sensor contact time on visiting circles of a tangent graph (Huang and Savkin, 2017), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/contact-time-dubins.png">
+<meta name="twitter:image:alt" content="Closed obstacle-avoiding Dubins data-collection tour with tangent-graph transit legs and upload arcs on circles around the sensor nodes">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/contact-time-dubins.html#webpage", "name": "Obstacle-avoiding Dubins data-collection paths with minimum contact time", "description": "Obstacle-avoiding bounded-curvature data-collection tours with minimum sensor contact time on visiting circles of a tangent graph (Huang and Savkin, 2017), with an interactive visualization.", "url": "https://dubinspaths.com/contact-time-dubins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/contact-time-dubins.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Obstacle-avoiding Dubins data-collection paths with minimum contact time", "item": "https://dubinspaths.com/contact-time-dubins.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Obstacle-avoiding Dubins data-collection paths with minimum contact time</h1>
+  <p class="lede">Closed bounded-curvature tours for a mobile data-collection robot starting and ending at a base station, avoiding static obstacles with a safety margin while staying on a circle of minimum turning radius around every wireless sensor node long enough to upload its data.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The robot has the kinematics of a Dubins car, and its tour must avoid obstacles and remain near each node long enough to collect data.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>A robot moves at constant speed \(v\) with bounded angular velocity \(|u(t)| \le u_M\), so its minimum turning radius is \(R = v/u_M\):</p>
+  <p>$$ \dot{x} = v\cos\theta, \qquad \dot{y} = v\sin\theta, \qquad \dot{\theta} = u. $$</p>
+  <p>Huang and Savkin (2017) ask for the shortest <em>viable</em> path through a field of sensor nodes and obstacles. The path is smooth and closed, avoids the nodes and the safety boundaries of the obstacles, and stays at each node long enough to read its data. Node \(i\) holds a data load \(g_i\) that needs a contact time \(\delta_i = g_i/r(R)\) at distance-dependent transmission rate \(r(R)\) on its visiting circle, that is, an arc of length \(l_i = v\,\delta_i\).</p>
+
+  <h2>2. Method</h2>
+  <p>Each node, including the base station, gets a <em>visiting circle</em> of radius \(R\), and data are transferred only while the robot is on that circle. Together with the convex safety boundaries of the obstacles, these circles form a <em>tangent graph</em>: the robot follows arcs of the elements and collision-free common tangents between them. To read node \(i\), the arc \(|\widehat{p_1p_2}|\) between the arrival and departure tangent points is lengthened by whole circles (the reading adjustment):</p>
+  <p>$$ |\widehat{p_1p_2}|' = |\widehat{p_1p_2}| + 2\pi R \,\max\!\left(0, \left\lceil \frac{l_i - |\widehat{p_1p_2}|}{2\pi R} \right\rceil\right). $$</p>
+  <p>The Shortest Viable Path Planning (SVPP) algorithm then works in two stages. A visiting order is found from an asymmetric traveling salesman problem whose edge weight is the average length of the valid paths between two visiting circles plus the reading arc on the second one. Obstacle boundaries that block successive circles are inserted into the order, and dynamic programming over the layers of the resulting tree-like graph selects the tangent points, starting from a given initial configuration \(X_0\) on the base circle and returning to it.</p>
+  <p><strong>What the demo computes.</strong> The tangent graph, the reading adjustment, the directed traveling salesman problem (solved exactly by dynamic programming), and the layered search are computed as above. For comparison, a second solver written for this site searches the same tangent graph over all visiting orders at once (Dijkstra's algorithm on the last tangent and the set of nodes already read), which gives the shortest viable path within the graph. SVPP fixes the order first, so it can be longer.</p>
+  <p><strong>Choices and omissions.</strong> The paper leaves two details open, which are resolved here as follows: when a circle-to-circle path is blocked, its length in the average is that of the shortest route around the obstacle boundaries, and the boundaries inserted into the order are those on the shortest such route. The paper also does not say which adjusted arc enters the order weight; the required length \(l_i\) is used here, which adds the same total to every visiting order. The averaged weights are symmetric, so a visiting order and its reverse tie; both are searched and the shorter path is shown. Obstacles are circles that already include the safety margin, with radius at least \(R\). Speed is \(v = 1\), and \(X_0\) is the leftmost point of the base circle. The extension to several robots (\(k\)-SVPP) is not included.</p>
+  <p>For related planners, see <a href="tangent-graph.html">tangent graph among circular obstacles</a>, <a href="dtspn.html">Dubins TSP with neighborhoods</a>, and <a href="obstacles.html">Dubins paths among obstacles</a>.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the base station <strong>B</strong>, a sensor node, or an obstacle. Blue shows transit arcs and tangents, orange shows the reading arcs, and a label such as \(+1\times\) gives the number of whole circles added (elements may not overlap).</p>
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="width:100%;touch-action:none;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Example field</label>
+          <select id="preset" style="width:100%">
+            <option value="blocked">Blocked straight lines</option>
+            <option value="five" selected>Five sensors, two obstacles</option>
+            <option value="heavy">Large data loads</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="method">Path shown</label>
+          <select id="method" style="width:100%">
+            <option value="optimal">Shortest path in the tangent graph</option>
+            <option value="svpp" selected>SVPP (Huang and Savkin)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Minimum turning radius \(R\)</span> <span class="val" id="turn-radius-val"></span></label>
+          <input type="range" id="turn-radius" min="0.5" max="1.5" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Contact-time scale \(\delta\)</span> <span class="val" id="contact-time-val"></span></label>
+          <input type="range" id="contact-time" min="0" max="30" step="0.5" value="8">
+        </div>
+        <div class="control">
+          <label for="start-heading">Initial heading at \(X_0\)</label>
+          <select id="start-heading" style="width:100%">
+            <option value="-1" selected>North</option>
+            <option value="1">South</option>
+          </select>
+        </div>
+        <div class="control"><label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="animate" checked> Animate</label></div>
+        <div class="readout">
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div>visit order: <span id="order-out">&ndash;</span></div>
+          <div>SVPP length: <span id="svpp-out">&ndash;</span></div>
+          <div>shortest in graph: <span id="opt-out">&ndash;</span></div>
+          <div>SVPP excess: <span id="gap-out">&ndash;</span></div>
+          <div id="warn-out"></div>
+        </div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn" type="button">Reset</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Each node's contact time is \(\delta\) times a fixed weight that depends on the node, so the loads differ.</p>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">H. Huang and A. V. Savkin, &ldquo;Viable path planning for data collection robots in a sensing field with obstacles,&rdquo; <em>Computer Communications</em>, vol. 111, pp. 84&ndash;96, 2017. <a href="https://doi.org/10.1016/j.comcom.2017.07.010" target="_blank" rel="noopener">doi:10.1016/j.comcom.2017.07.010</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/contact-time-dubins.js?v=20261228a"></script>
+<script src="js/contact-time-dubins-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Speed-varying rendezvous with a moving target | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time rendezvous of a variable-speed Dubins vehicle with a moving target matching pose and speed, with a pose-matching wind mode and interactive demo.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/moving-goal-rendezvous.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Speed-varying rendezvous with a moving target | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time rendezvous of a variable-speed Dubins vehicle with a moving target matching pose and speed, with a pose-matching wind mode and interactive demo.">
+<meta property="og:url" content="https://dubinspaths.com/moving-goal-rendezvous.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/moving-goal-rendezvous.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top view of a vehicle path meeting a curved moving target next to a piecewise-linear speed profile showing the turn speed limit and higher speed on the straight leg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Speed-varying rendezvous with a moving target | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time rendezvous of a variable-speed Dubins vehicle with a moving target matching pose and speed, with a pose-matching wind mode and interactive demo.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/moving-goal-rendezvous.png">
+<meta name="twitter:image:alt" content="Top view of a vehicle path meeting a curved moving target next to a piecewise-linear speed profile showing the turn speed limit and higher speed on the straight leg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/moving-goal-rendezvous.html#webpage", "name": "Speed-varying rendezvous with a moving target", "description": "Minimum-time rendezvous of a variable-speed Dubins vehicle with a moving target matching pose and speed, with a pose-matching wind mode and interactive demo.", "url": "https://dubinspaths.com/moving-goal-rendezvous.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/moving-goal-rendezvous.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Speed-varying rendezvous with a moving target", "item": "https://dubinspaths.com/moving-goal-rendezvous.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Speed-varying rendezvous with a moving target</h1>
+  <p class="lede">Minimum-time meeting of a variable-speed vehicle with a moving and maneuvering target when position, heading, and speed must all match at rendezvous.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Acceleration limits and a variable speed replace the fixed speed and turn radius of the Dubins car, and the goal moves.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a planar vehicle with position \(\mathbf{p}(t) = (p_x(t), p_y(t))\), heading \(\psi(t)\), and forward speed \(V(t) > 0\), controlled by its axial acceleration \(A_x(t)\) and lateral acceleration \(A_{\mathrm{lat}}(t)\):</p>
+  <p>$$ \begin{gathered} \dot{p}_x = V \cos\psi, \quad \dot{p}_y = V \sin\psi, \\ \dot{\psi} = \frac{A_{\mathrm{lat}}}{V}, \quad \dot{V} = A_x. \end{gathered} $$</p>
+  <p>The controls and speed satisfy \(\underline{A}_x \le A_x(t) \le \bar{A}_x\) (with \(\underline{A}_x &lt; 0 &lt; \bar{A}_x\)), \(|A_{\mathrm{lat}}(t)| \le \bar{A}_{\mathrm{lat}}\), and \(V(t) \le \bar{V}\). A second vehicle (the moving target) follows a known trajectory \(\mathbf{p}_T(t), \psi_T(t), V_T(t)\); in the examples on this page (following Levin, 2025, Table 6.1), the target moves with constant axial and lateral accelerations \(A_{T,x}\) and \(A_{T,\mathrm{lat}}\). An example is an autonomous aircraft joining a lead aircraft in formation flight or automated aerial refueling. Following Levin and DeLaurentis, the objective is to find the smallest time \(t_f\) at which the vehicle reaches \(\mathbf{p}_T(t_f)\) with heading \(\psi_T(t_f)\) and speed \(V_T(t_f)\).</p>
+  <p>In contrast, the <a href="track-rendezvous.html">track rendezvous</a> problem uses a constant-speed Dubins car with a free final heading, and the <a href="moving-point.html">circular-path</a> and <a href="racetrack-rendezvous.html">racetrack</a> rendezvous problems keep the vehicle speed fixed rather than matching a different target speed.</p>
+
+  <h2>2. Method</h2>
+  <p>Levin and DeLaurentis decouple the problem into a lateral Dubins path and an axial speed profile inside a scalar search over the guessed meeting time \(\hat{t}_f\). Given the target pose and speed \(V_f = V_T(\hat{t}_f)\), setting</p>
+  <p>$$ \begin{gathered} V_{\mathrm{ref}} = \max\!\bigl(V_0,\, V_T(\hat{t}_f)\bigr), \\ R = \frac{V_{\mathrm{ref}}^2}{\bar{A}_{\mathrm{lat}}}, \end{gathered} $$</p>
+  <p>guarantees \(|A_{\mathrm{lat}}| = |\kappa| V^2 \le \bar{A}_{\mathrm{lat}}\) on turns whenever \(V(t) \le V_{\mathrm{ref}}\), and all six Dubins words are computed in closed form with radius \(R\).</p>
+  <p>On each candidate of total length \(d_{\mathrm{lat}}\), a minimum-time piecewise-constant acceleration profile uses at most seven arcs: accelerate from \(V_0\) to \(V_{\mathrm{ref}}\) at \(\bar{A}_x\) and hold on the first turn (arcs 1&ndash;2); ramp toward \(\bar{V}\), cruise if reached, and slow back to \(V_{\mathrm{ref}}\) on a straight middle leg (arcs 3&ndash;5, omitted on \(LRL\)/\(RLR\)); and hold \(V_{\mathrm{ref}}\) then decelerate at \(\underline{A}_x\) to \(V_f\) on the final turn (arcs 6&ndash;7). Candidates with \(d_{x,1} + d_{x,7} &gt; d_{\mathrm{lat}}\) are infeasible. Summing arc durations gives \(t_{f,k}(\hat{t}_f)\), and rendezvous occurs at the earliest continuous root of</p>
+  <p>$$ \varepsilon_k(\hat{t}_f) = \hat{t}_f - t_{f,k}(\hat{t}_f) = 0. $$</p>
+  <p>As noted by Levin (2025, Sec. 6.4), the combined residual \(\varepsilon(\hat{t}_f) = \hat{t}_f - \min_k t_{f,k}(\hat{t}_f)\) can jump across zero when a path type becomes infeasible, in which case there is no root among the six Dubins words. Levin (2025, Sec. 6.5) also derives feedback laws to track the reference trajectory; this page computes the open-loop reference trajectory.</p>
+  <figure class="method-fig"><img src="img/method/moving-goal-rendezvous.svg" alt="Top view of a vehicle path meeting a curved moving target next to a piecewise-linear speed profile showing the turn speed limit and higher speed on the straight leg" width="640" height="360" style="max-width:100%;height:auto"><figcaption>Left: the vehicle turns, accelerates along the straight leg, and turns again to match the moving target. Right: speed remains at or below the turn limit on both curved arcs and rises toward the maximum speed on the straight leg.</figcaption></figure>
+
+  <h3>Pose-matching moving target and time-varying wind</h3>
+  <p>For a constant-speed Dubins car with airspeed \(v\) and minimum turn radius \(r\), Buzikov and Galyaev (2022) formulate minimum-time pose-matching rendezvous with a continuous target trajectory \(E(t) = (x_E(t), y_E(t), \phi_E(t))\) as the first intersection of \(E(t)\) with the left-limit boundary \(\tilde{B}(t)\) of the 3D reachable set. Normalizing position by \(r\) and time to \(\bar{t} = v t / r\) reduces the search to ten scalar algebraic equations: four cycle-free \(CSC\) branches \(F_{\mathrm{CSC}}^{s,\sigma}(\bar{t}) = 0\), four cycle-free \(CCC\) branches \(F_{\mathrm{CCC}}^{s,\mu}(\bar{t}) = 0\) (including both \(\mu = +1\) short middle arcs and \(\mu = -1\) long middle arcs), and two cycled branches \(F_{\mathrm{SC}}(\bar{t}) = 0\) and \(F_{\mathrm{CC}}(\bar{t}) = 0\) for \(\bar{t} \ge 2\pi\). The same formulation solves minimum-time navigation to a fixed pose \((x_g^*, y_g^*, \phi_g^*)\) in a known spatially uniform time-varying wind field \(\mathbf{w}(t)\): integrating \(\mathbf{W}(t) = \int_0^t \mathbf{w}(\tau)\,d\tau\) maps the goal to the air-relative virtual target \(E_a(t) = (x_g^* - W_x(t),\, y_g^* - W_y(t),\, \phi_g^*)\), and adding \(\mathbf{W}(t)\) to the air-relative Dubins path yields the exact ground-frame trajectory.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker (blue) or the <strong>target start</strong> marker (green) to move them, and drag their small handles to change initial headings. Both vehicles animate at their true speeds and meet at the orange marker. The checkbox below switches to constant-speed pose-matching rendezvous with time-varying wind (Buzikov and Galyaev, 2022).</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Vehicle start \((0, 0)\), heading \(0^\circ\), initial speed \(V_0 = 70\text{ m/s}\), maximum speed \(\bar{V} = 100\text{ m/s}\).</li>
+      <li>Reference acceleration limits (90% of physical limits): \(\bar{A}_{\mathrm{lat}} = 9.0\text{ m/s}^2\), \(\bar{A}_x = 4.5\text{ m/s}^2\), \(\underline{A}_x = -0.9\text{ m/s}^2\).</li>
+      <li>Target start \((0,\ 3.5\text{ km})\), heading \(0^\circ\), initial speed \(V_{T,0} = 85\text{ m/s}\), accelerations \(A_{T,x} = -0.1\text{ m/s}^2\) and \(A_{T,\mathrm{lat}} = -1.5\text{ m/s}^2\).</li>
+    </ul>
+    <div><strong>Source:</strong> Example 1 of Levin (2025, Table 6.1), evaluated without wind or autopilot lag. The other menu presets were chosen for this site to illustrate braking (arc 7), straight target motion, and heading reversal.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control"><label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="pose-wind-mode"> <span>Pose-matching moving target and time-varying wind (Buzikov and Galyaev, 2022)</span></label></div>
+        <div id="default-controls">
+        <div class="control">
+          <label for="preset">Example</label>
+          <select id="preset" style="width:100%;max-width:100%">
+            <option value="decel">Faster approach (braking arc)</option>
+            <option value="reversal">Opposing heading</option>
+            <option value="straight">Straight constant-speed target</option>
+            <option value="ex1" selected>Turning target (default)</option>
+            <option value="">Custom</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Initial vehicle speed \(V_0\ (\text{m/s})\)</span> <span class="val" id="v0-val"></span></label>
+          <input type="range" id="v0" min="30" max="150" step="1" value="70">
+        </div>
+        <div class="control">
+          <label><span>Maximum speed \(\bar{V}\ (\text{m/s})\)</span> <span class="val" id="vmax-val"></span></label>
+          <input type="range" id="vmax" min="50" max="200" step="1" value="100">
+        </div>
+        <div class="control">
+          <label><span>Maximum lateral acceleration \(\bar{A}_{\mathrm{lat}}\ (\text{m/s}^2)\)</span> <span class="val" id="alat-val"></span></label>
+          <input type="range" id="alat" min="2" max="20" step="0.5" value="9">
+        </div>
+        <div class="control">
+          <label><span>Maximum forward acceleration \(\bar{A}_x\ (\text{m/s}^2)\)</span> <span class="val" id="axmax-val"></span></label>
+          <input type="range" id="axmax" min="0.5" max="10" step="0.5" value="4.5">
+        </div>
+        <div class="control">
+          <label><span>Maximum braking \(|\underline{A}_x|\ (\text{m/s}^2)\)</span> <span class="val" id="axmin-val"></span></label>
+          <input type="range" id="axmin" min="0.5" max="6" step="0.1" value="0.9">
+        </div>
+        <div class="control">
+          <label><span>Initial target speed \(V_{T,0}\ (\text{m/s})\)</span> <span class="val" id="vt0-val"></span></label>
+          <input type="range" id="vt0" min="30" max="130" step="1" value="85">
+        </div>
+        <div class="control">
+          <label><span>Target axial acceleration \(A_{T,x}\ (\text{m/s}^2)\)</span> <span class="val" id="atx-val"></span></label>
+          <input type="range" id="atx" min="-0.4" max="0.4" step="0.05" value="-0.1">
+        </div>
+        <div class="control">
+          <label><span>Target lateral acceleration \(A_{T,\mathrm{lat}}\ (\text{m/s}^2)\)</span> <span class="val" id="atlat-val"></span></label>
+          <input type="range" id="atlat" min="-3" max="3" step="0.1" value="-1.5">
+        </div>
+        </div>
+        <div id="pose-wind-controls" hidden>
+          <div class="control">
+            <label for="pw-scenario">Scenario</label>
+            <select id="pw-scenario">
+              <option value="circular-target">Circular moving target</option>
+              <option value="oscillating-wind">Oscillating crosswind</option>
+              <option value="rotating-heading">Rotating-heading target</option>
+              <option value="straight-target">Straight moving target</option>
+              <option value="turning-wind" selected>Time-varying turning wind</option>
+            </select>
+          </div>
+          <div class="control">
+            <label><span>Turn radius \(r\)</span> <span class="val" id="pw-radius-val"></span></label>
+            <input type="range" id="pw-radius" min="0.4" max="2.5" step="0.05" value="1">
+          </div>
+          <div class="control">
+            <label><span>Airspeed \(v\)</span> <span class="val" id="pw-speed-val"></span></label>
+            <input type="range" id="pw-speed" min="0.5" max="2.0" step="0.05" value="1">
+          </div>
+          <div id="pw-wind-sliders">
+            <div class="control">
+              <label><span>Wind speed \(w_0\)</span> <span class="val" id="pw-wind-amp-val"></span></label>
+              <input type="range" id="pw-wind-amp" min="0" max="0.8" step="0.02" value="0.42">
+            </div>
+            <div class="control">
+              <label><span>Wind frequency \(\omega_w\)</span> <span class="val" id="pw-wind-freq-val"></span></label>
+              <input type="range" id="pw-wind-freq" min="0" max="1.5" step="0.05" value="0.45">
+            </div>
+            <div class="control"><label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="pw-show-air" checked> <span>Show air-relative virtual target</span></label></div>
+          </div>
+        </div>
+        <div class="control"><label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="animate" checked> Animate</label></div>
+        <div class="readout" id="default-readout">
+          <div class="len">meeting time \(t_f\ (\text{s})\): <span id="time-out">&ndash;</span></div>
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div>path length \(d_{\mathrm{lat}}\ (\text{km})\): <span id="len-out">&ndash;</span></div>
+          <div>turn radius \(R\ (\text{m})\): <span id="rad-out">&ndash;</span></div>
+          <div>peak speed \(V_{f,3}\ (\text{m/s})\): <span id="peak-out">&ndash;</span></div>
+          <div>meeting speed \(V_T(t_f)\ (\text{m/s})\): <span id="vf-out">&ndash;</span></div>
+          <div>active speed arcs: <span id="arcs-out">&ndash;</span></div>
+        </div>
+        <div class="readout" id="pw-readout" hidden>
+          <div class="len">meeting time \(T\): <span id="pw-time-out">&ndash;</span></div>
+          <div>optimal branch: <span class="word" id="pw-word-out">&ndash;</span></div>
+          <div>air path length \(vT\): <span id="pw-len-out">&ndash;</span></div>
+          <div>pose error: <span id="pw-err-out">&ndash;</span></div>
+          <div>switch times \((\tau_1, \tau_2)\): <span id="pw-sw-out">&ndash;</span></div>
+          <div>wind at meeting: <span id="pw-wind-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+      </div>
+    </div>
+  </div>
+
+  <p id="plots-caption">The upper plot shows the seven-arc vehicle speed profile \(V(t)\) (orange) with active arc numbers and the target speed \(V_T(t)\) (dashed green). Dashed horizontal lines indicate the turn speed limit \(V_{\mathrm{ref}}\) (blue) and the maximum speed \(\bar{V}\) (gray). The lower plot shows the combined scalar residual \(\varepsilon(\hat{t}_f)\) (blue) and the individual Dubins word residuals (light brown); the orange dot marks the earliest meeting root \(\varepsilon = 0\).</p>
+  <canvas id="speed-plot" style="width:100%;height:240px"></canvas>
+  <canvas id="residual-plot" style="width:100%;height:240px;margin-top:8px"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. E. Buzikov and A. A. Galyaev, &ldquo;Minimum-time lateral interception of a moving target by a Dubins car,&rdquo; <em>Automatica</em>, vol. 135, 109968, 2022. <a href="https://doi.org/10.1016/j.automatica.2021.109968">doi:10.1016/j.automatica.2021.109968</a> (<a href="https://arxiv.org/abs/2102.04553">preprint</a>)</div></li>
+    <li><div class="cite">W. C. Levin and D. A. DeLaurentis, &ldquo;Speed-Varying Minimum Time Rendezvous with Moving Goal,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 49, no. 10, pp. 2898&ndash;2908, 2026. <a href="https://doi.org/10.2514/1.G009738">doi:10.2514/1.G009738</a></div></li>
+    <li><div class="cite">W. C. Levin, &ldquo;Toward the Real-Time Approximation of Globally Optimal Aircraft Trajectories,&rdquo; Ph.D. dissertation, Purdue University, Dec. 2025, Ch. 6. <a href="https://doi.org/10.25394/PGS.30849446">doi:10.25394/PGS.30849446</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/moving-goal-rendezvous.js?v=20261227f"></script>
+<script src="js/moving-goal-rendezvous-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

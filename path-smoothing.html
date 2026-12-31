@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous-curvature path smoothing | Dubins Paths Explorer</title>
+<meta name="description" content="Continuous-curvature smoothing of waypoint paths with cubic Bezier spirals and exact-pass loops under a curvature bound, with interactive demo and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/path-smoothing.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Continuous-curvature path smoothing | Dubins Paths Explorer">
+<meta property="og:description" content="Continuous-curvature smoothing of waypoint paths with cubic Bezier spirals and exact-pass loops under a curvature bound, with interactive demo and references.">
+<meta property="og:url" content="https://dubinspaths.com/path-smoothing.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/path-smoothing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Waypoint path with its corners rounded by Bezier spirals">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Continuous-curvature path smoothing | Dubins Paths Explorer">
+<meta name="twitter:description" content="Continuous-curvature smoothing of waypoint paths with cubic Bezier spirals and exact-pass loops under a curvature bound, with interactive demo and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/path-smoothing.png">
+<meta name="twitter:image:alt" content="Waypoint path with its corners rounded by Bezier spirals">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/path-smoothing.html#webpage", "name": "Continuous-curvature path smoothing", "description": "Continuous-curvature smoothing of waypoint paths with cubic Bezier spirals and exact-pass loops under a curvature bound, with interactive demo and references.", "url": "https://dubinspaths.com/path-smoothing.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/path-smoothing.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Continuous-curvature path smoothing", "item": "https://dubinspaths.com/path-smoothing.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Continuous-curvature path smoothing</h1>
+  <p class="lede">The corners of a path through waypoints are replaced by cubic B&eacute;zier spirals, so that the curvature is continuous and bounded.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The path has the Dubins turn-radius limit and also removes the jumps in curvature at the waypoint corners.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider an ordered sequence of waypoints \(w_1, \ldots, w_n\) in the plane (e.g., the output of an obstacle-avoidance planner). The straight segments that join them have a corner at each interior waypoint. A vehicle that moves forward with a turning radius of at least \(\rho\) requires a path with curvature</p>
+  <p>$$ |\kappa(s)| \le \kappa_{\max} = \frac{1}{\rho}, $$</p>
+  <p>where \(s\) is the arc length. The smoothed path starts at \(w_1\), ends at \(w_n\), and has continuous position, tangent direction, and curvature (\(G^2\) continuity). It passes near the interior waypoints, but not through them. In contrast, the curvature of a <a href="dubins-2d.html">Dubins path</a> is discontinuous where an arc meets a line.</p>
+
+  <h2>2. Method</h2>
+  <p>Yang and Sukkarieh round each corner with two symmetric cubic B&eacute;zier spirals of monotonic curvature. Let \(\gamma\) be the turn angle at waypoint \(w\), \(\beta = \gamma/2\), and \(u_1, u_2\) the unit vectors from \(w\) toward the adjacent waypoints. The smallest offset \(d\) that meets the curvature bound and the control-polygon lengths are</p>
+  <p>$$ \begin{gathered} d = \frac{(c_2+4)^2}{54\,c_3}\,\frac{\sin\beta}{\kappa_{\max}\cos^2\beta} \approx \frac{1.1226\sin\beta}{\kappa_{\max}\cos^2\beta}, \\ h = c_3 d, \quad g = c_2 h, \quad k = \frac{6 h \cos\beta}{c_2 + 4}, \end{gathered} $$</p>
+  <p>with \(c_2 = 0.58\) (rounded up from \(2(\sqrt{6}-1)/5\), Walton et al.) and \(c_3 = (c_2+4)/13.2364 \approx 0.346\), from Yang and Sukkarieh (2008). The control points are \(B_0 = w + d u_1\), \(B_1 = B_0 - g u_1\), \(B_2 = B_1 - h u_1\), and \(B_3 = B_2 + k v\) for the first spiral, and \(E_0 = w + d u_2\), \(E_1 = E_0 - g u_2\), \(E_2 = E_1 - h u_2\), and \(E_3 = E_2 - k v\) for the second, where \(v\) is the unit vector from \(B_2\) to \(E_2\). The spirals meet at \(B_3 = E_3\) with curvature \(\kappa_{\max}\) and zero curvature at \(B_0\) and \(E_0\).</p>
+  <figure class="method-fig"><img src="img/method/path-smoothing.svg" alt="Waypoint path with its corners rounded by B&eacute;zier spirals" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Each corner of the waypoint path is rounded by two mirror-image B&eacute;zier spirals (shown in two colors at the first corner). The smoothed path does not pass through the interior waypoints.</figcaption></figure>
+  <p>An optional mode computes the exact-pass loop trajectory of Hota and Ghose (Section 3.3) in the horizontal plane (\(\theta = 0\), giving a single turning radius \(r_t = r_h = \rho = 1/\kappa_{\max}\); three-dimensional tilted planes, \(\gamma\)-trajectories, and obstacle checks are omitted). At each interior waypoint \(w\), the vehicle arrives along the full incoming segment with unit tangent \(e_1\), executes three tangent arcs of radius \(\rho\) (LRL for a left turn, RLR for a right turn), and returns to \(w\) aligned with the outgoing tangent \(e_2\). The circle tangency equations yield</p>
+  <p>$$ \xi = \arcsin\!\left(\tfrac{1}{2}\sin\beta\right), \qquad \theta_1 = \theta_3 = \beta - \xi, \qquad \theta_2 = 2\pi - 2\xi, $$</p>
+  <p>adding arc length \(\rho(2\pi + \gamma - 4\xi)\) per corner. Because each loop starts and ends at \(w\), it exists for arbitrary segment lengths. Unlike the corner-cutting \(G^2\) B&eacute;zier spirals, the loop path passes through every waypoint and straight segment, at the cost of extra length and \(C^1\) curvature jumps between \(0\) and \(\pm\kappa_{\max}\).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the numbered waypoints to move them. In the default mode, the cubic B&eacute;zier path is orange, and a corner that exceeds the curvature bound is red. Selecting <strong>Exact-pass waypoint loops (Hota and Ghose, 2017)</strong> draws the three-arc loop trajectory in orange with ringed waypoints and shows the cubic B&eacute;zier path as a dashed blue curve for comparison; the second display checkbox then toggles the loop arc centers and tangency points. The plot below shows the signed curvature against arc length, with dashed lines at \(\pm\kappa_{\max}\).</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.2" max="2.5" step="0.01" value="0.5">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-polyline" checked> Show the waypoint path</label>
+          <label><input type="checkbox" id="show-control"> <span id="show-control-text">Show the control points</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="loop-mode"> <span>Exact-pass waypoint loops (Hota and Ghose, 2017)</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">path length: <span id="length-out">&ndash;</span></div>
+          <div id="bezier-diff-row" hidden>excess vs B&eacute;zier: <span id="bezier-diff-out">&ndash;</span></div>
+          <div id="wpt-err-row" hidden>max waypoint error: <span id="wpt-err-out">&ndash;</span></div>
+          <div>curvature bound: <span id="bound-out">&ndash;</span></div>
+          <div>largest curvature: <span id="peak-out">&ndash;</span></div>
+          <div>corners over the bound: <span id="over-out">&ndash;</span></div>
+          <div id="loop-note-row" hidden style="margin-top:4px;color:var(--ink-faint);"><span id="loop-note-out"></span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add point</button>
+          <button class="btn secondary" id="remove-btn">Remove last point</button>
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. The vertical axis of the curvature plot is limited to about four times the bound.</p>
+      </div>
+    </div>
+    <canvas id="curvature" style="width:100%;height:180px;margin-top:14px;border:1px solid var(--panel-border);" aria-label="Curvature against arc length"></canvas>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. Hota and D. Ghose, &ldquo;Waypoint-based trajectory planning of fixed-wing MAVs in 3D space,&rdquo; <em>Journal of Intelligent &amp; Robotic Systems</em>, vol. 86, no. 1, pp. 95&ndash;113, 2017. <a href="https://doi.org/10.1007/s10846-016-0415-3">doi:10.1007/s10846-016-0415-3</a></div></li>
+    <li><div class="cite">D. J. Walton, D. S. Meek, and J. M. Ali, &ldquo;Planar \(G^2\) transition curves composed of cubic B&eacute;zier spiral segments,&rdquo; <em>Journal of Computational and Applied Mathematics</em>, vol. 157, no. 2, pp. 453&ndash;476, 2003. <a href="https://doi.org/10.1016/S0377-0427(03)00435-7">doi:10.1016/S0377-0427(03)00435-7</a></div></li>
+    <li><div class="cite">K. Yang and S. Sukkarieh, &ldquo;3D smooth path planning for a UAV in cluttered natural environments,&rdquo; <em>IEEE/RSJ International Conference on Intelligent Robots and Systems</em>, pp. 794&ndash;800, 2008. <a href="https://doi.org/10.1109/IROS.2008.4650637">doi:10.1109/IROS.2008.4650637</a></div></li>
+    <li><div class="cite">K. Yang and S. Sukkarieh, &ldquo;An analytical continuous-curvature path-smoothing algorithm,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 26, no. 3, pp. 561&ndash;568, 2010. <a href="https://doi.org/10.1109/TRO.2010.2042990">doi:10.1109/TRO.2010.2042990</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/path-smoothing.js?v=20261226t"></script>
+<script src="js/path-smoothing-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

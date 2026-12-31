@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy-optimal solar-powered aircraft paths | Dubins Paths Explorer</title>
+<meta name="description" content="Level-flight paths of a solar-powered aircraft that maximize the final battery energy, after Klesh and Kabamba (2007), with an interactive demo.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/solar-aircraft.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Energy-optimal solar-powered aircraft paths | Dubins Paths Explorer">
+<meta property="og:description" content="Level-flight paths of a solar-powered aircraft that maximize the final battery energy, after Klesh and Kabamba (2007), with an interactive demo.">
+<meta property="og:url" content="https://dubinspaths.com/solar-aircraft.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/solar-aircraft.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top view comparing a sweeping energy-optimal solar flight path against a shorter dashed Dubins path with sun rays shown">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Energy-optimal solar-powered aircraft paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Level-flight paths of a solar-powered aircraft that maximize the final battery energy, after Klesh and Kabamba (2007), with an interactive demo.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/solar-aircraft.png">
+<meta name="twitter:image:alt" content="Top view comparing a sweeping energy-optimal solar flight path against a shorter dashed Dubins path with sun rays shown">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/solar-aircraft.html#webpage", "name": "Energy-optimal solar-powered aircraft paths", "description": "Energy-optimal level-flight paths for a solar-powered aircraft coupling bank angle, solar incidence, and aerodynamic drag, with interactive demo and references.", "url": "https://dubinspaths.com/solar-aircraft.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/solar-aircraft.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Energy-optimal solar-powered aircraft paths", "item": "https://dubinspaths.com/solar-aircraft.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Energy-optimal solar-powered aircraft paths</h1>
+  <p class="lede">Level-flight paths that maximize the final battery energy when the bank angle affects both the turn rate and the solar power collected, after Klesh and Kabamba (2007).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The aircraft has a limited turn rate like a Dubins vehicle, and the objective is battery energy instead of path length.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a solar-powered aircraft in still air at constant altitude, with position \((x, y)\), heading \(\psi\), speed \(V\), and bank angle \(\phi\),</p>
+  <p>$$ \dot{x} = V \cos\psi, \quad \dot{y} = V \sin\psi, \quad \dot{\psi} = \frac{g \tan\phi}{V}. $$</p>
+  <p>The sun is fixed at azimuth \(a\) and elevation \(e\). The incidence angle \(i\) of the sunlight on solar cells on the upper wing surface and the collected power are</p>
+  <p>$$ \begin{gathered} \cos i = \cos\phi \sin e - \cos e \sin(a - \psi) \sin\phi, \\ P_{\text{in}} = \eta_{\text{sol}} P_{\text{sd}} S \cos i, \end{gathered} $$</p>
+  <p>where \(\eta_{\text{sol}}\) is the cell efficiency, \(P_{\text{sd}}\) is the solar spectral density, and \(S\) is the wing area. The power used in level flight is</p>
+  <p>$$ \begin{gathered} C_L = \frac{2W}{\rho V^2 S \cos\phi}, \quad C_D = C_{D0} + K C_L^2, \\ P_{\text{out}} = \frac{\rho V^3 S C_D}{2 \eta_{\text{prop}}}, \end{gathered} $$</p>
+  <p>where \(W\) is the weight. The speed of least power at bank angle \(\phi\) is</p>
+  <p>$$ V_{\min}(\phi) = \left( \frac{4 K W^2}{3 C_{D0} \rho^2 S^2 \cos^2\phi} \right)^{1/4}. $$</p>
+  <p>The task is to fly from a given position and heading to a given position and heading within a duration \(T_M\) while maximizing</p>
+  <p>$$ E_T = \int_{t_0}^{t_f} \left( P_{\text{in}} - P_{\text{out}} \right) dt. $$</p>
+
+  <h2>2. Method</h2>
+  <p>The paper derives necessary conditions for optimality and computes paths by discretization. The flight time \(t_f \le T_M\) is divided into \(n\) intervals of equal length, on each of which \(\phi\) and \(V\) are constant, and the resulting nonlinear program in the controls and \(t_f\) is solved numerically. The paper also identifies the Power Ratio</p>
+  <p>$$ P_R = \frac{\eta_{\text{sol}} P_{\text{sd}} S \sin e}{P_{\text{out}}(0, V_{\min}(0))}, $$</p>
+  <p>which indicates whether an optimal flight tends to use the whole duration (\(P_R > 1\)) or to finish early (\(P_R < 1\)).</p>
+
+  <p>On this page, the discretized nonlinear program with \(V \ge V_{\min}(\phi)\) and aircraft parameters from Table 5 of Klesh and Kabamba (2007) (\(\eta_{\text{sol}} P_{\text{sd}} = 380\ \mathrm{W/m^2}\) by default) is solved via multistart sequential quadratic programming with damped BFGS updates and closed-form interval integration.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>The aircraft starts at the green point. Drag the blue goal point or use the sliders. Dots are placed every 20 s along the orange path, and the yellow line at the upper right shows the sun azimuth. Angles are measured counterclockwise from the \(x\) axis.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0">
+    <canvas id="canvas" style="width:100%;height:470px;display:block" aria-label="Plan view of the flight path"></canvas>
+    <canvas id="history" style="width:100%;height:230px;display:block" aria-label="Bank angle and speed against time"></canvas>
+      </div>
+      <div class="controls">
+      <div class="btn-row">
+        <button class="btn secondary" id="fig1">Fig. 1</button>
+        <button class="btn secondary" id="fig2">Fig. 2</button>
+      </div>
+      <p class="hint" id="status"></p>
+      <p class="hint">Power Ratio \(P_R\): <span id="pr-out"></span><br>
+      Flight time \(t_f\): <span id="tf-out"></span><br>
+      Final energy \(E_T\): <span id="et-out"></span><br>
+      Collected energy: <span id="ein-out"></span><br>
+      Consumed energy: <span id="eout-out"></span></p>
+      <div class="control">
+        <label><span>Sun elevation \(e\)</span> <span class="val" id="el-val"></span></label>
+        <input type="range" id="el" min="0" max="90" step="5" value="45">
+      </div>
+      <div class="control">
+        <label><span>Sun azimuth \(a\)</span> <span class="val" id="az-val"></span></label>
+        <input type="range" id="az" min="0" max="355" step="5" value="0">
+      </div>
+      <div class="control">
+        <label><span>\(\eta_{\text{sol}} P_{\text{sd}}\)</span> <span class="val" id="psd-val"></span></label>
+        <input type="range" id="psd" min="0" max="600" step="10" value="380">
+      </div>
+      <div class="control">
+        <label><span>Allowed duration \(T_M\)</span> <span class="val" id="tm-val"></span></label>
+        <input type="range" id="tm" min="60" max="600" step="10" value="300">
+      </div>
+      <div class="control">
+        <label><span>Goal \(x\)</span> <span class="val" id="gx-val"></span></label>
+        <input type="range" id="gx" min="-3000" max="3000" step="50" value="700">
+      </div>
+      <div class="control">
+        <label><span>Goal \(y\)</span> <span class="val" id="gy-val"></span></label>
+        <input type="range" id="gy" min="-3000" max="3000" step="50" value="1300">
+      </div>
+      <div class="control">
+        <label><span>Start heading</span> <span class="val" id="th0-val"></span></label>
+        <input type="range" id="th0" min="-180" max="180" step="1" value="127">
+      </div>
+      <div class="control">
+        <label><span>Goal heading</span> <span class="val" id="th1-val"></span></label>
+        <input type="range" id="th1" min="-180" max="180" step="1" value="180">
+      </div>
+      <div class="control">
+        <label><span>Number of intervals \(n\)</span></label>
+        <select id="n"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. T. Klesh and P. T. Kabamba, &ldquo;Energy-Optimal Path Planning for Solar-Powered Aircraft in Level Flight,&rdquo; <em>AIAA Guidance, Navigation and Control Conference and Exhibit</em>, Hilton Head, SC, Aug. 2007, AIAA 2007-6655. <a href="https://doi.org/10.2514/6.2007-6655">doi:10.2514/6.2007-6655</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/solar-aircraft.js?v=20261228a"></script>
+<script src="js/solar-aircraft-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

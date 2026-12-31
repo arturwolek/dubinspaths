@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins car (2D) | Dubins Paths Explorer</title>
+<meta name="description" content="Interactive 2D Dubins path planner and tutorial: shortest forward-only path with a bounded turning radius, draggable start and goal poses, and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script defer src="js/embed.js?v=20261226x"></script>
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-2d.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins car (2D) | Dubins Paths Explorer">
+<meta property="og:description" content="Interactive 2D Dubins path planner and tutorial: shortest forward-only path with a bounded turning radius, draggable start and goal poses, and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-2d.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-2d.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Dubins path made of a right turn, a straight segment, and a left turn between two poses">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins car (2D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Interactive 2D Dubins path planner and tutorial: shortest forward-only path with a bounded turning radius, draggable start and goal poses, and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-2d.png">
+<meta name="twitter:image:alt" content="A Dubins path made of a right turn, a straight segment, and a left turn between two poses">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-2d.html#webpage", "name": "The Dubins car", "description": "Interactive 2D Dubins path planner and tutorial: shortest forward-only path with a bounded turning radius, draggable start and goal poses, and references.", "url": "https://dubinspaths.com/dubins-2d.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-2d.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "The Dubins car", "item": "https://dubinspaths.com/dubins-2d.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>The Dubins car</h1>
+  <p class="lede">The shortest path between two configurations for a vehicle that moves forward at constant speed and cannot turn tighter than some fixed radius (Dubins, 1957).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the original Dubins problem, on which the other pages of this site build.</p>
+</div>
+
+<main>
+
+  <h2>1. The vehicle model</h2>
+  <p>
+    A Dubins car is a simple model of a vehicle with a minimum turn radius. The vehicle is a point that moves forward at constant unit speed and is steered by a bounded turn rate. Its configuration is a
+    point in \(\mathrm{SE}(2)\): position and heading,
+    \((x,y,\theta)\). The kinematics are
+  </p>
+  <p>$$\dot x = \cos\theta,\qquad \dot y = \sin\theta,\qquad \dot\theta = u$$</p>
+  <p>
+    where \(u\) is the steering input. Bounding
+    \(|u|\le u_{\max}\) is the same as bounding how tightly the
+    vehicle can turn: the minimum turning radius is
+    \(r = 1/u_{\max}\). The optimal paths are composed of straight runs (<code>S</code>) and arcs of radius
+    \(r\) turned either left (<code>L</code>) or right
+    (<code>R</code>).
+  </p>
+
+  <h2>2. Method</h2>
+  <p>
+    Dubins showed that a shortest path between <em>any</em> two configurations has one of six forms, each with at most three segments. Applying Pontryagin&rsquo;s Maximum Principle to this problem shows that the optimal control is bang-bang or singular on each segment. That is, each optimal segment is either a straight line (singular
+    control, curvature zero) or a maximum-curvature arc (control saturated
+    at one extreme). A path with four or more segments is never strictly shorter than a path with at most three, and so the search is limited to the following words:
+  </p>
+  <table class="words">
+    <thead><tr><th>Word</th><th>Segments</th><th>Family</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td class="word">LSL</td><td>turn&ndash;straight&ndash;turn</td><td>CSC</td><td>far-apart, same-side headings</td></tr>
+      <tr><td class="word">RSR</td><td>turn&ndash;straight&ndash;turn</td><td>CSC</td><td>far-apart, same-side headings</td></tr>
+      <tr><td class="word">LSR</td><td>turn&ndash;straight&ndash;turn</td><td>CSC</td><td>opposite-side headings</td></tr>
+      <tr><td class="word">RSL</td><td>turn&ndash;straight&ndash;turn</td><td>CSC</td><td>opposite-side headings</td></tr>
+      <tr><td class="word">RLR</td><td>turn&ndash;turn&ndash;turn</td><td>CCC</td><td>close together, nearly opposed headings</td></tr>
+      <tr><td class="word">LRL</td><td>turn&ndash;turn&ndash;turn</td><td>CCC</td><td>close together, nearly opposed headings</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The shortest path is the feasible candidate with the smallest total length for the given start and goal. See Dubins (1957) for
+  the original proof.
+  </p>
+
+  <figure class="method-fig"><img src="img/method/dubins-2d.svg" alt="A Dubins path made of a right turn, a straight segment, and a left turn between two poses" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>An example of a shortest path of type RSL. The dashed circles have the minimum turning radius.</figcaption></figure>
+  <h3>The closed-form solution</h3>
+  <p>
+    Normalize the problem by the turning radius \(r\):
+    place the start at the origin, and rotate the frame by the bearing \(\theta_0\) of the goal as seen from the start, so that the goal lies on the \(+x\) axis. Then
+  </p>
+  <p>$$\alpha = \theta_{\text{start}} - \theta_0,\qquad \beta = \theta_{\text{goal}} - \theta_0$$</p>
+  <p>
+    are the start and goal heading relative to that bearing, and
+    \(D = \lVert p_{\text{goal}} - p_{\text{start}}\rVert / r\) is the normalized distance between them.
+    Every path word reduces to solving for three segment parameters
+    \((t,p,q)\). For <code>LSL</code>, for instance:
+  </p>
+  <p>$$\begin{aligned} p &= \big(2 + D^2 - 2\cos(\alpha - \beta) \\ &\quad + 2D(\sin\alpha - \sin\beta)\big)^{1/2}, \\[4pt] \phi &= \mathrm{atan2}\big(\cos\beta - \cos\alpha, \\ &\qquad\qquad D + \sin\alpha - \sin\beta\big), \\[4pt] t &= \mathrm{mod}_{2\pi}(\phi - \alpha), \\[2pt] q &= \mathrm{mod}_{2\pi}(\beta - \phi) \end{aligned}$$</p>
+  <p>
+    with length \(L_{\mathrm{LSL}} = (t+p+q)\,r\). The other five words are also solved in closed form without iteration.
+  </p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them; drag the small handle at each marker to change its heading.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Turning radius <span class="val" id="radius-val">1.20</span></label>
+          <input type="range" id="radius" min="0.3" max="3" step="0.01" value="1.2">
+        </div>
+        <div class="readout">
+          <div>shortest word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">Length is in world units, and the canvas spans \(\pm 6\) world units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Adapted unofficially from <a href="https://github.com/AndrewWalker/Dubins-Curves">Dubins-Curves by Andrew Walker</a> (MIT).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">L. E. Dubins, &ldquo;On curves of minimal length with a constraint on average curvature, and with prescribed initial and terminal positions and tangents,&rdquo; <em>American Journal of Mathematics</em>, vol. 79, no. 3, pp. 497&ndash;516, 1957. <a href="https://doi.org/10.2307/2372560">doi:10.2307/2372560</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins2d-app.js?v=20261227csv"></script>
+<script src="js/reachable-sets.js?v=20261225a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

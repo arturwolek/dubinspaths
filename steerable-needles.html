@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steerable needle 3D motion planning | Dubins Paths Explorer</title>
+<meta name="description" content="3D motion planning for bevel-tip steerable needles in SE(3) using resolution-complete circular-arc search around spherical obstacles, with interactive 3D demo.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/steerable-needles.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Steerable needle 3D motion planning | Dubins Paths Explorer">
+<meta property="og:description" content="3D motion planning for bevel-tip steerable needles in SE(3) using resolution-complete circular-arc search around spherical obstacles, with interactive 3D demo.">
+<meta property="og:url" content="https://dubinspaths.com/steerable-needles.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/steerable-needles.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Left: bevel-tip needle frame and 3D circular-arc motion primitive in SE(3) with axial roll theta and curvature kappa. Right: multi-resolution RCS search tree navigating around.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Steerable needle 3D motion planning | Dubins Paths Explorer">
+<meta name="twitter:description" content="3D motion planning for bevel-tip steerable needles in SE(3) using resolution-complete circular-arc search around spherical obstacles, with interactive 3D demo.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/steerable-needles.png">
+<meta name="twitter:image:alt" content="Left: bevel-tip needle frame and 3D circular-arc motion primitive in SE(3) with axial roll theta and curvature kappa. Right: multi-resolution RCS search tree navigating around.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/steerable-needles.html#webpage", "name": "Steerable needle 3D motion planning", "description": "3D motion planning for bevel-tip steerable needles in SE(3) using resolution-complete circular-arc search around spherical obstacles, with interactive 3D demo.", "url": "https://dubinspaths.com/steerable-needles.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/steerable-needles.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Steerable needle 3D motion planning", "item": "https://dubinspaths.com/steerable-needles.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Steerable needle 3D motion planning</h1>
+  <p class="lede">Curvature-bounded open-loop 3D trajectories for bevel-tip steerable needles avoiding anatomical obstacles via multi-resolution search in \(SE(3)\).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The needle has a minimum bending radius, which is the three-dimensional form of the Dubins curvature bound.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>A flexible bevel-tip needle moving through soft tissue is modeled by the pose of its tip, \(x = (p, R) \in SE(3)\), where \(p \in \mathbb{R}^3\) is the tip position and \(R = [\mathbf{e}_x, \mathbf{e}_y, \mathbf{e}_z] \in SO(3)\) is an orthonormal body frame with unit insertion tangent \(\mathbf{e}_z\) and bevel curving direction \(\mathbf{e}_x\). Because the flexible shaft follows the channel cut by the tip, an open-loop plan is a unit-speed trajectory \(\sigma : [0, L] \to SE(3)\) parameterized by insertion arc length \(s \in [0, L]\).</p>
+  <p>Local motions are constant-curvature circular-arc primitives \(M = (\kappa, \ell, \theta)\), where \(\theta \in [0, 2\pi)\) is the axial bevel roll angle about \(\mathbf{e}_z\), \(\ell > 0\) is the arc length, and \(\kappa \in [0, \kappa_{\max}]\) is the curvature bounded by \(\kappa_{\max} = 1/r_{\min}\). Rotating the frame by \(\theta\) defines the curving normal \(\mathbf{u} = \cos\theta\,\mathbf{e}_x + \sin\theta\,\mathbf{e}_y\) and binormal \(\mathbf{b} = -\sin\theta\,\mathbf{e}_x + \cos\theta\,\mathbf{e}_y\). For \(\kappa > 0\) with \(r = 1/\kappa\), the exact \(SE(3)\) arc satisfies</p>
+  <p>$$ \begin{aligned} p(s) &= p + r\sin(\kappa s)\,\mathbf{e}_z \\ &\quad + r\bigl(1 - \cos(\kappa s)\bigr)\,\mathbf{u}, \\ R(s) &= R\,R_z(\theta)\,R_y(\kappa s), \end{aligned} $$</p>
+  <p>reducing to a straight segment \(p(s) = p + s\,\mathbf{e}_z\) when \(\kappa = 0\). Alternating straight spinning (\(\kappa = 0\)) with full-curvature insertion (\(\kappa = \kappa_{\max}\)) through duty cycling realizes any effective curvature in \([0, \kappa_{\max}]\), whereas fixed-curvature steering restricts every segment to \(\kappa = \kappa_{\max}\).</p>
+  <p>Given entry pose \(x_{\text{start}}\), target point \(p_{\text{goal}} \in \mathbb{R}^3\), tolerance \(\tau > 0\), obstacle set \(\mathcal{W}_{\text{obs}}\), and insertion limit \(\ell_{\max}\), the open-loop planning problem seeks a collision-free trajectory \(\sigma\) of length \(L \le \ell_{\max}\) with \(\|p(L) - p_{\text{goal}}\|_2 \le \tau\) that minimizes an integrated cost</p>
+  <p>$$ \begin{aligned} C(\sigma) &= \int_{0}^{L} c\bigl(\sigma(s)\bigr)\,ds, \end{aligned} $$</p>
+  <p>such as arc length (\(c \equiv 1\)) or an inverse-clearance tissue safety cost.</p>
+
+  <h2>2. Method</h2>
+  <p>Fu, Solovey, Salzman, and Alterovitz (2023) solve this problem with Resolution-Complete Search (RCS) and its resolution-optimal extension RCS*. Both grow a search tree in \(SE(3)\) from \(x_{\text{start}}\) using motion primitives with curvatures \(\{0, \kappa_{\max}\}\). Instead of expanding at a fixed fine grid, each node starts with coarsest primitives of step \(\delta\ell_{\max}\) and roll angles \(\{0, \pi/2, \pi, 3\pi/2\}\). Whenever a node \(v\) is popped from the queue, its parent&rsquo;s extending primitive \(M_v\) is refined by halving insertion length (level \(l_\ell\)) and roll spacing (level \(l_\theta\)) down to cutoff resolution \((\delta\ell_{\min}, \delta\theta_{\min})\). Nodes are ordered by rank,</p>
+  <p>$$ \begin{aligned} \mathrm{Rank}(v) &= \mathrm{Rank}(v.\mathrm{parent}) \\ &\quad + l_\ell(M_v) + l_\theta(M_v) + 1. \end{aligned} $$</p>
+  <p>Edge collision checking is deferred until extraction, and similar poses are pruned when \(\|p_u - p_v\|_2 + \alpha\,\mathrm{dist}_\angle(R_u, R_v) &lt; d_{\text{sim}}\). RCS* preserves resolution optimality by comparing costs during duplicate pruning and ordering nodes within lookahead \(n_{\text{la}}\) of the minimum open rank by \(f(v) = C(v) + h(v)\), using the planar Dubins arc-plus-straight length as an admissible heuristic \(h(v)\). Domain-specific pruning discards poses whose forward-reachable trumpet misses the \(\tau\)-ball around \(p_{\text{goal}}\) and attempts exact analytical terminal arcs from each accepted node. Related 3D curvature-constrained planners include <a href="dubins-3d-curvature.html">3D curvature and pitch</a> and <a href="csc-3d.html">all CSC paths in 3D</a>.</p>
+  <figure class="method-fig"><img src="img/method/steerable-needles.svg" alt="Left: bevel-tip needle frame and 3D circular-arc motion primitive in SE(3) with axial roll theta and curvature kappa. Right: multi-resolution RCS search tree navigating around spherical anatomical obstacles to a target sphere." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Left: a bevel-tip circular-arc motion primitive \(M = (\kappa, \ell, \theta)\) in \(SE(3)\). Right: multi-resolution RCS* tree refinement navigating around anatomical vessels to reach the target \(\tau\)-ball, compared with a fixed-curvature detour.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the 3D view to orbit and scroll to zoom. The orange curve is the open-loop 3D steerable needle trajectory, white knots mark transitions between motion primitives, the dashed gray curve compares fixed maximum curvature (\(\kappa = \kappa_{\max}\)), and translucent red spheres represent anatomical obstacles with dashed safety-margin halos. The lower plots show piecewise-constant curvature \(\kappa(s)\) and cumulative axial bevel roll angle \(\theta(s)\) against insertion arc length \(s\).</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Entry pose at \((0, 0, 0)\text{ mm}\) along \(+x\); target at \((72, 14, 12)\text{ mm}\) with tolerance \(\tau = 1.0\text{ mm}\).</li>
+      <li>Minimum radius of curvature \(r_{\min} = 45\text{ mm}\) (\(\kappa_{\max} \approx 0.0222\text{ mm}^{-1}\)), obstacle clearance margin \(1.0\text{ mm}\), three spherical vessels, and duty-cycled RCS* (minimum length) mode.</li>
+    </ul>
+    <div><strong>Source:</strong> Clinical millimeter scale (\(r_{\min} \approx 50\text{ mm}\), \(\tau = 1.0\text{ mm}\), \(1.0\text{ mm}\) device radius margin, and 65&ndash;80 mm insertion depth) follows Fu et al. (2023), Sec. 6.2; the four spherical obstacle presets were constructed for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;" aria-label="3D view of steerable needle trajectory and obstacles"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 20 / 11; margin-top: 8px;" aria-label="Curvature and axial roll angle profiles"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d" type="button">3D</button>
+          <button class="btn secondary" id="view-top" type="button">Top</button>
+          <button class="btn secondary" id="view-side" type="button">Side</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <div class="control">
+          <label for="preset">Preset</label>
+          <select id="preset" style="width:100%; font-family:inherit;">
+            <option value="clear">Clear curved reach</option>
+            <option value="corridor">Narrow corridor</option>
+            <option value="weave" selected>Obstacle weave</option>
+            <option value="detour">Tight target detour</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="mode">Planner mode</label>
+          <select id="mode" style="width:100%; font-family:inherit;">
+            <option value="duty-rcs">Duty-cycled RCS (feasible)</option>
+            <option value="duty-clearance">Duty-cycled RCS* (clearance)</option>
+            <option value="duty-rcs-star" selected>Duty-cycled RCS* (length)</option>
+            <option value="fixed-kappa">Fixed max curvature</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-compare" checked> <span>Compare fixed \(\kappa_{\max}\)</span></label>
+          <label><input type="checkbox" id="show-tree"> <span>Show search tree</span></label>
+          <label><input type="checkbox" id="show-ground" checked> <span>Show ground projection</span></label>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line; font-size:0.78rem;"></div>
+        <div class="control">
+          <label for="rmin"><span>Min radius \(r_{\min}\)</span> <span class="val" id="rmin-val"></span></label>
+          <input type="range" id="rmin" min="30" max="120" step="5" value="45">
+        </div>
+        <div class="control">
+          <label for="tau"><span>Target tolerance \(\tau\)</span> <span class="val" id="tau-val"></span></label>
+          <input type="range" id="tau" min="0.5" max="4.0" step="0.5" value="1.0">
+        </div>
+        <div class="control">
+          <label for="clear"><span>Obstacle clearance</span> <span class="val" id="clear-val"></span></label>
+          <input type="range" id="clear" min="0.0" max="4.0" step="0.5" value="1.0">
+        </div>
+        <div class="control">
+          <label for="gx"><span>Target \(x\)</span> <span class="val" id="gx-val"></span></label>
+          <input type="range" id="gx" min="35" max="85" step="1" value="72">
+        </div>
+        <div class="control">
+          <label for="gy"><span>Target \(y\)</span> <span class="val" id="gy-val"></span></label>
+          <input type="range" id="gy" min="-32" max="32" step="1" value="14">
+        </div>
+        <div class="control">
+          <label for="gz"><span>Target \(z\)</span> <span class="val" id="gz-val"></span></label>
+          <input type="range" id="gz" min="-24" max="30" step="1" value="12">
+        </div>
+        <p class="hint">All three axes share equal millimeter scale. Increasing \(r_{\min}\) shrinks the forward-reachable trumpet until no curvature-bounded plan exists.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/UNC-Robotics/steerable-needle-planner">UNC-Robotics/steerable-needle-planner</a> (BSD-3-Clause). Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Fu, K. Solovey, O. Salzman, and R. Alterovitz, &ldquo;Toward certifiable optimal motion planning for medical steerable needles,&rdquo; <em>The International Journal of Robotics Research</em>, vol. 42, no. 10, pp. 798&ndash;826, Sept. 2023. <a href="https://doi.org/10.1177/02783649231165818">doi:10.1177/02783649231165818</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/steerable-needles.js?v=20261227a"></script>
+<script src="js/steerable-needles-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

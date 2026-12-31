@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins paths with pitch and yaw rate limits | Dubins Paths Explorer</title>
+<meta name="description" content="3D paths for a vehicle with separate pitch and yaw rate limits, including its roll at the start and goal, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/pitch-yaw-dubins.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins paths with pitch and yaw rate limits | Dubins Paths Explorer">
+<meta property="og:description" content="3D paths for a vehicle with separate pitch and yaw rate limits, including its roll at the start and goal, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/pitch-yaw-dubins.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/pitch-yaw-dubins.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path that turns on a sphere at the start, follows a cylinder, and turns on a sphere at the goal, next to the unrolled cylinder">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins paths with pitch and yaw rate limits | Dubins Paths Explorer">
+<meta name="twitter:description" content="3D paths for a vehicle with separate pitch and yaw rate limits, including its roll at the start and goal, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/pitch-yaw-dubins.png">
+<meta name="twitter:image:alt" content="A path that turns on a sphere at the start, follows a cylinder, and turns on a sphere at the goal, next to the unrolled cylinder">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/pitch-yaw-dubins.html#webpage", "name": "Dubins paths with pitch and yaw rate limits", "description": "3D paths for a vehicle with separate pitch and yaw rate limits, including its roll at the start and goal, with an interactive visualization and references.", "url": "https://dubinspaths.com/pitch-yaw-dubins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/pitch-yaw-dubins.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins paths with pitch and yaw rate limits", "item": "https://dubinspaths.com/pitch-yaw-dubins.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins paths with pitch and yaw rate limits</h1>
+  <p class="lede">Paths in 3D for a vehicle with separate bounds on its pitch and yaw rates, with the full orientation specified at the start and goal.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a three-dimensional Dubins problem with separate limits on pitch and yaw curvature.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle that moves forward with constant speed, and let \(s\) be the arc length. Its configuration is the position \(\mathbf{X}\) and a frame of unit vectors, where \(\mathbf{T}\) points forward, \(\mathbf{Y}\) to the side (left), and \(\mathbf{U}=\mathbf{T}\times\mathbf{Y}\) normal to the vehicle. The frame does not rotate about \(\mathbf{T}\) (a rotation-minimizing frame), and its equations of motion are</p>
+  <p>$$\mathbf{X}'=\mathbf{T},\quad \mathbf{T}'=\kappa_g\mathbf{Y}+\kappa_n\mathbf{U},\quad \mathbf{Y}'=-\kappa_g\mathbf{T},\quad \mathbf{U}'=-\kappa_n\mathbf{T},$$</p>
+  <p>where the yaw curvature \(\kappa_g\) and the pitch curvature \(\kappa_n\) are the control inputs, bounded by</p>
+  <p>$$|\kappa_g|\le \frac{1}{R_y},\qquad |\kappa_n|\le \frac{1}{R_p}.$$</p>
+  <p>That is, \(R_y\) is the minimum turn radius in yaw and \(R_p\) is the minimum turn radius in pitch. The problem is to find a short path between two configurations, each of which includes the roll angle.</p>
+
+  <h2>2. Method</h2>
+  <p>Turning at the maximum pitch rate keeps the vehicle on one of two spheres of radius \(R_p\) that are tangent to it, with centers along \(\pm\mathbf{U}\) (the inner and outer spheres). Similarly, turning at the maximum yaw rate keeps it on one of two spheres of radius \(R_y\) with centers along \(\pm\mathbf{Y}\) (the left and right spheres). Each path starts on a sphere at the start configuration and ends on a sphere at the goal configuration. The two spheres are joined in one of three ways.</p>
+  <ul>
+    <li>A cylinder joins two spheres of the same type. The path on the cylinder is a planar Dubins path on the unwrapped surface.</li>
+    <li>A plane tangent to both spheres joins spheres of opposite types (inner and outer, or left and right).</li>
+    <li>A third sphere joins two spheres of the same type whose centers are within four radii of each other.</li>
+  </ul>
+  <p>On each sphere, the path is the shortest <a href="dubins-sphere.html">Dubins path on a sphere</a> with minimum turn radius \(R_pR_y/\sqrt{R_p^2+R_y^2}\). The positions and headings where the path leaves one surface for the next are described by three parameters (for a plane or third sphere) or four parameters (for a cylinder). By default, this page seeds each family using a parameter grid augmented with exact contact-circle crossings and free-final-heading spherical tangents, then refines the continuous parameters with a pattern search across multiple basins. Selecting 15 fixed samples per parameter reproduces the path lengths printed in Table I of Kumar et al. (2026). The result is the shortest path found within these three families and is not claimed to be globally optimal over all 3D curves.</p>
+  <figure class="method-fig"><img src="img/method/pitch-yaw-dubins.svg" alt="A path that turns on a sphere at the start, follows a cylinder, and turns on a sphere at the goal, next to the unrolled cylinder" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>An example of two spheres of the same type joined by a cylinder. On the unrolled cylinder, the middle part of the path is a planar Dubins path.</figcaption></figure>
+  <p>On a cylinder, the vectors \(\mathbf{Y}\) and \(\mathbf{U}\) are taken from the cylinder surface, as in the paper, and the rotation-minimizing equations of Section 1 are not integrated along this part of the path. The radii \(R_p\) and \(R_y\) are limited to 30 to 50 m, which keeps the unit-sphere turn radius at most \(\sqrt{3}/2\), where the spherical Dubins candidate set is known.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag to rotate the view and scroll to zoom. The goal position is relative to the start, and \(z\) is up. The short cross lines on the path show the direction of \(\mathbf{Y}\). Great circles of the pitch spheres are blue, and those of the yaw spheres are green. The presets use the positions, headings, and pitch angles of instances in the paper with initial and final roll angles of 0 and 15 degrees.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(R_p = R_y = 40\) m.</li>
+      <li>Presets use initial and final roll angles of \(0^\circ\) and \(15^\circ\). The default is &ldquo;Additional 2&rdquo;.</li>
+      <li>Continuous multi-basin refinement within the three surface families (15 fixed samples available in the menu to reproduce Table I).</li>
+    </ul>
+    <div><strong>Source:</strong> Kumar et al., Sec. VIII (p. 13 of the arXiv preprint). The &ldquo;Long&rdquo; and &ldquo;Short&rdquo; positions and angles are in Table I of V&aacute;&#328;a et al. (2020).</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="width:100%;touch-action:none;aspect-ratio:auto;"></canvas>
+        <canvas id="profile" style="width:100%;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Instance</label>
+          <select id="preset">
+            <option value="add1">Additional 1</option>
+            <option value="add2" selected>Additional 2</option>
+            <option value="long1">Long 1</option>
+            <option value="short1">Short 1</option>
+            <option value="short4">Short 4</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="solution">Candidate path</label>
+          <select id="solution"></select>
+        </div>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="message" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="control">
+          <label><span>Goal \(x\)</span> <span class="val" id="dx-val"></span></label>
+          <input type="range" id="dx" data-key="dx" data-unit=" m" min="-800" max="800" step="1" value="10">
+        </div>
+        <div class="control">
+          <label><span>Goal \(y\)</span> <span class="val" id="dy-val"></span></label>
+          <input type="range" id="dy" data-key="dy" data-unit=" m" min="-800" max="800" step="1" value="80">
+        </div>
+        <div class="control">
+          <label><span>Goal \(z\)</span> <span class="val" id="dz-val"></span></label>
+          <input type="range" id="dz" data-key="dz" data-unit=" m" min="-400" max="400" step="1" value="21">
+        </div>
+        <div class="control">
+          <label><span>Start heading \(\psi\)</span> <span class="val" id="h0-val"></span></label>
+          <input type="range" id="h0" data-key="h0" data-unit=" deg" min="-180" max="360" step="1" value="90">
+        </div>
+        <div class="control">
+          <label><span>Start pitch \(\theta\)</span> <span class="val" id="p0-val"></span></label>
+          <input type="range" id="p0" data-key="p0" data-unit=" deg" min="-45" max="45" step="1" value="-15">
+        </div>
+        <div class="control">
+          <label><span>Start roll \(\phi\)</span> <span class="val" id="w0-val"></span></label>
+          <input type="range" id="w0" data-key="w0" data-unit=" deg" min="-90" max="90" step="1" value="0">
+        </div>
+        <div class="control">
+          <label><span>Goal heading \(\psi\)</span> <span class="val" id="h1-val"></span></label>
+          <input type="range" id="h1" data-key="h1" data-unit=" deg" min="-180" max="360" step="1" value="85">
+        </div>
+        <div class="control">
+          <label><span>Goal pitch \(\theta\)</span> <span class="val" id="p1-val"></span></label>
+          <input type="range" id="p1" data-key="p1" data-unit=" deg" min="-45" max="45" step="1" value="20">
+        </div>
+        <div class="control">
+          <label><span>Goal roll \(\phi\)</span> <span class="val" id="w1-val"></span></label>
+          <input type="range" id="w1" data-key="w1" data-unit=" deg" min="-90" max="90" step="1" value="15">
+        </div>
+        <div class="control">
+          <label><span>Pitch turn radius \(R_p\)</span> <span class="val" id="Rp-val"></span></label>
+          <input type="range" id="Rp" data-key="Rp" data-unit=" m" min="30" max="50" step="1" value="40">
+        </div>
+        <div class="control">
+          <label><span>Yaw turn radius \(R_y\)</span> <span class="val" id="Ry-val"></span></label>
+          <input type="range" id="Ry" data-key="Ry" data-unit=" m" min="30" max="50" step="1" value="40">
+        </div>
+        <div class="control">
+          <label for="samples">Search mode</label>
+          <select id="samples">
+            <option value="refine" selected>Continuous refinement (default)</option>
+            <option value="15">15 samples (paper Table I)</option>
+            <option value="10">10 samples (coarse)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show the other candidates</label>
+          <label><input type="checkbox" id="show-spheres" checked> Show the tangent spheres</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d">3D view</button>
+          <button class="btn secondary" id="view-side">Side view</button>
+          <button class="btn secondary" id="view-top">Top view</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/DeepakPrakashKumar/3D-Motion-Planning-for-Generalized-Dubins-with-Pitch-Yaw-constraints">3D motion planning with pitch and yaw constraints</a> (Apache 2.0). Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">D. P. Kumar, S. Darbha, S. G. Manyam, and D. W. Casbeer, &ldquo;A novel model for 3-D motion planning for a generalized Dubins vehicle with pitch and yaw rate constraints,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 42, pp. 2786&ndash;2805, 2026. <a href="https://doi.org/10.1109/tro.2026.3707233">doi:10.1109/tro.2026.3707233</a> (<a href="https://arxiv.org/abs/2509.24143">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-sphere.js?v=20261226v"></script>
+<script src="js/pitch-yaw-dubins.js?v=20261228b"></script>
+<script src="js/pitch-yaw-dubins-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

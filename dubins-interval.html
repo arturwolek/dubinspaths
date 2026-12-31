@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins interval problem | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest curvature-bounded paths with start and goal headings restricted to intervals, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-interval.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins interval problem | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest curvature-bounded paths with start and goal headings restricted to intervals, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-interval.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-interval.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shortest path with start and goal headings chosen from shaded intervals">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins interval problem | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest curvature-bounded paths with start and goal headings restricted to intervals, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-interval.png">
+<meta name="twitter:image:alt" content="Shortest path with start and goal headings chosen from shaded intervals">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-interval.html#webpage", "name": "Heading intervals", "description": "Shortest curvature-bounded paths with start and goal headings restricted to intervals, with an interactive visualization and references.", "url": "https://dubinspaths.com/dubins-interval.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-interval.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Heading intervals", "item": "https://dubinspaths.com/dubins-interval.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Heading intervals</h1>
+  <p class="lede">Shortest curvature-bounded path between two points when the initial and final headings are each restricted to an interval.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with each end heading restricted to an interval instead of fixed.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider the Dubins car, a forward-moving vehicle with unit speed and bounded turning rate,</p>
+  <p>$$\begin{gathered} dx/ds = \cos\theta, \quad dy/ds = \sin\theta, \\ d\theta/ds = u, \quad |u| \le 1/\rho \end{gathered}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, \(u\) is the curvature, and \(\rho\) is the minimum turning radius. The initial and goal positions are given. The initial heading must lie in an interval \(\Theta_1\), and the final heading must lie in an interval \(\Theta_2\). This problem is called the Dubins interval problem. An interval of zero width prescribes the heading, and an interval of 360 degrees leaves it free.</p>
+  <p>V&aacute;&#328;a and Faigl generalize the problem so that each position may also be chosen within a disk (the generalized Dubins interval problem). The visualization on this page solves the point-to-point Dubins interval problem with fixed start and goal positions (the zero-radius case). The solution gives a lower bound on the length of a leg of a tour in which the headings at the targets (and, in the generalized problem, the entry and exit points within the disks) are not prescribed.</p>
+
+  <h2>2. Method</h2>
+  <p>Necessary conditions for the point-to-point interval problem (<a href="https://doi.org/10.1007/s10846-016-0459-4">Manyam et al.</a>; summarized in Table I of <a href="https://doi.org/10.15607/rss.2018.xiv.035">V&aacute;&#328;a and Faigl</a>) limit the candidates to a few forms, most of which place at least one heading at a bound of its interval. The candidates are computed in closed form as follows:</p>
+  <ul>
+    <li>the straight line, if its direction lies in both intervals;</li>
+    <li>the six Dubins words between every pair of interval bounds;</li>
+    <li>paths with one heading at a bound and the other <a href="free-heading.html">free</a>, kept if the free heading lies in its interval;</li>
+    <li>a single arc longer than half of a circle, if both of its headings lie in the intervals.</li>
+  </ul>
+  <p>Then, the shortest of the feasible candidates is selected.</p>
+
+  <figure class="method-fig"><img src="img/method/dubins-interval.svg" alt="Shortest path with start and goal headings chosen from shaded intervals" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The start and goal headings can be chosen within the shaded intervals. The shortest candidate is selected, and in this example both of its headings are at a bound of their intervals.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to rotate its interval. The shaded sectors are the allowed headings. The selected path is orange, the short lines mark its headings, and the dashed gray path is the Dubins path with both headings at the centers of the intervals.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><span>Start interval half-width</span> <span class="val" id="h0-val"></span></label>
+          <input type="range" id="h0" data-key="h0" min="0" max="180" step="1" value="30">
+        </div>
+        <div class="control">
+          <label><span>Goal interval half-width</span> <span class="val" id="h1-val"></span></label>
+          <input type="range" id="h1" data-key="h1" min="0" max="180" step="1" value="30">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-center" checked> Show path with center headings</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show all candidates</label>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;">start heading: <span id="th0-out">&ndash;</span></div>
+          <div>final heading: <span id="th1-out">&ndash;</span></div>
+          <div>center headings: <span id="center-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. The speed is constant, so the travel time is proportional to the path length.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/comrob/gdip">gdip</a> (BSD 2-Clause, for the generalized Dubins interval problem). The point-to-point visualization above is implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. G. Manyam, S. Rathinam, D. Casbeer, and E. Garcia, &ldquo;Tightly bounding the shortest Dubins paths through a sequence of points,&rdquo; <em>Journal of Intelligent &amp; Robotic Systems</em>, vol. 88, no. 2&ndash;4, pp. 495&ndash;511, 2017. <a href="https://doi.org/10.1007/s10846-016-0459-4">doi:10.1007/s10846-016-0459-4</a></div></li>
+    <li><div class="cite">P. V&aacute;&#328;a and J. Faigl, &ldquo;Optimal solution of the generalized Dubins interval problem,&rdquo; <em>Robotics: Science and Systems XIV</em>, 2018. <a href="https://doi.org/10.15607/rss.2018.xiv.035">doi:10.15607/rss.2018.xiv.035</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/free-heading.js?v=20261226q"></script>
+<script src="js/dubins-interval.js?v=20261225q"></script>
+<script src="js/dubins-interval-app.js?v=20261225q"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

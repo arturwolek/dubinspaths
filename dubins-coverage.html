@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coverage of a region with holes | Dubins Paths Explorer</title>
+<meta name="description" content="Coverage of a polygonal region with holes by a Dubins car, using a cell decomposition and a tour over directed passes, with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-coverage.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coverage of a region with holes | Dubins Paths Explorer">
+<meta property="og:description" content="Coverage of a polygonal region with holes by a Dubins car, using a cell decomposition and a tour over directed passes, with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-coverage.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-coverage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vertical passes over a rectangle with a rectangular hole, joined by turns of bounded radius into one closed path">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Coverage of a region with holes | Dubins Paths Explorer">
+<meta name="twitter:description" content="Coverage of a polygonal region with holes by a Dubins car, using a cell decomposition and a tour over directed passes, with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-coverage.png">
+<meta name="twitter:image:alt" content="Vertical passes over a rectangle with a rectangular hole, joined by turns of bounded radius into one closed path">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-coverage.html#webpage", "name": "Coverage of a region with holes", "description": "Coverage of a polygonal region with holes by a Dubins car, using a cell decomposition and a tour over directed passes, with an interactive visualization.", "url": "https://dubinspaths.com/dubins-coverage.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-coverage.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Coverage of a region with holes", "item": "https://dubinspaths.com/dubins-coverage.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Coverage of a region with holes</h1>
+  <p class="lede">A closed path of bounded curvature whose sensor footprint passes over every point of a polygonal region.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car carries the sensor, and the path must cover a region instead of reaching a pose.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car (i.e., a vehicle that moves forward with unit speed and turns with a radius of at least \(\rho\)),</p>
+  <p>$$\begin{aligned} \frac{dx}{ds} &= \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} &= u, \quad |u| \le \frac{1}{\rho} \end{aligned}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. The vehicle carries a sensor that observes a disk of radius \(\varphi\) centered at its position. Let \(P\) denote a polygonal region, which may have holes or consist of separate parts, and let \(T\) denote the length of the path. A path covers \(P\) if</p>
+  <p>$$\begin{gathered} \forall\, p \in P \;\; \exists\, s \in [0, T] : \\ \| (x(s), y(s)) - p \| \le \varphi. \end{gathered}$$</p>
+  <p>The objective is a covering path of minimum length. The holes are areas that do not need to be observed, but the vehicle may travel through them. Lewis et al. show that this problem is NP-hard by a reduction from Exact Cover.</p>
+
+  <h2>2. Method</h2>
+  <p>Lewis et al. replace the covering problem with a tour over straight passes in four steps. First, \(P\) is divided into cells by the boustrophedon cell decomposition, in which a vertical line sweeps across the region and a new cell begins wherever the line splits or merges. Second, each cell is divided into vertical passes of width at most \(2\varphi\). Third, each pass is given two graph vertices, one for upward travel and one for downward travel. The weight \(w_{ij}\) of the edge from vertex \(i\) to vertex \(j\) is</p>
+  <p>$$ w_{ij} = D_\rho(q_i^{\text{exit}}, q_j^{\text{entry}}), $$</p>
+  <p>where \(D_\rho\) is the <a href="dubins-2d.html">Dubins path</a> length, \(q_i^{\text{exit}}\) is the position and heading at the end of pass \(i\), and \(q_j^{\text{entry}}\) is the position and heading at the start of pass \(j\). Fourth, a shortest cycle that visits exactly one of the two vertices of every pass is sought. This is a generalized traveling salesman problem, which the authors transform into an asymmetric traveling salesman problem and solve heuristically.</p>
+  <p>To reduce computation time, the paper introduces <em>specified directions</em>. In each cell, the direction of the first pass is selected at random, and the direction then alternates from one pass to the next. The other vertex of each pass is deleted, so that \(n\) passes yield \(n\) vertices instead of \(2n\). The name semi-boustrophedon refers to the fact that back-and-forth patterns appear only where they shorten the tour. The authors report that specified directions gave paths of nearly the same length as the complete graph in less computation time.</p>
+  <figure class="method-fig"><img src="img/method/dubins-coverage.svg" alt="Vertical passes over a rectangle with a rectangular hole, joined by turns of bounded radius into one closed path" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A region with one hole is divided into four cells and then into passes. Dubins paths join the passes into one closed path.</figcaption></figure>
+  <p>The endpoints of each pass are placed along the pass bisector as the shortest segment whose disks of radius \(\varphi\) cover the entire cell strip belonging to that pass (Sec. V and Fig. 5 of Lewis et al., 2017). Whereas Lewis et al. convert the GTSP to an ATSP and solve it with LocalSolver (Sec. V and VI), the visualization on this page solves the complete-graph GTSP and specified-directions ATSP to exact optimality by Held&ndash;Karp bitmask dynamic programming for \(n \le 15\) (complete) and \(n \le 17\) (specified directions), and by multi-start iterated local search (Or-opt, 2-opt, 3-opt, double-bridge kicks, and exact per-order direction dynamic programming) for larger pass counts.</p>
+  <p>For comparison, <a href="field-coverage.html">field coverage</a> considers a convex field with a fixed swath order.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a hole (or, for the separate areas, an area) to move it. Passes are blue with an arrow for the direction of travel, turns are orange, and the dashed green lines are cell boundaries. The blue bands show the area observed along the passes. While a shape is dragged, only the displayed graph is solved, with a shorter search.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Sensor radius \(\varphi = 0.50\) and minimum turning radius \(\rho = 0.75\), so that \(\rho / \varphi = 1.5\).</li>
+      <li>A rectangle of 12 by 8 length units with one hole, and specified directions.</li>
+    </ul>
+    <div><strong>Source:</strong> Lewis et al. (2017), Sec. VI-A, use \(\varphi = 10\) in Fig. 7 and \(\rho = 15\) in Fig. 8, which gives the ratio. The units, the regions, and the default choices were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label style="gap:8px;"><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.2" max="1.5" step="0.05" value="0.75">
+        </div>
+        <div class="control">
+          <label><span>Sensor radius \(\varphi\)</span> <span class="val" id="sensor-val"></span></label>
+          <input type="range" id="sensor" min="0.35" max="1.2" step="0.05" value="0.5">
+        </div>
+        <div class="control">
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="hole" selected>One large hole</option>
+            <option value="separate">Two separate areas</option>
+            <option value="islands">Two small holes</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="graph">Path shown</label>
+          <select id="graph">
+            <option value="complete">Complete graph</option>
+            <option value="specified" selected>Specified directions</option>
+          </select>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-cells" checked> <span>Show cell boundaries</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-sensor" checked> <span>Show the observed area</span></label>
+        </div>
+        <div class="readout">
+          <div>cells: <span id="cells-out">&ndash;</span></div>
+          <div>passes: <span id="count-out">&ndash;</span></div>
+          <div style="margin-top:6px;"><strong>Complete graph</strong></div>
+          <div class="len">path length: <span id="complete-len">&ndash;</span></div>
+          <div>turn length: <span id="complete-turn">&ndash;</span></div>
+          <div>vertices: <span id="complete-vertices">&ndash;</span></div>
+          <div>edges between passes: <span id="complete-edges">&ndash;</span></div>
+          <div>search time: <span id="complete-time">&ndash;</span></div>
+          <div style="margin-top:6px;"><strong>Specified directions</strong></div>
+          <div class="len">path length: <span id="specified-len">&ndash;</span></div>
+          <div>turn length: <span id="specified-turn">&ndash;</span></div>
+          <div>vertices: <span id="specified-vertices">&ndash;</span></div>
+          <div>edges between passes: <span id="specified-edges">&ndash;</span></div>
+          <div>search time: <span id="specified-time">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="dirs-btn">New random directions</button>
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The path length is the sum of the pass lengths and the turn lengths. The search on this page differs from the solver of the paper, and the specified-directions path is often longer here than the complete-graph path. The search times depend on the computer.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. S. Lewis, W. Edwards, K. Benson, I. Rekleitis, and J. M. O&rsquo;Kane, &ldquo;Semi-boustrophedon coverage with a Dubins vehicle,&rdquo; <em>IEEE/RSJ International Conference on Intelligent Robots and Systems</em>, pp. 5630&ndash;5637, 2017. <a href="https://doi.org/10.1109/IROS.2017.8206451">doi:10.1109/IROS.2017.8206451</a> (<a href="https://par.nsf.gov/servlets/purl/10127555">author manuscript</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-coverage.js?v=20261228a"></script>
+<script src="js/dubins-coverage-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

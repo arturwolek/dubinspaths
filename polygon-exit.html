@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimum time to leave a polygon | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time Dubins path to exit a convex polygon or circular region with bounded turning radius, with draggable vertices, interactive demo, and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/polygon-exit.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Minimum time to leave a polygon | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time Dubins path to exit a convex polygon or circular region with bounded turning radius, with draggable vertices, interactive demo, and references.">
+<meta property="og:url" content="https://dubinspaths.com/polygon-exit.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/polygon-exit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paths from a point in a polygon to several edges, with the fastest one highlighted">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minimum time to leave a polygon | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time Dubins path to exit a convex polygon or circular region with bounded turning radius, with draggable vertices, interactive demo, and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/polygon-exit.png">
+<meta name="twitter:image:alt" content="Paths from a point in a polygon to several edges, with the fastest one highlighted">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/polygon-exit.html#webpage", "name": "Minimum time to leave a polygon", "description": "Minimum-time Dubins path to exit a convex polygon or circular region with bounded turning radius, with draggable vertices, interactive demo, and references.", "url": "https://dubinspaths.com/polygon-exit.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/polygon-exit.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Minimum time to leave a polygon", "item": "https://dubinspaths.com/polygon-exit.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Minimum time to leave a polygon</h1>
+  <p class="lede">The fastest way for a Dubins car that starts inside a convex polygon to reach its boundary.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car must reach the boundary of a polygon as early as possible.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car with constant speed \(v\) and minimum turn radius \(R\),</p>
+  <p>$$\dot x = v\cos\psi,\quad \dot y = v\sin\psi,\quad \dot\psi = \frac{v}{R}\,u,\quad |u|\le 1,$$</p>
+  <p>where \((x,y)\) is the position, \(\psi\) is the heading, and \(u\) is the control input. The car starts inside a convex polygon, and the problem is to reach the boundary in minimum time. The final position and heading are free. An example is a vehicle that must leave a restricted region as quickly as possible.</p>
+
+  <h2>2. Method</h2>
+  <p>For one edge line at distance \(d\) and heading \(\theta\in(-\pi,\pi]\) from the outward normal, optimal control turns toward the normal (\(u=-\operatorname{sign}\theta\)) and continues straight if aligned before contact. If \(d\le R\sin|\theta|\), the line is reached during the turn with final heading \(\theta_f\) and time \(t_f\):</p>
+  <p>$$\theta_f=\operatorname{sign}(\theta)\sin^{-1}\!\left(\sin|\theta|-\frac{d}{R}\right),\qquad t_f=\frac{R}{v}\left(|\theta|-|\theta_f|\right).$$</p>
+  <p>Otherwise, the car turns then goes straight in time</p>
+  <p>$$t_f=\frac{1}{v}\left(R|\theta|+d-R\sin|\theta|\right).$$</p>
+  <p>The minimum polygon escape time is the smallest \(t_f\) over all edges; convexity ensures that this path crosses no other edge first (with left and right turns tied at \(\theta=\pm\pi\)).</p>
+  <figure class="method-fig"><img src="img/method/polygon-exit.svg" alt="Paths from a point in a polygon to several edges, with the fastest one highlighted" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>For each edge, the car turns toward the edge normal and then, if needed, goes straight. The edge with the smallest time is selected, and paths that would first cross another edge are not drawn.</figcaption></figure>
+  <p>In circular region mode (Molloy and Shames, 2023), escape from a disk of radius \(R_c\) in disk-centered polar coordinates \((r,\phi)\) follows \(u = -\operatorname{sign}(\psi - \phi)\) (wrapped to \((-\pi,\pi]\)), turning maximally toward the outward radius and continuing straight once \(\psi = \phi\). The minimum-time path is the shortest feasible candidate among \(\mathrm{S}\), \(\mathrm{L}\), \(\mathrm{R}\), \(\mathrm{LS}\), and \(\mathrm{RS}\), with any straight leg radial (left and right turns tie when pointing radially inward).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it and drag its small handle to change the heading. Drag a <strong>vertex</strong> to change the polygon, which remains convex, or enable circular region mode to drag the disk center and radius handle. The minimum-time path is orange, and the dashed circles are the two turns of minimum radius at the start. In polygon mode, paths to the other edge lines can cross the boundary before they reach their lines.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas" style="touch-action:none;"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turn radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.2" max="5" step="0.01" value="1.5">
+        </div>
+        <div class="control" id="shape-control">
+          <label for="shape">Polygon</label>
+          <select id="shape">
+            <option value="hexagon">hexagon</option>
+            <option value="pentagon" selected>pentagon</option>
+            <option value="rectangle">rectangle</option>
+            <option value="triangle">triangle</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="circle-mode"> Circular region (Molloy and Shames, 2023)</span></label>
+        </div>
+        <div class="control" id="circle-controls" hidden>
+          <label><span>Circle radius \(R_c\)</span> <span class="val" id="circle-radius-val"></span></label>
+          <input type="range" id="circle-radius" min="0.5" max="5.5" step="0.05" value="3.5">
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-all" checked> Show the paths to the other edge lines</span></label>
+        </div>
+        <div class="readout">
+          <div><span id="edge-label">edge</span>: <span class="word" id="edge-out">&ndash;</span></div>
+          <div>path: <span id="type-out">&ndash;</span></div>
+          <div class="len">time: <span id="len-out">&ndash;</span></div>
+          <div>turn angle: <span id="arc-out">&ndash;</span></div>
+          <div>straight length: <span id="straight-out">&ndash;</span></div>
+          <div id="exit-row" hidden>exit point: <span id="exit-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label id="cand-label">Time to each edge line (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Time against start heading</h3>
+  <p>The curve shows the minimum time from the current start position for each start heading.</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">T. L. Molloy and I. Shames, &ldquo;Minimum-time escape from a circular region for a Dubins car,&rdquo; <em>IFAC-PapersOnLine</em>, vol. 56, no. 1, pp. 43&ndash;48, 2023. <a href="https://doi.org/10.1016/j.ifacol.2023.02.008">doi:10.1016/j.ifacol.2023.02.008</a> (<a href="https://arxiv.org/abs/2211.01706">arXiv:2211.01706</a>)</div></li>
+    <li><div class="cite">I. E. Weintraub, A. Von Moll, D. Casbeer, S. G. Manyam, M. Pachter, C. Taylor, and T. Chapman, &ldquo;Min-time escape of a Dubins car from a polygon,&rdquo; <em>American Control Conference</em>, pp. 382&ndash;388, 2025. <a href="https://doi.org/10.23919/ACC63710.2025.11107564">doi:10.23919/ACC63710.2025.11107564</a> (<a href="https://arxiv.org/abs/2410.01589">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/polygon-exit.js?v=20261226p"></script>
+<script src="js/polygon-exit-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

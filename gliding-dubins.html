@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gliding (engine-out) Dubins paths | Dubins Paths Explorer</title>
+<meta name="description" content="Gliding Dubins paths to a runway after a loss of thrust, with altitude-dependent turning radii, an interactive visualization, code, and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/gliding-dubins.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gliding (engine-out) Dubins paths | Dubins Paths Explorer">
+<meta property="og:description" content="Gliding Dubins paths to a runway after a loss of thrust, with altitude-dependent turning radii, an interactive visualization, code, and references.">
+<meta property="og:url" content="https://dubinspaths.com/gliding-dubins.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/gliding-dubins.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top view and altitude profile of a glide with a short final approach that arrives too high and a longer one that reaches the runway">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gliding (engine-out) Dubins paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Gliding Dubins paths to a runway after a loss of thrust, with altitude-dependent turning radii, an interactive visualization, code, and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/gliding-dubins.png">
+<meta name="twitter:image:alt" content="Top view and altitude profile of a glide with a short final approach that arrives too high and a longer one that reaches the runway">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/gliding-dubins.html#webpage", "name": "Gliding (engine-out) Dubins paths", "description": "Gliding Dubins paths to a runway after a loss of thrust, with altitude-dependent turning radii, an interactive visualization, code, and references.", "url": "https://dubinspaths.com/gliding-dubins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/gliding-dubins.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Gliding (engine-out) Dubins paths", "item": "https://dubinspaths.com/gliding-dubins.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Gliding (engine-out) Dubins paths</h1>
+  <p class="lede">Waypoint paths that bring a fixed-wing aircraft without thrust to a runway at the landing heading, after Atkins, Portillo, and Strube (2006).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Dubins-type turns and straight segments are given flight path angles to form a gliding approach.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Let \(x\) be east, \(y\) north, \(h\) the altitude, and \(\psi\) the heading measured clockwise from north. In still air, the aircraft follows turns and straight segments, each at a constant flight path angle \(\gamma < 0\), so that</p>
+  <p>$$ \frac{dx}{d\sigma} = \sin\psi, \quad \frac{dy}{d\sigma} = \cos\psi, \quad \frac{dh}{d\sigma} = \tan\gamma, $$</p>
+  <p>where \(\sigma\) is the horizontal distance. A turn is flown with a bank angle \(\phi = 30^\circ\) and the radius</p>
+  <p>$$ r_{\text{turn}} = \frac{2m}{S\,\rho(h)}\sqrt{\frac{K}{C_{D0}}}\,\frac{\cos\gamma}{\tan\phi}, $$</p>
+  <p>which is evaluated at the altitude halfway through the turn. The air density \(\rho(h)\) is taken from the standard atmosphere; in the visualization below, the runway is placed at sea level. The path starts at a given position, altitude, and heading and ends at the runway threshold with the runway heading, after a straight final approach of length \(d_{\text{final}}\).</p>
+  <p>The parameters are those of the case studies of the paper: mass \(m = 300{,}000\) kg, wing area \(S = 512\ \mathrm{m^2}\), \(K = 0.045\), and \(C_{D0} = 0.022\). The flight path angles in radians are: best glide \(-0.05644\) in straight flight and \(-0.06514\) in a turn, nominal \(-0.10472\) in turns, nominal \(-0.07854\) on final approach, and steepest \(-0.17453\).</p>
+
+  <h2>2. Method</h2>
+  <p>The method is a constructive procedure and does not minimize a cost. It first checks that a turn, straight, turn path at best glide reaches the runway, and then applies one of the following strategies.</p>
+  <ul>
+    <li><strong>Direct.</strong> A turn, straight, turn path of least length leads to the start of a 3 nm final approach. The turns and the final approach are flown at nominal angles, and the angle \(\gamma_2\) of the straight segment is found from the altitude that remains. The path is accepted if \(\gamma_2\) is within the limits.</li>
+    <li><strong>Shortened final approach.</strong> If \(\gamma_2\) is shallower than best glide, the final approach is shortened and the other angles are moved toward best glide.</li>
+    <li><strong>S-turn.</strong> If \(\gamma_2\) is too steep and the straight segment is longer than twice the first turn radius, the segment is split in two by an intermediate turn, which lengthens the path until the straight parts reach the nominal turn angle.</li>
+    <li><strong>Extended final approach.</strong> Otherwise the final approach is lengthened until \(\gamma_2\) is within the limits.</li>
+  </ul>
+
+  <h3>What the demo computes and what it omits</h3>
+  <p>Paths are constructed from the description in the paper. Every path ends at the runway with the required position, altitude, and heading to numerical precision, and all flight path angles lie within the limits. The paper specifies splitting the tangent segment into two equal-length legs linked by an intermediate turn and iterating over their interior angle, but does not give the step sizes of its iterations or explicit geometric formulas for placing the intermediate turn circle. The choices made here are as follows.</p>
+  <ul>
+    <li>The center of the intermediate turn is offset sideways from the middle of the straight segment, and the offset is adjusted until the straight parts have the nominal angle. The side giving the shorter path is used. If the nominal angle cannot be reached, the longest detour within the limits is kept.</li>
+    <li>The shortened final approach and its angles are varied together in 100 steps with bisection refinement, and the extended final approach is bracketed in steps of 0.5 nm and refined by bisection.</li>
+    <li>The final turn uses the nominal turn angle, as stated in the algorithm of the paper; some case studies list the final approach angle for this turn.</li>
+  </ul>
+  <p>The case studies of the paper are reproduced only in part. For the first case (Teaneck to runway 31L at John F. Kennedy airport), a direct path is also obtained here, with turn radii of 1.97 and 1.38 nm (paper: 2.02 and 1.42 nm) and a straight segment at \(\gamma_2 = -0.0751\) rad (paper: \(-0.0705\) rad). In several of the other cases, the strategy chosen or the length of the final approach differs from the paper. The selection of the runway, the correction for wind, and the special cases of an aircraft aligned with the runway are not included. The page is for study only and is not intended for flight use.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Set the start state and the runway heading with the sliders. Drag the view to rotate it, and scroll to zoom. The three axes are in nautical miles (nm) with equal scale.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0">
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;" aria-label="3D view of the glide path"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 20 / 11;" aria-label="Altitude and flight path angle versus horizontal distance"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d">3D</button>
+          <button class="btn secondary" id="view-top">Top</button>
+          <button class="btn secondary" id="view-side">Side</button>
+        </div>
+        <div class="control">
+          <label for="solution">Candidate path</label>
+          <select id="solution" style="width:100%; font-family:inherit;"></select>
+        </div>
+        <div class="control">
+          <label hidden><span><input type="checkbox" id="show-all"> Show all candidates</span></label>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line;"></div>
+        <div class="hint" id="message"></div>
+        <div class="control">
+          <label><span>Start east of the threshold</span> <span class="val" id="x-val"></span></label>
+          <input type="range" id="x" data-key="x" data-unit=" nm" min="-30" max="30" step="0.5" value="8">
+        </div>
+        <div class="control">
+          <label><span>Start north of the threshold</span> <span class="val" id="y-val"></span></label>
+          <input type="range" id="y" data-key="y" data-unit=" nm" min="-30" max="30" step="0.5" value="4">
+        </div>
+        <div class="control">
+          <label><span>Start heading</span> <span class="val" id="th-val"></span></label>
+          <input type="range" id="th" data-key="th" data-unit=" deg" min="0" max="355" step="5" value="90">
+        </div>
+        <div class="control">
+          <label><span>Start altitude above the runway</span> <span class="val" id="h-val"></span></label>
+          <input type="range" id="h" data-key="h" data-unit=" ft" min="3000" max="45000" step="500" value="20000">
+        </div>
+        <div class="control">
+          <label><span>Runway heading</span> <span class="val" id="rw-val"></span></label>
+          <input type="range" id="rw" data-key="rw" data-unit=" deg" min="0" max="355" step="5" value="310">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The runway threshold is at the origin. The plot labeled pitch angle shows the flight path angle, with dashed lines at best glide and at the steepest allowed angle.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">E. M. Atkins, I. A. Portillo, and M. J. Strube, &ldquo;Emergency flight planning applied to total loss of thrust,&rdquo; <em>Journal of Aircraft</em>, vol. 43, no. 4, pp. 1205&ndash;1216, 2006. <a href="https://doi.org/10.2514/1.18816">doi:10.2514/1.18816</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/gliding-dubins.js?v=20261228a"></script>
+<script src="js/dubins3d-view.js?v=20261227r3"></script>
+<script src="js/gliding-dubins-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

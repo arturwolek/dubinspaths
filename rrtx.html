@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replanning with RRTX | Dubins Paths Explorer</title>
+<meta name="description" content="Anytime replanning with RRTX for a vehicle with a bounded turning radius among changing circular obstacles, with an interactive visualization and a reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/rrtx.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Replanning with RRTX | Dubins Paths Explorer">
+<meta property="og:description" content="Anytime replanning with RRTX for a vehicle with a bounded turning radius among changing circular obstacles, with an interactive visualization and a reference.">
+<meta property="og:url" content="https://dubinspaths.com/rrtx.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/rrtx.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A planning tree and path before and after a new obstacle blocks the path.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Replanning with RRTX | Dubins Paths Explorer">
+<meta name="twitter:description" content="Anytime replanning with RRTX for a vehicle with a bounded turning radius among changing circular obstacles, with an interactive visualization and a reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/rrtx.png">
+<meta name="twitter:image:alt" content="A planning tree and path before and after a new obstacle blocks the path.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/rrtx.html#webpage", "name": "Replanning among changing obstacles with RRT^X", "description": "Anytime replanning with RRTX for a vehicle with a bounded turning radius among changing circular obstacles, with an interactive visualization and a reference.", "url": "https://dubinspaths.com/rrtx.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/rrtx.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Replanning among changing obstacles with RRT^X", "item": "https://dubinspaths.com/rrtx.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Replanning among changing obstacles with \(\mathrm{RRT}^{\mathrm{X}}\)</h1>
+  <p class="lede">Paths with a bounded turning radius that are repaired as circular obstacles are added, moved, or removed.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Dubins paths connect the samples while the plan is repaired around changing obstacles.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car, i.e., a vehicle that moves forward at unit speed with minimum turning radius \(r\),</p>
+  <p>$$\begin{gathered} \dot{x} = \cos\theta, \quad \dot{y} = \sin\theta, \\ \dot{\theta} = u, \quad |u| \le 1/r \end{gathered}$$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the turn rate. The path must connect the start configuration to the goal configuration, remain in the square \(|x|, |y| \le 6\), and remain outside each circular obstacle. The obstacles may change while the path is being planned.</p>
+
+  <h2>2. Method</h2>
+  <p>\(\mathrm{RRT}^{\mathrm{X}}\) (Otte and Frazzoli, 2016) is a sampling-based planner that maintains a graph of configurations and a shortest-path tree rooted at the goal. Each edge is a directed path, which is taken here to be the shortest Dubins path between two configurations. A node \(v\) stores a cost-to-goal \(g(v)\) and a one-step lookahead cost, which is updated using</p>
+  <p>$$\mathrm{lmc}(v) = \min_{u \in N^{+}(v)} \left[ d_{\pi}(v, u) + \mathrm{lmc}(u) \right]$$</p>
+  <p>where \(N^{+}(v)\) is the set of out-neighbors of \(v\) that are reached by collision-free edges, and \(d_{\pi}(v, u)\) is the length of the edge from \(v\) to \(u\).</p>
+  <p>In each iteration, a configuration is sampled (with some bias toward the start configuration and the obstacles) and, if necessary, moved to within a distance \(\delta\) of the nearest node. The new node is then connected to the neighbors within the radius</p>
+  <p>$$r_n = \min\left\{ \gamma \left( \frac{\log (n+1)}{n+1} \right)^{1/3}, \; \delta \right\}$$</p>
+  <p>where \(n\) is the number of nodes, \(\gamma = 16\), and \(\delta = 3\). Distances between configurations are measured by Dubins length. If \(g(v) - \mathrm{lmc}(v) > \epsilon\), where \(\epsilon = 0.01\), then the neighbors of \(v\) are rewired, and the change in cost is propagated through a priority queue.</p>
+  <p>When an obstacle blocks an edge of the tree, the affected node and its descendants are detached from the tree and then reconnected through other neighbors. Blocked edges remain in the graph and are available again after the obstacle has moved away. Unlike Otte and Frazzoli (2016), who stop processing the priority queue at the robot key, the implementation on this page processes the whole queue. To reduce sampling detours, the extracted path checks direct start-to-goal connections, diverse tree entries, and two-hop bridges through existing tree nodes, then applies collision-free Dubins shortcutting and continuous refinement of interior waypoint poses while leaving the \(\mathrm{RRT}^{\mathrm{X}}\) graph unchanged. Global optimality across all obstacle homotopy classes is not guaranteed for finite sample counts.</p>
+  <figure class="method-fig"><img src="img/method/rrtx.svg" alt="A planning tree and path before and after a new obstacle blocks the path." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A new obstacle blocks the path. The affected part of the tree is detached and reconnected, and a new path is obtained from the existing nodes.</figcaption></figure>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Obstacles can be added or dragged, and a selected obstacle can be resized or removed. The orange curve is the current path and the blue curves are the tree. A new tree is built when the goal or the turning radius is changed.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="play-btn">Pause</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.3" max="2" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Selected obstacle radius</span> <span class="val" id="obs-radius-val"></span></label>
+          <input type="range" id="obs-radius" min="0.3" max="2.5" step="0.05" value="1">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add obstacle</button>
+          <button class="btn secondary" id="remove-btn">Remove selected</button>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-tree" checked> Show tree</label>
+        </div>
+        <div class="readout">
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div>samples: <span id="sample-out">0</span></div>
+          <div>nodes in the tree: <span id="node-out">1</span></div>
+          <div id="state-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://ottelab.com/html_stuff/code.html">RRTX by M. Otte</a> (MIT). Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Otte and E. Frazzoli, &ldquo;\(\mathrm{RRT}^{\mathrm{X}}\): Asymptotically optimal single-query sampling-based motion planning with quick replanning,&rdquo; <em>The International Journal of Robotics Research</em>, vol. 35, no. 7, pp. 797&ndash;822, 2016. <a href="https://doi.org/10.1177/0278364915594679">doi:10.1177/0278364915594679</a> (<a href="https://ottelab.com/html_stuff/pdf_files/Otte.Frazzoli.IJRR15.pdf">author copy</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="index.html">home</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/obstacles.js?v=20261226n"></script>
+<script src="js/rrtx.js?v=20261228b"></script>
+<script src="js/rrtx-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

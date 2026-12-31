@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decaying-speed Dubins (2D) | Dubins Paths Explorer</title>
+<meta name="description" content="Maximum terminal speed paths for a Dubins vehicle with a decaying speed, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/decaying-speed.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Decaying-speed Dubins (2D) | Dubins Paths Explorer">
+<meta property="og:description" content="Maximum terminal speed paths for a Dubins vehicle with a decaying speed, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/decaying-speed.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/decaying-speed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A turn-straight-turn path whose first turn is wide and whose last turn is tight.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Decaying-speed Dubins (2D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Maximum terminal speed paths for a Dubins vehicle with a decaying speed, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/decaying-speed.png">
+<meta name="twitter:image:alt" content="A turn-straight-turn path whose first turn is wide and whose last turn is tight.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/decaying-speed.html#webpage", "name": "Decaying-speed Dubins paths", "description": "Maximum terminal speed paths for a Dubins vehicle with a decaying speed, with an interactive visualization and references.", "url": "https://dubinspaths.com/decaying-speed.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/decaying-speed.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Decaying-speed Dubins paths", "item": "https://dubinspaths.com/decaying-speed.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Decaying-speed Dubins paths</h1>
+  <p class="lede">Paths that reach a goal position and heading with the largest speed, for a Dubins vehicle that slows down faster while turning.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a Dubins car whose speed decreases over time, faster when turning.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a planar vehicle with position \((x, y)\), heading \(\psi\), and speed \(v\) that evolve according to</p>
+  <p>$$\begin{gathered} dx/dt = v \cos\psi, \quad dy/dt = v \sin\psi, \\ d\psi/dt = u, \quad dv/dt = -(k + \delta|u|), \\ |u| \le u_{\max} \end{gathered}$$</p>
+  <p>where \(u\) is the turn-rate control, \(k \gt 0\) is the rate of speed decay in straight motion, and \(\delta \ge 0\) describes the additional decay caused by turning. The speed is monotonically decreasing, and the vehicle comes to rest when \(v = 0\). This model is referred to as the decaying-speed Dubins vehicle. One application is the approximation of gliding flight (e.g., to return to a runway after a loss of power).</p>
+  <p>The initial state is \((0, 0, 0)\) with speed \(v_0\), and the terminal position and heading are prescribed. The objective is to maximize the kinetic energy at the terminal time, which is equivalent to maximizing the terminal speed. When \(\delta = 0\) the problem reduces to a minimum-time problem.</p>
+
+  <h2>2. Method</h2>
+  <p>Pontryagin&rsquo;s minimum principle shows that the extremal controls are turns at the maximum rate (L or R) and straight segments (S). Along a maximum-rate turn the radius of curvature \(v/u_{\max}\) decreases with the speed, and the path is the involute of a circle with radius</p>
+  <p>$$a = (k + \delta\, u_{\max}) / u_{\max}^2$$</p>
+  <p>That is, the turns are spirals that tighten as the vehicle slows down. The paper conjectures that the optimal paths are of the form turn-straight-turn (LSL, LSR, RSL, RSR) or turn-turn-turn (LRL, RLR). This conjecture has not been proven.</p>
+  <figure class="method-fig"><img src="img/method/decaying-speed.svg" alt="A turn-straight-turn path whose first turn is wide and whose last turn is tight." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A turn-straight-turn path at the maximum turn rate. The dashed circles show that the turning radius at the end is smaller than at the start because the speed has decreased.</figcaption></figure>
+  <p>The changes in position, heading, and speed along each segment admit closed-form expressions. The solver determines the segment parameters by root-finding on the terminal conditions across the six three-segment candidates (and multi-segment bang-singular candidates when they achieve a higher terminal speed), with each turn angle bounded by \(4\pi\). For the three examples in Fig. 7 of Wolek et al. (2025), the best three-segment terminal speeds are 35.91, 24.87, and 7.07 LU/TU.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. The color along the selected path indicates the speed. Use the list to select a candidate path, and the check boxes to show or hide the candidates.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Default: initial turn radius \(1.2\), \(k/(u_{\max}v_0) = 0.02\), \(\delta/v_0 = 0.06\).</li>
+      <li>Paper examples: \(v_0 = 50\), \(u_{\max} = 1\), \(k = 1\), \(\delta = 3\), and goals \((0, -150, \pi)\), \((8, -25, 3\pi/4)\), and \((-600, 0, \pi/2)\), scaled by the initial turn radius on the canvas.</li>
+      <li>Each turn angle is at most \(4\pi\).</li>
+    </ul>
+    <div><strong>Source:</strong> Wolek et al. (2025): goals from Figs. 1 and 7, and the turn bound from Sec. V.C. The value \(\delta = 3\) gives the terminal speed of 24.87 reported for case (b) in Sec. V.D. The default start, goal, and turn radius were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="btn-row" style="margin-bottom:12px">
+      <button class="btn secondary" id="example-a">Paper example (a)</button>
+      <button class="btn secondary" id="example-b">Paper example (b)</button>
+      <button class="btn secondary" id="example-c">Paper example (c)</button>
+    </div>
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <div style="height:10px;margin-top:6px;background:linear-gradient(90deg, rgb(68,1,84), rgb(59,82,139), rgb(33,145,140), rgb(94,201,98), rgb(222,190,20))"></div>
+        <div class="hint" style="display:flex;justify-content:space-between"><span>\(v = 0\)</span><span>speed along the selected path</span><span>\(v = v_0\)</span></div>
+        <canvas id="speed-canvas" style="width:100%;height:220px;display:block"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span>Initial turn radius \(v_0/u_{\max}\)</span> <span class="val" id="radius-val">1.20</span></label>
+          <input type="range" id="radius" min="0.6" max="3" step="0.01" value="1.2">
+        </div>
+        <div class="control">
+          <label><span>Decay \(k / (u_{\max} v_0)\)</span> <span class="val" id="kbar-val">0.020</span></label>
+          <input type="range" id="kbar" min="0.005" max="0.08" step="0.001" value="0.02">
+        </div>
+        <div class="control">
+          <label><span>Turn penalty \(\delta / v_0\)</span> <span class="val" id="dbar-val">0.060</span></label>
+          <input type="range" id="dbar" min="0" max="0.15" step="0.001" value="0.06">
+        </div>
+        <div class="readout">
+          <div>path type: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">terminal speed \(v/v_0\): <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div id="cand-list" style="display:flex;flex-direction:column;gap:4px"></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="all-on">Show all</button>
+          <button class="btn secondary" id="only-best">Only the best</button>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-ref" checked> Show constant-radius Dubins path (dashed)</span></label>
+          <span class="hint" id="ref-out">&ndash;</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The dashed path is the shortest Dubins path with radius \(v_0/u_{\max}\), followed with turn rate \(v/(v_0/u_{\max})\). The dotted remainder cannot be traveled because the speed reaches zero.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Wolek, D. Casbeer, I. E. Weintraub, and A. Von Moll, &ldquo;Maximum kinetic energy paths for a decaying-speed Dubins vehicle,&rdquo; <em>AIAA SciTech Forum</em>, 2025. <a href="https://doi.org/10.2514/6.2025-1351">doi:10.2514/6.2025-1351</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/decaying-speed.js?v=20261226v"></script>
+<script src="js/decaying-speed-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

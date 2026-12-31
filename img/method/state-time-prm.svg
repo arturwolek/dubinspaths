@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Arial, Helvetica, sans-serif">
+<rect width="640" height="360" fill="#faf8f2"/>
+
+<!-- Left panel: Workspace (x, y) -->
+<text x="165" y="28" font-size="16" font-weight="bold" text-anchor="middle" fill="#1c1c1c">Workspace (x, y)</text>
+<rect x="18" y="40" width="294" height="296" rx="4" fill="#f5f2ea" stroke="#c9c3b5" stroke-width="1.5"/>
+
+<!-- Moving obstacle 1: earlier (dashed) -> later (solid) -->
+<circle cx="132" cy="112" r="22" fill="#0b5394" fill-opacity="0.12" stroke="#0b5394" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="132" cy="218" r="22" fill="#0b5394" fill-opacity="0.30" stroke="#0b5394" stroke-width="2"/>
+<path d="M 132,138 L 132,188" fill="none" stroke="#0b5394" stroke-width="1.8" stroke-dasharray="4 3"/>
+<polygon points="132,194 127.5,184 136.5,184" fill="#0b5394"/>
+
+<!-- Moving obstacle 2: earlier (dashed) -> later (solid) -->
+<circle cx="212" cy="262" r="20" fill="#0b5394" fill-opacity="0.12" stroke="#0b5394" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="212" cy="158" r="20" fill="#0b5394" fill-opacity="0.30" stroke="#0b5394" stroke-width="2"/>
+<path d="M 212,238 L 212,186" fill="none" stroke="#0b5394" stroke-width="1.8" stroke-dasharray="4 3"/>
+<polygon points="212,180 207.5,190 216.5,190" fill="#0b5394"/>
+
+<!-- State-time tree branches in workspace -->
+<g fill="none" stroke="#0b5394" stroke-width="1.4" stroke-opacity="0.45">
+  <path d="M 56,196 Q 82,170 100,148"/>
+  <path d="M 56,196 Q 82,226 106,254"/>
+  <path d="M 100,148 Q 134,144 164,132"/>
+  <path d="M 100,148 Q 128,168 158,176"/>
+  <path d="M 106,254 Q 144,274 176,254"/>
+  <path d="M 106,254 Q 146,246 172,220"/>
+  <path d="M 164,132 Q 192,108 232,116"/>
+  <path d="M 158,176 Q 178,196 204,204"/>
+  <path d="M 172,220 Q 214,218 248,198"/>
+  <path d="M 232,116 Q 258,128 272,150"/>
+</g>
+<g fill="#0b5394" fill-opacity="0.65">
+  <circle cx="100" cy="148" r="3"/>
+  <circle cx="106" cy="254" r="3"/>
+  <circle cx="164" cy="132" r="3"/>
+  <circle cx="158" cy="176" r="3"/>
+  <circle cx="176" cy="254" r="3"/>
+  <circle cx="172" cy="220" r="3"/>
+  <circle cx="232" cy="116" r="3"/>
+  <circle cx="248" cy="198" r="3"/>
+</g>
+
+<!-- Endgame region around goal -->
+<circle cx="272" cy="168" r="24" fill="#2e6b30" fill-opacity="0.12" stroke="#2e6b30" stroke-width="1.8" stroke-dasharray="5 3"/>
+
+<!-- Solution path -->
+<path d="M 56,196 C 84,184 96,158 128,154 C 158,150 162,188 188,202 C 216,216 244,196 272,168" fill="none" stroke="#a4450f" stroke-width="3.6" stroke-linecap="round"/>
+
+<!-- Start car -->
+<g transform="translate(56,196) rotate(-18)">
+  <rect x="-13" y="-8" width="26" height="16" rx="2" fill="#d96b27" stroke="#1c1c1c" stroke-width="1.8"/>
+  <polygon points="11,0 3,-4.5 3,4.5" fill="#1c1c1c"/>
+</g>
+
+<!-- Goal car -->
+<g transform="translate(272,168) rotate(-25)">
+  <rect x="-13" y="-8" width="26" height="16" rx="2" fill="#faf8f2" stroke="#a4450f" stroke-width="1.8" stroke-dasharray="4 2"/>
+  <polygon points="11,0 3,-4.5 3,4.5" fill="#a4450f"/>
+</g>
+
+<text x="56" y="226" font-size="13" text-anchor="middle" fill="#1c1c1c" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">start</text>
+<text x="272" y="136" font-size="13" text-anchor="middle" fill="#a4450f" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">goal</text>
+<text x="266" y="210" font-size="12" text-anchor="middle" fill="#2e6b30" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">endgame</text>
+<text x="132" y="78" font-size="12" text-anchor="middle" fill="#0b5394" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">moving obstacles</text>
+<text x="92" y="286" font-size="12" text-anchor="middle" fill="#0b5394" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">sampled tree</text>
+
+<!-- Right panel: State-time projection (x, t) -->
+<text x="479" y="28" font-size="16" font-weight="bold" text-anchor="middle" fill="#1c1c1c">State-time slice (x, t)</text>
+<rect x="332" y="40" width="290" height="296" rx="4" fill="#f5f2ea" stroke="#c9c3b5" stroke-width="1.5"/>
+
+<!-- Two moving-obstacle spacetime tubes leaving a clear free gap around (486, 188) -->
+<polygon points="416,66 452,66 492,162 456,162" fill="#0b5394" fill-opacity="0.22" stroke="#0b5394" stroke-width="1.6"/>
+<polygon points="480,218 516,218 552,306 516,306" fill="#0b5394" fill-opacity="0.22" stroke="#0b5394" stroke-width="1.6"/>
+
+<!-- Axes -->
+<path d="M 358,306 L 602,306" fill="none" stroke="#444" stroke-width="1.8"/>
+<polygon points="608,306 598,301.5 598,310.5" fill="#444"/>
+<path d="M 358,306 L 358,64" fill="none" stroke="#444" stroke-width="1.8"/>
+<polygon points="358,58 353.5,68 362.5,68" fill="#444"/>
+
+<!-- Goal x vertical line + endgame interval -->
+<path d="M 580,306 L 580,68" fill="none" stroke="#2e6b30" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="572" y="84" width="16" height="44" rx="4" fill="#2e6b30" fill-opacity="0.22" stroke="#2e6b30" stroke-width="1.6"/>
+
+<!-- Monotone-in-time tree edges strictly in collision-free spacetime -->
+<g fill="none" stroke="#0b5394" stroke-width="1.5" stroke-opacity="0.55">
+  <path d="M 374,306 Q 382,276 392,248"/>
+  <path d="M 374,306 Q 402,282 426,260"/>
+  <path d="M 392,248 Q 396,212 406,180"/>
+  <path d="M 392,248 Q 418,224 446,204"/>
+  <path d="M 406,180 Q 404,144 412,112"/>
+  <path d="M 426,260 Q 446,240 462,222"/>
+  <path d="M 446,204 Q 472,190 500,178"/>
+  <path d="M 500,178 Q 524,158 544,136"/>
+  <path d="M 500,178 Q 536,166 566,154"/>
+  <path d="M 544,136 Q 558,112 564,88"/>
+</g>
+<g fill="#0b5394" fill-opacity="0.72">
+  <circle cx="392" cy="248" r="3"/>
+  <circle cx="426" cy="260" r="3"/>
+  <circle cx="406" cy="180" r="3"/>
+  <circle cx="446" cy="204" r="3"/>
+  <circle cx="412" cy="112" r="3"/>
+  <circle cx="462" cy="222" r="3"/>
+  <circle cx="500" cy="178" r="3"/>
+  <circle cx="544" cy="136" r="3"/>
+  <circle cx="566" cy="154" r="3"/>
+</g>
+
+<!-- Solution trajectory rising monotonically in time cleanly through the free gap -->
+<path d="M 374,306 C 388,266 410,226 446,204 C 478,184 514,166 544,136 C 558,122 570,114 580,106" fill="none" stroke="#a4450f" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="374" cy="306" r="4.5" fill="#d96b27" stroke="#1c1c1c" stroke-width="1.5"/>
+<circle cx="580" cy="106" r="4.5" fill="#faf8f2" stroke="#a4450f" stroke-width="2"/>
+
+<text x="348" y="64" font-size="13" font-style="italic" text-anchor="end" fill="#444">t</text>
+<text x="610" y="324" font-size="13" font-style="italic" text-anchor="end" fill="#444">x</text>
+<text x="378" y="324" font-size="12" text-anchor="middle" fill="#1c1c1c">t = 0</text>
+<text x="580" y="324" font-size="12" text-anchor="middle" fill="#2e6b30">goal</text>
+<text x="454" y="108" font-size="11.5" text-anchor="middle" fill="#0b5394" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">obstacle</text>
+<text x="518" y="276" font-size="11.5" text-anchor="middle" fill="#0b5394" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">obstacle</text>
+<text x="498" y="206" font-size="11.5" text-anchor="middle" fill="#2e6b30" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">free gap</text>
+<text x="540" y="122" font-size="12" text-anchor="middle" fill="#a4450f" stroke="#f5f2ea" stroke-width="4" paint-order="stroke">solution</text>
+</svg>

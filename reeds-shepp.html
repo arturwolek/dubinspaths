@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reeds-Shepp car (2D) | Dubins Paths Explorer</title>
+<meta name="description" content="Interactive Reeds-Shepp path planner for a car driving forward and in reverse with a bounded turning radius, including free final heading and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script defer src="js/embed.js?v=20261226x"></script>
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/reeds-shepp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reeds-Shepp car (2D) | Dubins Paths Explorer">
+<meta property="og:description" content="Interactive Reeds-Shepp path planner for a car driving forward and in reverse with a bounded turning radius, including free final heading and references.">
+<meta property="og:url" content="https://dubinspaths.com/reeds-shepp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/reeds-shepp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A three-point turn with forward and reverse arcs joined at two cusps.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reeds-Shepp car (2D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Interactive Reeds-Shepp path planner for a car driving forward and in reverse with a bounded turning radius, including free final heading and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/reeds-shepp.png">
+<meta name="twitter:image:alt" content="A three-point turn with forward and reverse arcs joined at two cusps.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/reeds-shepp.html#webpage", "name": "Reeds\u2013Shepp paths", "description": "Interactive Reeds-Shepp path planner for a car driving forward and in reverse with a bounded turning radius, including free final heading and references.", "url": "https://dubinspaths.com/reeds-shepp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/reeds-shepp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Reeds\u2013Shepp paths", "item": "https://dubinspaths.com/reeds-shepp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Reeds&ndash;Shepp paths</h1>
+  <p class="lede">Shortest paths for a car with a minimum turning radius that can drive forward and in reverse.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins car with reverse motion allowed.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a car with unit speed that can drive forward and in reverse. The kinematics are</p>
+  <p>$$\begin{gathered} dx/dt = v \cos\theta, \quad dy/dt = v \sin\theta, \quad d\theta/dt = u, \\ v \in \{-1, +1\}, \quad |u| \le 1/r \end{gathered}$$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, \(v\) is the direction of motion, \(u\) is the turn rate, and \(r\) is the minimum turning radius. The problem is to find a shortest path between two poses \((x_0, y_0, \theta_0)\) and \((x_f, y_f, \theta_f)\), or, when the final heading is free, from an initial pose to a goal position \((x_f, y_f)\).</p>
+
+  <h2>2. Method</h2>
+  <p>Reeds and Shepp showed that a shortest path between two poses lies in a finite set of 48 words formed from circular arcs of radius \(r\) (L or R) and straight segments (S), with at most two reversals (cusps). Here the eight base formulas are combined with three symmetries (reversing motion, reflecting left and right turns, and reversing segment order), integrated from the start to verify the goal, and sorted by length. In the word labels, \(+\) denotes forward motion and \(-\) denotes reverse motion.</p>
+  <p>When the final heading \(\theta_f\) is free (underspecified), Ibrahim, Decr&eacute;, and Swevers (2025) map the goal into the first quadrant \((X, Y)\) of the start frame (\(X, Y \ge 0\)) by symmetry and partition it into three regions using the near turning circle of radius \(r\) at \((0, r)\) and the circle of radius \(\sqrt{5}\,r\) at \((0, -r)\): region \(R_1\) (outside the near circle with \(X \ge r\) or \(Y \le r\)) uses a turn and a straight line (\(\mathrm{L}^+\mathrm{S}^+\)); region \(R_2\) (outside the \(\sqrt{5}\,r\) circle with \(X &lt; r\) and \(Y &gt; r\)) uses a reverse turn, a \(\pi/2\) forward turn, and a straight line (\(\mathrm{R}^-\mathrm{L}^+_{\pi/2}\mathrm{S}^+\)); and region \(R_3\) (inside both circles) uses two opposite turns joined at a cusp (\(\mathrm{R}^-\mathrm{L}^+\)). Each region yields the optimal arrival heading \(\theta_f^*\) and path in closed form in \(O(1)\) time.</p>
+  <figure class="method-fig"><img src="img/method/reeds-shepp.svg" alt="A three-point turn with forward and reverse arcs joined at two cusps." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A shortest path that turns the car around. The dashed circles have the minimum turning radius, and the direction of motion changes at each cusp.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Select <strong>Free final heading</strong> to leave the goal orientation unspecified; the goal heading handle is hidden and the goal marker points along the computed optimal arrival heading. Reverse segments of a path are drawn dashed.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Turning radius <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="3" step="0.01" value="1.2">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;align-items:flex-start;gap:6px;"><input type="checkbox" id="free-heading" style="margin-top:5px;flex:none;"> <span>Free final heading (Ibrahim et al., 2025)</span></label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;align-items:flex-start;gap:6px;"><input type="checkbox" id="show-all" style="margin-top:5px;flex:none;"> <span>Show all candidates</span></label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;align-items:flex-start;gap:6px;"><input type="checkbox" id="show-dubins" checked style="margin-top:5px;flex:none;"> <span>Show forward-only Dubins path (gray)</span></label>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="head-row" hidden>final heading: <span id="head-out">&ndash;</span></div>
+          <div id="region-row" hidden>region: <span id="region-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. Candidate lengths are listed in increasing order.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Fixed heading adapted from <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/ReedsSheppStateSpace.cpp">OMPL</a> (BSD 3-Clause). Free heading: <a href="https://github.com/IbrahimSquared/underspecified-RS-planner">underspecified-RS-planner</a>, <a href="https://github.com/IbrahimSquared/accelerated-RS-planner">accelerated-RS-planner</a> (Apache-2.0).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">I. Ibrahim, W. Decr&eacute;, and J. Swevers, &ldquo;Accelerated Reeds&ndash;Shepp and underspecified Reeds&ndash;Shepp algorithms for mobile robot path planning,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 41, pp. 2691&ndash;2708, 2025. <a href="https://doi.org/10.1109/TRO.2025.3554406">doi:10.1109/TRO.2025.3554406</a> (<a href="https://arxiv.org/abs/2504.05921">arXiv:2504.05921</a>)</div>
+    <div class="meta">Authors&rsquo; code: <a href="https://github.com/IbrahimSquared/underspecified-RS-planner">underspecified-RS-planner</a> and <a href="https://github.com/IbrahimSquared/accelerated-RS-planner">accelerated-RS-planner</a> (C++, Apache-2.0)</div></li>
+    <li><div class="cite">J. A. Reeds and L. A. Shepp, &ldquo;Optimal paths for a car that goes both forwards and backwards,&rdquo; <em>Pacific Journal of Mathematics</em>, vol. 145, no. 2, pp. 367&ndash;393, 1990. <a href="https://doi.org/10.2140/pjm.1990.145.367">doi:10.2140/pjm.1990.145.367</a></div>
+    <div class="meta">Code: <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/ReedsSheppStateSpace.cpp">OMPL ReedsSheppStateSpace</a> (C++, BSD 3-Clause)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/free-heading.js?v=20261226q"></script>
+<script src="js/reeds-shepp.js?v=20261227a3"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/reeds-shepp-app.js?v=20261227a3"></script>
+<script src="js/reachable-sets.js?v=20261225a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic routing for a Dubins vehicle | Dubins Paths Explorer</title>
+<meta name="description" content="Dynamic routing for a Dubins vehicle serving targets arriving over time using the Bead-Tiling Policy, with multi-vehicle mode, interactive demo, and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dynamic-routing.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dynamic routing for a Dubins vehicle | Dubins Paths Explorer">
+<meta property="og:description" content="Dynamic routing for a Dubins vehicle serving targets arriving over time using the Bead-Tiling Policy, with multi-vehicle mode, interactive demo, and references.">
+<meta property="og:url" content="https://dubinspaths.com/dynamic-routing.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dynamic-routing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rectangular region tiled with lens-shaped beads, with a Dubins vehicle sweeping back and forth to serve at most one waiting target per bead.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dynamic routing for a Dubins vehicle | Dubins Paths Explorer">
+<meta name="twitter:description" content="Dynamic routing for a Dubins vehicle serving targets arriving over time using the Bead-Tiling Policy, with multi-vehicle mode, interactive demo, and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dynamic-routing.png">
+<meta name="twitter:image:alt" content="A rectangular region tiled with lens-shaped beads, with a Dubins vehicle sweeping back and forth to serve at most one waiting target per bead.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dynamic-routing.html#webpage", "name": "Dynamic routing for a Dubins vehicle", "description": "Dynamic routing for a Dubins vehicle serving targets arriving over time using the Bead-Tiling Policy, with multi-vehicle mode, interactive demo, and references.", "url": "https://dubinspaths.com/dynamic-routing.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dynamic-routing.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dynamic routing for a Dubins vehicle", "item": "https://dubinspaths.com/dynamic-routing.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dynamic routing for a Dubins vehicle</h1>
+  <p class="lede">Online service policies for a Dubins vehicle visiting target requests that arrive randomly over time in a bounded planar region.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car serves targets that appear over time.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins vehicle with unit forward speed and minimum turning radius \(\rho\) operating in a rectangular service region \(\mathcal{Q}\) of width \(W\) and height \(H\):</p>
+  <p>$$\begin{gathered} \dot{x} = \cos\theta, \quad \dot{y} = \sin\theta, \\ \dot{\theta} = u, \quad |u| \le \frac{1}{\rho}. \end{gathered}$$</p>
+  <p>Unlike the static <a href="dubins-tsp.html">Dubins traveling salesman problem</a>, target requests arrive dynamically over time according to a temporal Poisson process of intensity \(\lambda > 0\), with each target location drawn independently and uniformly from \(\mathcal{Q}\). A request is served when the vehicle passes through its location (with free arrival heading). In the Dynamic Traveling Repairperson Problem (DTRP) studied by Savla, Frazzoli, and Bullo, a routing policy is stabilizing if the expected number of waiting targets remains bounded, and its performance is measured by the steady-state expected system time \(\overline{T}\) from a target&rsquo;s arrival to its service.</p>
+
+  <h2>2. Method</h2>
+  <p>For a single Dubins vehicle in heavy load (\(\lambda \to \infty\)), Savla, Frazzoli, and Bullo (2008) show that the optimal expected system time scales as \(\overline{T}^* = \Theta(\lambda^2)\) (versus \(\Theta(\lambda)\) for a holonomic vehicle), with the lower bound</p>
+  <p>$$ \liminf_{\lambda \to \infty} \frac{\overline{T}^*}{\lambda^2} \ge \frac{81}{64}\,\rho W H. $$</p>
+  <p>Their <strong>Bead-Tiling Policy</strong> partitions \(\mathcal{Q}\) into congruent lens-shaped <em>beads</em> \(B_\rho(\ell)\) of length \(\ell = \min\{C_{\mathrm{BTA}}/\lambda,\, 4\rho\}\) and thickness \(w(\ell) = 4\rho\big(1 - \sqrt{1 - \ell^2/(16\rho^2)}\big)\), where \(C_{\mathrm{BTA}} = \frac{7 - \sqrt{17}}{4}\big(1 + \frac{7}{3}\pi\frac{\rho}{W}\big)^{-1}\). Sweeping row by row and serving at most one waiting target (the earliest arrival) per bead on each pass yields the heavy-load upper bound \(\limsup_{\lambda \to \infty} \overline{T}/\lambda^2 \le 71\,\rho W H\big(1 + \frac{7}{3}\pi\frac{\rho}{W}\big)^3\). <strong>First-come, first-served (FCFS)</strong> and <strong>Greedy nearest neighbor</strong> policies using shortest free-heading Dubins paths are also simulated.</p>
+  <figure class="method-fig"><img src="img/method/dynamic-routing.svg" alt="A rectangular region tiled with lens-shaped beads, with a Dubins vehicle sweeping back and forth to serve at most one waiting target per bead." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The Bead-Tiling Policy partitions the service region into congruent beads and sweeps row by row, serving at most one waiting target in each bead per pass.</figcaption></figure>
+  <p>Enright, Savla, Frazzoli, and Bullo (2009) extend this formulation to \(m\) identical Dubins vehicles. In heavy load (\(\lambda/m \to \infty\)), the lower bound scales inversely with \(m^3\), giving \(\overline{T}^* \gtrsim \frac{81}{64}\,\rho WH\,\lambda^2 / m^3\), and their \(m\)-vehicle bead-tiling (\(m\mathrm{BT}\)) policy divides \(\mathcal{Q}\) parallel to the bead rows into \(m\) equal-area horizontal strips, each served by one vehicle at local rate \(\lambda/m\). In light load, they analyze territorial median-circling and coordinated strip-loitering policies.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Press <strong>Animate</strong> or drag the time slider to observe target requests arriving (blue dots) and being served (green rings) under each policy. Switch between the Bead-Tiling Policy, First-come, first-served (FCFS), and Greedy nearest neighbor to compare queue growth and mean waiting time on the same Poisson arrival stream. Selecting <strong>Multiple vehicles (Enright et al., 2009)</strong> partitions the region into \(m \in \{2, 3, 4\}\) horizontal strips on the same arrival stream, color-codes each vehicle and its assigned targets, and compares the fleet mean waiting time against the single-vehicle baseline.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="policy"><span>Service policy</span></label>
+          <select id="policy">
+            <option value="bta" selected>Bead-Tiling Policy</option>
+            <option value="fcfs">First-come, first-served (FCFS)</option>
+            <option value="nn">Greedy nearest neighbor</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Simulation time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-slider" min="0" max="80" step="0.2" value="30">
+        </div>
+        <div class="control">
+          <label><span>Arrival rate \(\lambda\)</span> <span class="val" id="lambda-val"></span></label>
+          <input type="range" id="lambda" min="0.1" max="0.8" step="0.05" value="0.35">
+        </div>
+        <div class="control">
+          <label><span>Min turning radius \(\rho\)</span> <span class="val" id="rho-val"></span></label>
+          <input type="range" id="rho" min="0.4" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="control">
+          <label for="seed"><span>Arrival stream seed</span></label>
+          <select id="seed">
+            <option value="17">Seed 17</option>
+            <option value="42" selected>Seed 42</option>
+            <option value="99">Seed 99</option>
+          </select>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-beads" checked> <span>Show bead tiling</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="multi-mode"> <span>Multiple vehicles (Enright et al., 2009)</span></label>
+        </div>
+        <div id="multi-controls" hidden>
+          <div class="control">
+            <label><span>Vehicles \(m\)</span> <span class="val" id="vehicles-val">2</span></label>
+            <input type="range" id="vehicles" min="2" max="4" step="1" value="2">
+          </div>
+        </div>
+        <div class="readout">
+          <div class="len">mean wait (to \(t\)): <span id="wait-out">&ndash;</span></div>
+          <div>status at \(t\): <span id="served-out">&ndash;</span></div>
+          <div>full-run mean wait: <span id="total-wait-out">&ndash;</span></div>
+          <div id="baseline-row" hidden>1-vehicle mean wait: <span id="baseline-out">&ndash;</span></div>
+          <div>bead tiling: <span id="bead-out">&ndash;</span></div>
+          <div>heavy-load lower bound: <span id="lb-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn">Animate</button>
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Service region \(W \times H\)</td><td>\(10 \times 8\)</td><td>chosen for this page</td></tr>
+    <tr><td>Bead thickness \(w(\ell)\)</td><td>\(4\rho\big(1 - \sqrt{1 - \ell^2/(16\rho^2)}\big)\)</td><td>Savla, Frazzoli, and Bullo</td></tr>
+    <tr><td>Optimal bead length \(\ell\)</td><td>\(\min\{C_{\mathrm{BTA}}/\lambda,\, 4\rho\}\)</td><td>Savla, Frazzoli, and Bullo</td></tr>
+    <tr><td>Heavy-load lower bound</td><td>\(\frac{81}{64}\,\rho W H \lambda^2\)</td><td>Savla, Frazzoli, and Bullo</td></tr>
+    <tr><td>Multi-vehicle heavy-load lower bound</td><td>\(\frac{81}{64}\,\rho W H \lambda^2 / m^3\)</td><td>Enright, Savla, Frazzoli, and Bullo</td></tr>
+    <tr><td>Arrival rate \(\lambda\), radius \(\rho\), horizon</td><td>\(0.35\), \(1.0\), \(80\,\mathrm{s}\) by default</td><td>chosen for this page</td></tr>
+  </table>
+
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. J. Enright, K. Savla, E. Frazzoli, and F. Bullo, &ldquo;Stochastic and Dynamic Routing Problems for Multiple Uninhabited Aerial Vehicles,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 32, no. 4, pp. 1152&ndash;1166, July&ndash;August 2009. <a href="https://doi.org/10.2514/1.41616" target="_blank" rel="noopener">doi:10.2514/1.41616</a></div></li>
+    <li><div class="cite">K. Savla, E. Frazzoli, and F. Bullo, &ldquo;Traveling Salesperson Problems for the Dubins Vehicle,&rdquo; <em>IEEE Transactions on Automatic Control</em>, vol. 53, no. 6, pp. 1378&ndash;1391, July 2008. <a href="https://doi.org/10.1109/TAC.2008.925814" target="_blank" rel="noopener">doi:10.1109/TAC.2008.925814</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dynamic-routing.js?v=20261228r2"></script>
+<script src="js/dynamic-routing-app.js?v=20261229v"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

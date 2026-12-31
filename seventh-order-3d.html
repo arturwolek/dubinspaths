@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D paths with continuous bounded curvature and pitch via 7th-order curves | Dubins Paths Explorer</title>
+<meta name="description" content="Three-dimensional paths with continuous bounded spatial curvature and pitch angle using G3-continuous seventh-order parametric curves, with an interactive 3D visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/seventh-order-3d.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D paths with continuous bounded curvature and pitch via 7th-order curves | Dubins Paths Explorer">
+<meta property="og:description" content="Three-dimensional paths with continuous bounded spatial curvature and pitch angle using G3-continuous seventh-order parametric curves, with an interactive 3D visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/seventh-order-3d.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/seventh-order-3d.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D G3-continuous seventh-order Bezier path satisfying bounded spatial curvature and pitch angle limits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D paths with continuous bounded curvature and pitch via 7th-order curves | Dubins Paths Explorer">
+<meta name="twitter:description" content="Three-dimensional paths with continuous bounded spatial curvature and pitch angle using G3-continuous seventh-order parametric curves, with an interactive 3D visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/seventh-order-3d.png">
+<meta name="twitter:image:alt" content="3D G3-continuous seventh-order Bezier path satisfying bounded spatial curvature and pitch angle limits">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/seventh-order-3d.html#webpage", "name": "3D paths with continuous bounded curvature and pitch via 7th-order curves", "description": "Three-dimensional paths with continuous bounded spatial curvature and pitch angle using G3-continuous seventh-order parametric curves, with an interactive 3D visualization and references.", "url": "https://dubinspaths.com/seventh-order-3d.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/seventh-order-3d.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "3D paths with continuous bounded curvature and pitch via 7th-order curves", "item": "https://dubinspaths.com/seventh-order-3d.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>3D paths with continuous bounded curvature and pitch via 7th-order curves</h1>
+  <p class="lede">Smooth three-dimensional parametric polynomial trajectories that interpolate prescribed start and goal poses with exact \(G^3\) continuity, bounded spatial curvature, and bounded flight-path pitch angle.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a smooth alternative to three-dimensional Dubins paths that avoids their jumps in curvature.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a fixed-wing aerial vehicle or underwater vehicle navigating in \(\mathbb{R}^3\) between an initial pose \(\mathbf{q}_i = (x_i, y_i, z_i, \psi_i, \gamma_i)\) and a final pose \(\mathbf{q}_f = (x_f, y_f, z_f, \psi_f, \gamma_f)\), where \(\mathbf{p} = (x, y, z)^T\) is the position, \(\psi\) is the heading angle in the horizontal plane, and \(\gamma\) is the flight-path pitch (climb or dive) angle (Alves Neto, Macharet, and Campos, 2015). The unit tangent direction at any pose is</p>
+  <p>$$ \mathbf{t}(\psi, \gamma) = \begin{pmatrix} \cos\gamma \cos\psi \\ \cos\gamma \sin\psi \\ \sin\gamma \end{pmatrix}. $$</p>
+  <p>Representing a trajectory segment by a smooth parametric curve \(\mathbf{r}(u) : [0, 1] \to \mathbb{R}^3\) with parametric speed \(\sigma(u) = \|\mathbf{r}'(u)\| \gt 0\), the spatial curvature \(\kappa(u)\) and flight-path pitch angle \(\gamma(u)\) are</p>
+  <p>$$ \kappa(u) = \frac{\|\mathbf{r}'(u) \times \mathbf{r}''(u)\|}{\|\mathbf{r}'(u)\|^3}, \qquad \gamma(u) = \arcsin\!\left(\frac{z'(u)}{\|\mathbf{r}'(u)\|}\right) = \arctan\!\left(\frac{z'(u)}{\sqrt{x'(u)^2 + y'(u)^2}}\right). $$</p>
+  <p>A path \(\mathbf{r}(u)\) is kinematically feasible if its curvature and pitch angle remain jointly bounded everywhere along the curve:</p>
+  <p>$$ \kappa(u) \le \kappa_{\max} = \frac{1}{R_{\min}}, \qquad \gamma_{\min} \le \gamma(u) \le \gamma_{\max}, \qquad \forall\, u \in [0, 1], $$</p>
+  <p>where \(R_{\min}\) is the minimum three-dimensional turning radius. While piecewise-circular <a href="dubins-3d-curvature.html">3D Dubins paths</a> exhibit step changes in curvature at arc junctions, a degree-7 parametric curve provides smooth, continuous lateral acceleration, curvature derivative \(\dot{\kappa}(s)\), and torsion \(\tau(s)\) throughout the maneuver.</p>
+
+  <h2>2. Method</h2>
+  <p>Alves Neto, Macharet, and Campos (2015) formulate the three-dimensional trajectory as a seventh-order B&eacute;zier curve (equivalently a degree-7 parametric polynomial in monomial form),</p>
+  <p>$$ \mathbf{r}(u) = \sum_{k=0}^{7} \binom{7}{k}(1 - u)^{7-k} u^k\,\mathbf{b}_k = \sum_{k=0}^{7} \mathbf{c}_k u^k, \qquad u \in [0, 1]. $$</p>
+  <p>In their method, the eight control points are placed by a quaternion construction adapted from spatial Pythagorean-hodograph interpolation (Farouki, al-Kandari, and Sakkalis, 2002), with endpoint gains chosen to fix \(\kappa(0) = \kappa(1) = 1/R_{\min}\) and the remaining angles and gains optimized so that the curvature and pitch limits hold while the pitch profile stays close to its limit. <strong>That construction is not reproduced here;</strong> instead, the same boundary-value problem is solved on this page with a seventh-order Hermite curve in the \(\eta^3\)-spline form of Piazzi, Lo Bianco, and Romano (2007), carried to three dimensions, and its path lengths should not be compared with the tables of the 2015 paper as a reproduction.</p>
+  <p>In this 3D \(\eta^3\)-spline formulation, the monomial coefficients \(\mathbf{c}_0, \dots, \mathbf{c}_7\) (and equivalently the B&eacute;zier control points \(\mathbf{b}_0, \dots, \mathbf{b}_7\)) are uniquely determined in closed form by an \(8 \times 8\) Hermite matrix from the endpoint positions \(\mathbf{p}_0, \mathbf{p}_1\) and the first three parametric derivatives \(\mathbf{r}'(0), \mathbf{r}'(1), \mathbf{r}''(0), \mathbf{r}''(1), \mathbf{r}'''(0), \mathbf{r}'''(1)\). Parameterizing the endpoint derivatives by six scalar shaping variables \(\boldsymbol{\eta} = (\eta_1, \eta_2, \eta_3, \eta_4, \eta_5, \eta_6)\) with \(\eta_1, \eta_2 \gt 0\) yields</p>
+  <p>$$ \begin{aligned} \mathbf{r}'(0) &= \eta_1\,\mathbf{t}_0, & \mathbf{r}'(1) &= \eta_2\,\mathbf{t}_1, \\ \mathbf{r}''(0) &= \eta_3\,\mathbf{t}_0 + \eta_1^2\,\mathbf{k}_0, & \mathbf{r}''(1) &= \eta_4\,\mathbf{t}_1 + \eta_2^2\,\mathbf{k}_1, \\ \mathbf{r}'''(0) &= (\eta_5 - \eta_1^3 \|\mathbf{k}_0\|^2)\,\mathbf{t}_0 + 3\eta_1\eta_3\,\mathbf{k}_0 + \eta_1^3\,\mathbf{j}_0, & \mathbf{r}'''(1) &= (\eta_6 - \eta_2^3 \|\mathbf{k}_1\|^2)\,\mathbf{t}_1 + 3\eta_2\eta_4\,\mathbf{k}_1 + \eta_2^3\,\mathbf{j}_1, \end{aligned} $$</p>
+  <p>where \(\mathbf{k}_0, \mathbf{k}_1\) are prescribed endpoint curvature vectors orthogonal to \(\mathbf{t}_0, \mathbf{t}_1\), and \(\mathbf{j}_0, \mathbf{j}_1\) are endpoint curvature-rate vectors orthogonal to \(\mathbf{t}_0, \mathbf{t}_1\). Setting \(\mathbf{k}_0 = \mathbf{k}_1 = \mathbf{0}\) sets zero boundary curvature \(\kappa(0) = \kappa(1) = 0\), while sharing \((\mathbf{p}_m, \mathbf{t}_m, \mathbf{k}_m, \mathbf{j}_m)\) between consecutive segments maintains \(G^3\) continuity across every waypoint join (continuous position, unit tangent, curvature \(\kappa\), curvature derivative \(\dot{\kappa}\), and torsion \(\tau\)). The free shaping parameters are chosen by penalized Nelder&ndash;Mead simplex search followed by Hooke&ndash;Jeeves polish to reduce arc length plus bending energy,</p>
+  <p>$$ \min_{\boldsymbol{\eta}} \; \int_{0}^{1} \left(1 + w_b\,\kappa(u)^2\right)\|\mathbf{r}'(u)\|\,du \qquad \text{subject to} \quad \max_{u \in [0, 1]} \kappa(u) \le \frac{1}{R_{\min}}, \quad |\gamma(u)| \le \gamma_{\max}. $$</p>
+  <figure class="method-fig"><img src="img/method/seventh-order-3d.svg" alt="Left: a 3D seventh-order G3 curve colored by spatial curvature between start and goal tangent arrows, with its eight Bezier control points and ground projection. Right: companion plots comparing the continuous G3 curvature and bounded pitch angle profiles against a 3D cubic Hermite curve." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Left: seventh-order 3D curve colored by spatial curvature \(\kappa(s)\) together with its eight B&eacute;zier control points \(\mathbf{b}_0, \dots, \mathbf{b}_7\) and ground shadow. Right: continuous \(G^3\) curvature \(\kappa(s) \le \kappa_{\max}\) with \(\kappa(0) = \kappa(L) = 0\) and bounded pitch profile \(\gamma(s) \in [-\gamma_{\max}, \gamma_{\max}]\), contrasted with a dashed 3D cubic Hermite interpolant.</figcaption></figure>
+  <p>Each segment is evaluated from the closed-form \(8 \times 8\) degree-7 Hermite matrix with zero boundary curvature \(\kappa(0) = \kappa(L) = 0\), while multi-start Nelder&ndash;Mead simplex search followed by Hooke&ndash;Jeeves polish adjusts \(\boldsymbol{\eta}\) and boundary curvature-rate vectors \(\mathbf{j}_0, \mathbf{j}_1\) under barrier penalties on curvature, symmetric pitch \(|\gamma(s)| \le \gamma_{\max}\), speed, and obstacle clearance. When a single segment cannot meet the bounds, the planner constructs a multi-segment \(G^3\)-continuous chain through intermediate shaping waypoints.</p>
+  <p>Related 3D smooth-path planners on this site include <a href="dubins-3d-curvature.html">3D curvature and pitch</a>, and <a href="dubins-airplane.html">Dubins airplane</a>.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>3D view</strong> to orbit and scroll to zoom. The 7th-order \(G^3\) trajectory is colored by spatial curvature \(\kappa(s)\) from cobalt (low curvature) to deep orange (near \(\kappa_{\max}\)), with an animated aircraft banked along the trajectory frame. The dashed slate curve compares a standard 3D cubic Hermite spline. Drag along the <strong>diagnostic chart</strong> below to scrub the aircraft along the curvature \(\kappa(s)\) and pitch angle \(\gamma(s)\) profiles.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Start pose \((0, 0, 0)\) with heading \(\psi_0 = 0^\circ\) and pitch \(\gamma_0 = 5^\circ\); goal pose \((7.0, 5.0, 2.8)\) with heading \(\psi_1 = 35^\circ\) and pitch \(\gamma_1 = 8^\circ\).</li>
+      <li>Minimum turning radius \(R_{\min} = 1.50\) (\(\kappa_{\max} = 0.67\)) and symmetric pitch bound \(|\gamma(s)| \le 22^\circ\), with 3D cubic Hermite comparison enabled.</li>
+    </ul>
+    <div><strong>Source:</strong> The preset &ldquo;3D heading reversal descent&rdquo; uses the poses of Table I, Row 1 of Alves Neto, Macharet, and Campos (2015) in units of the turning radius (\(R_{\min}=1\)), with a symmetric pitch bound of \(\pm 20^\circ\) in place of the paper&rsquo;s \([-15^\circ, 20^\circ]\) range; the other three presets were constructed for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;" aria-label="Interactive 3D view of 7th-order G3 bounded-curvature and bounded-pitch path"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 16 / 9; margin-top: 8px; cursor: pointer;" aria-label="Spatial curvature kappa(s) and flight-path pitch angle gamma(s) diagnostic plots"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d" type="button">3D</button>
+          <button class="btn secondary" id="view-top" type="button">Top</button>
+          <button class="btn secondary" id="view-side" type="button">Side</button>
+        </div>
+        <div class="control">
+          <label for="preset">3D preset</label>
+          <select id="preset" style="width:100%; font-family:inherit;">
+            <option value="heading_reversal">3D heading reversal descent</option>
+            <option value="obstacle_bypass">3D spherical obstacle bypass</option>
+            <option value="mountain_slalom">Multi-waypoint G3 mountain slalom</option>
+            <option value="climbing_s" selected>Steep climbing S-turn</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="rmin"><span>Min turning radius \(R_{\min}\)</span> <span class="val" id="rmin-val"></span></label>
+          <input type="range" id="rmin" min="0.80" max="3.00" step="0.05" value="1.50">
+        </div>
+        <div class="control">
+          <label for="gmax"><span>Max pitch \(|\gamma_{\max}|\)</span> <span class="val" id="gmax-val"></span></label>
+          <input type="range" id="gmax" min="12" max="35" step="1" value="22">
+        </div>
+        <div class="control">
+          <label for="gz"><span>Goal elevation \(z_1\)</span> <span class="val" id="gz-val"></span></label>
+          <input type="range" id="gz" min="-3.00" max="5.00" step="0.10" value="2.80">
+        </div>
+        <div class="control">
+          <label for="gyaw"><span>Goal yaw \(\psi_1\)</span> <span class="val" id="gyaw-val"></span></label>
+          <input type="range" id="gyaw" min="-180" max="180" step="5" value="35">
+        </div>
+        <div class="control">
+          <label for="gpitch"><span>Goal pitch \(\gamma_1\)</span> <span class="val" id="gpitch-val"></span></label>
+          <input type="range" id="gpitch" min="-25" max="25" step="1" value="8">
+        </div>
+        <div class="control">
+          <label for="scrub"><span>Aircraft position \(s / L\)</span> <span class="val" id="scrub-val"></span></label>
+          <input type="range" id="scrub" min="0" max="100" step="1" value="45">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-cubic" checked> <span>Compare 3D cubic Hermite</span></label>
+          <label><input type="checkbox" id="show-comb"> <span>Show 3D curvature comb</span></label>
+          <label><input type="checkbox" id="show-bezier"> <span>Show B&eacute;zier control polygon</span></label>
+          <label><input type="checkbox" id="show-obstacle"> <span>Show 3D spherical obstacle</span></label>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line; font-size:0.78rem;"></div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">Try <strong>Multi-waypoint G3 mountain slalom</strong> to compare continuous \(G^3\) joins against cubic Hermite curvature jumps, or <strong>3D spherical obstacle bypass</strong> to see an automatic collision-free \(G^3\) detour.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Alves Neto, D. G. Macharet, and M. F. M. Campos, &ldquo;3D path planning with continuous bounded curvature and pitch angle profiles using 7th order curves,&rdquo; in <em>2015 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</em>, Hamburg, Germany, Sept.&ndash;Oct. 2015, pp. 4923&ndash;4928. <a href="https://doi.org/10.1109/IROS.2015.7354069" target="_blank" rel="noopener">doi:10.1109/IROS.2015.7354069</a></div></li>
+    <li><div class="cite">R. T. Farouki, M. al-Kandari, and T. Sakkalis, &ldquo;Hermite interpolation by rotation-invariant spatial Pythagorean-hodograph curves,&rdquo; <em>Advances in Computational Mathematics</em>, vol. 17, no. 4, pp. 369&ndash;383, Nov. 2002. <a href="https://doi.org/10.1023/A:1016280811626" target="_blank" rel="noopener">doi:10.1023/A:1016280811626</a></div>
+    <div class="meta">Derives the quaternion Hopf-map representation for 3D Hermite interpolation used to parameterize spatial B&eacute;zier control points.</div></li>
+    <li><div class="cite">A. Piazzi, C. G. Lo Bianco, and M. Romano, &ldquo;\(\eta^3\)-splines for the smooth path generation of wheeled mobile robots,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 23, no. 5, pp. 1089&ndash;1095, Oct. 2007. <a href="https://doi.org/10.1109/TRO.2007.903816" target="_blank" rel="noopener">doi:10.1109/TRO.2007.903816</a></div>
+    <div class="meta">Formulates seventh-order \(G^3\)-continuous Hermite splines parameterized by six shaping variables \(\boldsymbol{\eta}\) for smooth curvature and curvature-derivative profiles.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/seventh-order-3d.js?v=20261228a"></script>
+<script src="js/seventh-order-3d-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

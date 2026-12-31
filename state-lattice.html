@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State Lattice Planning | Dubins Paths Explorer</title>
+<meta name="description" content="A* search on a state lattice with cubic polynomial curvature spiral primitives and a heuristic look-up table among circular obstacles, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/state-lattice.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="State Lattice Planning | Dubins Paths Explorer">
+<meta property="og:description" content="A* search on a state lattice with cubic polynomial curvature spiral primitives and a heuristic look-up table among circular obstacles, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/state-lattice.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/state-lattice.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Motion primitives on a grid and the shortest lattice path around an obstacle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="State Lattice Planning | Dubins Paths Explorer">
+<meta name="twitter:description" content="A* search on a state lattice with cubic polynomial curvature spiral primitives and a heuristic look-up table among circular obstacles, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/state-lattice.png">
+<meta name="twitter:image:alt" content="Motion primitives on a grid and the shortest lattice path around an obstacle">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/state-lattice.html#webpage", "name": "State lattice planning", "description": "A* search on a state lattice with cubic polynomial curvature spiral primitives and a heuristic look-up table among circular obstacles, with an interactive visualization and references.", "url": "https://dubinspaths.com/state-lattice.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/state-lattice.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "State lattice planning", "item": "https://dubinspaths.com/state-lattice.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>State lattice planning</h1>
+  <p class="lede">A* search over curvature-continuous cubic polynomial spiral motion primitives that connect discrete states on a regular grid.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This searches curvature-bounded primitives, which replace the arcs and lines of Dubins paths with smooth spirals.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a planar car-like robot parameterized by arc length \(s \in [0, s_f]\) with position \((x, y)\), heading \(\theta\), and continuous curvature \(\kappa(s)\) bounded by the minimum turning radius \(r\):</p>
+  <p>$$ \begin{gathered} \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} = \kappa(s), \quad |\kappa(s)| \le \frac{1}{r}. \end{gathered} $$</p>
+  <p>The path must remain inside the square \(|x|, |y| \le 6\) and keep distance at least \(\rho_i + c\) from the center of each circular obstacle \(i\), where \(\rho_i\) is the obstacle radius and \(c\) is a clearance.</p>
+  <p>Following Pivtoraiko, Knepper, and Kelly (2009), a state lattice restricts position to a regular square grid of spacing \(h\) and heading to a finite set of discrete directions. Because the lattice is translation-invariant, a canonical set of short feasible motions (the <em>control set</em>) is precomputed once from the origin for each heading and repeated at every grid point. The states and motion primitives form a directed graph whose edges satisfy the differential constraints by construction.</p>
+
+  <h2>2. Method</h2>
+  <h3>Irregular heading sampling and cubic polynomial spiral primitives</h3>
+  <p>With 8 headings, the discrete directions are multiples of \(45^\circ\). With 16 headings, the irregular directions \(\theta = \operatorname{atan2}(j, i)\) generated from integer grid offsets \((1, 0), (2, 1), (1, 1), (1, 2)\) and their \(90^\circ\) rotations are used (Section 4.1 of Pivtoraiko et al., 2009), so straight motions along every heading land exactly on lattice vertices.</p>
+  <p>Rather than circular-arc <a href="dubins-2d.html">Dubins</a> or <a href="reeds-shepp.html">Reeds&ndash;Shepp</a> segments, whose curvature jumps discontinuously at junctions, each curved motion primitive is a cubic polynomial curvature spiral (Kelly and Nagy, 2003; Eq. (1) of Pivtoraiko et al., 2009):</p>
+  <p>$$ \kappa(s) = a + b s + c s^2 + d s^3, \quad \kappa(0) = \kappa(s_f) = 0. $$</p>
+  <p>Enforcing \(\kappa(0) = \kappa(s_f) = 0\) and \(\theta(s_f) - \theta(0) = \Delta\theta\) reduces the boundary value problem for \((x_f, y_f, \theta_f)\) to two parameters \((s_f, w)\):</p>
+  <p>$$ \theta(\tau) = \theta_0 + \Delta\theta\,(3\tau^2 - 2\tau^3) + w\,\tau^2(1 - \tau)^2, \quad \tau = \frac{s}{s_f} \in [0, 1], $$</p>
+  <p>which is solved to \(10^{-12}\) position residual by Newton&ndash;Raphson with 16-point Gauss&ndash;Legendre quadrature, and accepted only when the exact analytical maximum of \(|\kappa(\tau)|\) on \([0, 1]\) does not exceed \(1/r\). Because every primitive starts and ends with zero curvature, concatenated paths are curvature-continuous across lattice vertices.</p>
+  <p>The control set follows the shortest-edges idea of Algorithm 1 (Section 4.2): for each initial heading and each target heading change \(\Delta k \in \{-2, -1, 1, 2\}\), and for left and right lane shifts (\(\Delta k = 0\)), grid offsets \((i, j)\) are scanned in increasing \(L_\infty\) norm, and the shortest feasible spiral in the first ring that has one is kept. Two straight motions are added. The restriction on \(\Delta k\), the lane shifts, and the second straight motion are choices made for this page, so the set differs from the 192-edge set of Figure 8(a) in the paper. Optional reverse primitives are exact time-reversed copies of the forward primitives, and optional turn-in-place edges change heading by \(\pm 1\) step at cost \(5h\) (Section 5.1.4).</p>
+
+  <h3>Search and heuristic look-up table (HLUT)</h3>
+  <p>The start and goal poses are snapped to the nearest lattice states, and A* searches the lattice graph. Collision checking measures the distance from each obstacle center to the chords between densely sampled points of each spiral, with a chord-sagitta safety margin \(ds^2 / (8r)\). To guide A*, the planner precomputes a translation-invariant heuristic look-up table (HLUT, Section 3.2) by running backward Dijkstra from the origin for each first-quadrant goal heading using 4-fold rotational symmetry. All states popped within the table budget carry their exact free-space lattice cost, and any state beyond the budget is bounded below by the maximum of the Dijkstra cutoff and an admissible analytical lower bound (Euclidean distance, or obstacle-free Dubins length in forward-only mode). Because the heuristic never overestimates the optimal lattice cost, A* returns a minimum-cost path in the lattice formed by this control set.</p>
+
+  <figure class="method-fig"><img src="img/method/state-lattice.svg" alt="Motion primitives on a grid and the shortest lattice path around an obstacle" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Short paths between grid states (blue) are repeated from state to state. A* joins them into the shortest path on the grid that avoids the obstacle, and a primitive that hits the obstacle (dashed) is discarded.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Drag on empty space to draw an obstacle. Obstacles can be dragged, and a selected obstacle can be resized or removed. The orange curve is the curvature-continuous lattice path (dashed segments show reverse motion; rings mark turn-in-place steps), the black dots are the lattice states where primitives join, and the blue curves are the primitives expanded by A*.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Turning radius \(r\) <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label for="spacing"><span>Grid spacing \(h\)</span></label>
+          <select id="spacing">
+            <option value="0.25">0.25</option>
+            <option value="0.5" selected>0.5</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="headings">Number of headings</label>
+          <select id="headings">
+            <option value="8" selected>8</option>
+            <option value="16">16</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="motion-mode">Control set</label>
+          <select id="motion-mode">
+            <option value="reverse">Forward and reverse</option>
+            <option value="forward" selected>Forward only</option>
+            <option value="tip">Forward, reverse, and turn in place</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="heuristic">Heuristic</label>
+          <select id="heuristic">
+            <option value="euclid">Euclidean</option>
+            <option value="hlut" selected>HLUT (precomputed)</option>
+            <option value="none">None (Dijkstra)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Clearance \(c\)</span> <span class="val" id="clearance-val"></span></label>
+          <input type="range" id="clearance" min="0" max="0.5" step="0.05" value="0.1">
+        </div>
+        <div class="control">
+          <label>Selected obstacle radius <span class="val" id="obs-radius-val"></span></label>
+          <input type="range" id="obs-radius" min="0.3" max="2.5" step="0.05" value="1">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add obstacle</button>
+          <button class="btn secondary" id="remove-btn">Remove selected</button>
+          <button class="btn secondary" id="clear-btn">Remove all</button>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-tree" checked> Show search tree</label>
+        </div>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. The light ring around each obstacle shows the clearance.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Motion primitives at one state</h3>
+  <p>The plot shows the cubic spiral primitives that leave the orange state with the selected heading, for the turning radius, grid spacing, number of headings, and control set chosen above (dashed purple curves show reverse primitives).</p>
+  <div class="control">
+    <label for="prim-heading">Initial heading</label>
+    <select id="prim-heading"></select>
+  </div>
+  <canvas id="prim-canvas" style="display:block;width:100%;max-width:420px;aspect-ratio:1;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below. Related open-source implementation: <a href="https://github.com/ros-navigation/navigation2/tree/main/nav2_smac_planner">Nav2 Smac Planner</a> (C++, Apache-2.0).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Kelly and B. Nagy, &ldquo;Reactive nonholonomic trajectory generation via parametric optimal control,&rdquo; <em>International Journal of Robotics Research</em>, vol. 22, no. 7&ndash;8, pp. 583&ndash;601, 2003. <a href="https://doi.org/10.1177/02783649030227008">doi:10.1177/02783649030227008</a></div></li>
+    <li><div class="cite">M. Pivtoraiko, R. A. Knepper, and A. Kelly, &ldquo;Differentially constrained mobile robot motion planning in state lattices,&rdquo; <em>Journal of Field Robotics</em>, vol. 26, no. 3, pp. 308&ndash;333, 2009. <a href="https://doi.org/10.1002/rob.20285">doi:10.1002/rob.20285</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/obstacles.js?v=20261226n"></script>
+<script src="js/state-lattice.js?v=20261228a"></script>
+<script src="js/state-lattice-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

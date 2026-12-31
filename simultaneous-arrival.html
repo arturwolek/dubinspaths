@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrival timing: smooth, separated paths | Dubins Paths Explorer</title>
+<meta name="description" content="Equal-length continuous-curvature paths for multiple vehicles arriving simultaneously with separation checks, with an interactive visualizer and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/simultaneous-arrival.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arrival timing: smooth, separated paths | Dubins Paths Explorer">
+<meta property="og:description" content="Equal-length continuous-curvature paths for multiple vehicles arriving simultaneously with separation checks, with an interactive visualizer and references.">
+<meta property="og:url" content="https://dubinspaths.com/simultaneous-arrival.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/simultaneous-arrival.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two crossing paths of equal length, with one vehicle taking a wider curved route than its shortest path">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrival timing: smooth, separated paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Equal-length continuous-curvature paths for multiple vehicles arriving simultaneously with separation checks, with an interactive visualizer and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/simultaneous-arrival.png">
+<meta name="twitter:image:alt" content="Two crossing paths of equal length, with one vehicle taking a wider curved route than its shortest path">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/simultaneous-arrival.html#webpage", "name": "Arrival timing: smooth, separated paths", "description": "Equal-length continuous-curvature paths for multiple vehicles arriving simultaneously with separation checks, with an interactive visualizer and references.", "url": "https://dubinspaths.com/simultaneous-arrival.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/simultaneous-arrival.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Arrival timing: smooth, separated paths", "item": "https://dubinspaths.com/simultaneous-arrival.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Arrival timing: smooth, separated paths</h1>
+  <p class="lede">Paths of equal length and continuous curvature for several vehicles that arrive together and keep a minimum distance from each other.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Paths built from Dubins paths with clothoid arcs are lengthened so that the vehicles arrive together.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider several vehicles (e.g., delivery or survey aircraft) that move in the plane at the same constant speed. Vehicle \(i\) has a position \((x_i, y_i)\), a heading \(\theta_i\), and a curvature \(\kappa_i\),</p>
+  <p>$$ \begin{gathered} \frac{dx_i}{ds} = \cos\theta_i,\; \frac{dy_i}{ds} = \sin\theta_i,\; \frac{d\theta_i}{ds} = \kappa_i, \\ |\kappa_i| \le \frac{1}{\rho}, \qquad \left|\frac{d\kappa_i}{ds}\right| \le \sigma, \end{gathered} $$</p>
+  <p>where \(s\) is the arc length, \(\rho\) is the minimum turning radius, and \(\sigma\) is the largest rate of change of curvature. Each vehicle has a start pose and a goal pose. The vehicles start at the same time and must arrive at the same time, so that all paths need the same length. The vehicles must also remain at least a distance \(d_s\) apart.</p>
+
+  <h2>2. Method</h2>
+  <p>Shanmugavel et al. treat this problem in three phases. First, a flyable path is produced for each vehicle from a Dubins path with clothoid arcs, along which the curvature varies linearly with arc length. Second, the paths are adjusted to satisfy safety constraints. Third, the paths are made equal in length, so that the vehicles arrive together.</p>
+  <figure class="method-fig"><img src="img/method/simultaneous-arrival.svg" alt="Two crossing paths of equal length, with one vehicle taking a wider curved route than its shortest path" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Vehicle 2 is given a larger turning radius until both paths have the same length. The dots mark the positions at closest approach, where the required separation is still satisfied.</figcaption></figure>
+  <p>On this page, each turn is a continuous-curvature turn of Fraichard and Scheuer (see the <a href="clothoid.html">clothoid page</a>). The shortest path of each vehicle is selected among the turn-straight-turn paths, and paths with three turns are used only when no such path exists. The longest of these paths gives the reference length. The other paths are lengthened by decreasing the curvature limit (i.e., increasing the turning radius), which is found by bisection for each path type. If no radius gives the required length, the path is routed through an intermediate pose.</p>
+  <p>Next, one path is selected for each vehicle such that any two vehicles are at least \(d_s\) apart at equal times. If no such selection is found, the common length is increased. Obstacles are not considered. The search covers a limited set of paths, so that the common length may not be the smallest possible, and a failure to find paths does not show that no solution exists.</p>
+  <p>The <a href="cooperative-timing.html">Arrival timing: path lengthening</a> page compares other ways to lengthen Dubins paths.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a start or goal marker to move it, and drag the small handle to change its heading. The paths are computed when the marker is released. Dashed lines are the shortest paths, and solid lines are the paths of equal length. Select Play to animate the vehicles.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Three vehicles with unit speed, \(\rho = 1\), \(\sigma = 1\), and \(d_s = 0.8\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <div class="control">
+          <label><span>Time</span> <span class="val" id="time-val">&ndash;</span></label>
+          <input type="range" id="time" min="0" max="1000" step="1" value="1000">
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span>Vehicles</span> <span class="val" id="n-val"></span></label>
+          <input type="range" id="n" min="2" max="4" step="1" value="3">
+        </div>
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Curvature rate limit \(\sigma\)</span> <span class="val" id="sharp-val"></span></label>
+          <input type="range" id="sharp" min="0.3" max="4" step="0.1" value="1">
+        </div>
+        <div class="control">
+          <label><span>Separation \(d_s\)</span> <span class="val" id="sep-val"></span></label>
+          <input type="range" id="sep" min="0" max="2" step="0.1" value="0.8">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-shortest" checked> Show the shortest paths</label>
+        </div>
+        <div class="readout">
+          <div class="len" id="status-out">&ndash;</div>
+          <div>common length: <span id="len-out">&ndash;</span></div>
+          <div>smallest separation: <span id="min-out">&ndash;</span></div>
+          <div id="veh-out" style="margin-top:6px;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn">Play</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">Lengths are in grid units. The speed is one unit of length per unit of time.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Shanmugavel, A. Tsourdos, B. White, and R. &#379;bikowski, &ldquo;Co-operative path planning of multiple UAVs using Dubins paths with clothoid arcs,&rdquo; <em>Control Engineering Practice</em>, vol. 18, no. 9, pp. 1084&ndash;1092, 2010. <a href="https://doi.org/10.1016/j.conengprac.2009.02.010">doi:10.1016/j.conengprac.2009.02.010</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/clothoid.js?v=20261226v"></script>
+<script src="js/simultaneous-arrival.js?v=20261228p"></script>
+<script src="js/simultaneous-arrival-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

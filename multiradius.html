@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-radius Dubins (2D) | Dubins Paths Explorer</title>
+<meta name="description" content="Dubins paths with an independent radius for each turn, ranked by travel time, with an interactive visualization and the reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/multiradius.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multi-radius Dubins (2D) | Dubins Paths Explorer">
+<meta property="og:description" content="Dubins paths with an independent radius for each turn, ranked by travel time, with an interactive visualization and the reference.">
+<meta property="og:url" content="https://dubinspaths.com/multiradius.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/multiradius.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path with tight turns and a faster path with two larger turn radii">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multi-radius Dubins (2D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Dubins paths with an independent radius for each turn, ranked by travel time, with an interactive visualization and the reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/multiradius.png">
+<meta name="twitter:image:alt" content="A path with tight turns and a faster path with two larger turn radii">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/multiradius.html#webpage", "name": "Multi-radius Dubins paths", "description": "Dubins paths with an independent radius for each turn, ranked by travel time, with an interactive visualization and the reference.", "url": "https://dubinspaths.com/multiradius.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/multiradius.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Multi-radius Dubins paths", "item": "https://dubinspaths.com/multiradius.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Multi-radius Dubins paths</h1>
+  <p class="lede">Paths whose two turns have different radii, which trades path length for speed.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This relaxes the single turn radius of a Dubins path so that each turn can have its own radius and speed.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle that moves forward in the plane with speed \(v\) along a path with curvature \(\kappa\),</p>
+  <p>$$ \frac{dx}{dt} = v\cos\theta, \quad \frac{dy}{dt} = v\sin\theta, \quad \frac{d\theta}{dt} = v\kappa, \quad |\kappa| \le 1/R_{\min} $$</p>
+  <p>where \((x, y)\) is the position and \(\theta\) is the heading. The speed in a turn of radius \(R\) is limited by the maximum bank angle \(\phi_{\max}\),</p>
+  <p>$$ v \le \min\left( v_{\max}, \sqrt{g R \tan\phi_{\max}} \right) $$</p>
+  <p>where \(g\) is the gravitational acceleration, \(v_{\max}\) is the maximum speed, and the forward acceleration is also bounded. Intuitively, a wider turn is longer but can be flown faster.</p>
+
+  <h2>2. Method</h2>
+  <p>Ku&#269;erov&aacute; et al. assign an independent radius \(r_1, r_2 \in [R_{\min}, R_{\max}]\) to each of the two turns of a CSC path (LSL, RSR, LSR, or RSL) and select the word and radii with the smallest travel time \(T\). CCC paths, which occur only for configurations that are very close, are not considered. The radii are taken from a discrete set or found by numerical optimization. The result is a heuristic solution of the time-optimal problem, because the path family is restricted.</p>
+  <p>For a given path, the segment speed limits are \(\bar v_1, v_{\max}, \bar v_3\) with \(\bar v_i = \min(v_{\max}, \sqrt{g r_i \tan\phi_{\max}})\), and the acceleration and deceleration are bounded by \(a\) and \(d\). With \(w = v^2\), \(s\) the arc length, and \(L_1, L_2, L_3\) the segment lengths, the fastest speed profile is</p>
+  <p>$$ \begin{gathered} w(s) = \min\big( \bar v(s)^2, \; \bar v_1^2 + 2a\,(s - L_1)^+, \\ \bar v_3^2 + 2d\,(L_1 + L_2 - s)^+ \big) \end{gathered} $$</p>
+  <p>where \(\bar v(s)\) is the limit of the segment at \(s\) and \((x)^+ = \max(x, 0)\). Since \(w\) is piecewise linear in \(s\), the travel time is computed in closed form as a sum of terms \(2\,\Delta s / (v_{\text{start}} + v_{\text{end}})\). If the straight segment is too short for the speed change, the acceleration or braking continues into the wider turn.</p>
+  <figure class="method-fig"><img src="img/method/multiradius.svg" alt="A path with tight turns and a faster path with two larger turn radii" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The two turns have their own radii. In this example the path with larger radii is longer than the path at the minimum radius, but its travel time is smaller.</figcaption></figure>
+  <p>For each CSC word, the continuous mode searches \((r_1, r_2) \in [R_{\min}, R_{\max}]^2\) with a \(61 \times 61\) grid followed by derivative-free pattern search from the best distinct grid candidates; the discrete mode evaluates all \(n^2\) pairs from \(n\) equally spaced radii.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. The fastest candidate is drawn thick, and the shortest path with both radii equal to \(R_{\min}\) is drawn dashed.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(R_{\min} = 65.7\) m, \(R_{\max} = 264.2\) m, \(v_{\max} = 67\) m/s, and \(\phi_{\max} = 60^\circ\).</li>
+      <li>Optimized radii (\(n = 10\) for the discrete option), maximum acceleration \(2.6\ \text{m/s}^2\), and maximum deceleration \(4\ \text{m/s}^2\).</li>
+    </ul>
+    <div><strong>Source:</strong> Ku&#269;erov&aacute; et al. (2020), Sec. 4 (p. 2 of the authors&rsquo; PDF) for the radii, speed, and bank angle; 10 radii is one of the cases in Fig. 5. The accelerations are from <code>example/basic_example.jl</code> in the authors&rsquo; repository.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Minimum radius (canvas units) <span class="val" id="radius-val">1.00</span></label>
+          <input type="range" id="radius" min="0.3" max="2" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label for="radii-mode">Turn radii</label>
+          <select id="radii-mode">
+            <option value="discrete">Discrete set of n values</option>
+            <option value="optimized" selected>Optimized</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Number of radii \(n\)</span> <span class="val" id="count-val">10</span></label>
+          <input type="range" id="count" min="2" max="20" step="1" value="10">
+        </div>
+        <div class="control">
+          <label>Maximum acceleration <span class="val" id="accel-val">\(2.6\ \text{m/s}^2\)</span></label>
+          <input type="range" id="accel" min="0.5" max="6" step="0.1" value="2.6">
+        </div>
+        <div class="control">
+          <label>Maximum deceleration <span class="val" id="decel-val">\(4.0\ \text{m/s}^2\)</span></label>
+          <input type="range" id="decel" min="0.5" max="8" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-base" checked> Show minimum-radius path</label>
+        </div>
+        <div class="readout">
+          <div id="solutions"></div>
+          <div id="detail" style="margin-top:6px;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas is scaled so that the minimum radius equals 65.7 m, and the maximum radius is 264.2 m.</p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <h3>Parameters</h3>
+  <p>The maximum bank angle (60 degrees), the maximum speed (67 m/s), and the two radius limits are from Ku&#269;erov&aacute; et al. The default acceleration (\(2.6\ \text{m/s}^2\)) and deceleration (\(4\ \text{m/s}^2\)) are from the examples in the authors&rsquo; repository. Under the 60-degree bank-angle limit above, the minimum radius \(R_{\min} = 65.7\text{ m}\) corresponds to a turn speed of \(33.4\text{ m/s}\).</p>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/comrob/AcceleratedDubins.jl">AcceleratedDubins.jl</a>. Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">K. Ku&#269;erov&aacute;, P. V&aacute;&#328;a, and J. Faigl, &ldquo;On finding time-efficient trajectories for fixed-wing aircraft using Dubins paths with multiple radii,&rdquo; <em>Proceedings of the 35th Annual ACM Symposium on Applied Computing</em>, 2020, pp. 829&ndash;831. <a href="https://doi.org/10.1145/3341105.3374112">doi:10.1145/3341105.3374112</a></div>
+    <div class="meta"><a href="https://comrob.fel.cvut.cz/papers/sac20dubins.pdf" target="_blank" rel="noopener">Authors&rsquo; PDF</a> &middot; <a href="https://github.com/comrob/AcceleratedDubins.jl" target="_blank" rel="noopener">Authors&rsquo; Julia code</a> (BSD-2-Clause license)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/multiradius.js?v=20261226v"></script>
+<script src="js/multiradius-exact.js?v=20261228a"></script>
+<script src="js/multiradius-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Maneuver automaton motion planning | Dubins Paths Explorer</title>
+<meta name="description" content="Planar motion planning with a maneuver automaton of trim trajectories and finite-time maneuvers among circular obstacles, with interactive demo and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/maneuver-automaton.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maneuver automaton motion planning | Dubins Paths Explorer">
+<meta property="og:description" content="Planar motion planning with a maneuver automaton of trim trajectories and finite-time maneuvers among circular obstacles, with interactive demo and references.">
+<meta property="og:url" content="https://dubinspaths.com/maneuver-automaton.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/maneuver-automaton.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A planar trajectory around an obstacle alternating between orange steady trim segments and blue finite-time maneuver transitions, with an inset of the trim-maneuver automaton.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Maneuver automaton motion planning | Dubins Paths Explorer">
+<meta name="twitter:description" content="Planar motion planning with a maneuver automaton of trim trajectories and finite-time maneuvers among circular obstacles, with interactive demo and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/maneuver-automaton.png">
+<meta name="twitter:image:alt" content="A planar trajectory around an obstacle alternating between orange steady trim segments and blue finite-time maneuver transitions, with an inset of the trim-maneuver automaton.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/maneuver-automaton.html#webpage", "name": "Maneuver automaton motion planning", "description": "Planar motion planning with a maneuver automaton of trim trajectories and finite-time maneuvers among circular obstacles, with interactive demo and references.", "url": "https://dubinspaths.com/maneuver-automaton.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/maneuver-automaton.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Maneuver automaton motion planning", "item": "https://dubinspaths.com/maneuver-automaton.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Maneuver automaton motion planning</h1>
+  <p class="lede">Minimum-time planar trajectories built by chaining steady trim motions and finite-time maneuvers in a symmetry-invariant automaton, following Frazzoli, Dahleh, and Feron.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A plan chains steady turns and straight motion with transitions, and reduces to Dubins paths as the transitions become instantaneous.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Frazzoli, Dahleh, and Feron formulate vehicle motion planning by decomposing the state space into a configuration space \(C\) on which the system symmetries act and a body-frame space \(Y\) of the remaining dynamic variables, applying this framework in their paper to an omnidirectional ground robot and a small helicopter. Here the same maneuver-automaton formulation is instantiated for a planar vehicle with configuration space \(C = \mathrm{SE}(2)\) of poses \(g = (x, y, \theta)\) and body-frame variables \(Y = (v, \omega)\) consisting of forward speed \(v\) and turn rate \(\omega\). The kinematics and dynamics are</p>
+  <p>$$ \begin{gathered} \dot{x} = v\cos\theta, \quad \dot{y} = v\sin\theta, \quad \dot{\theta} = \omega, \\ \dot{v} = a, \quad \dot{\omega} = \alpha, \end{gathered} $$</p>
+  <p>subject to acceleration limits \(|a| \le a_{\max}\), turn-rate acceleration limits \(|\alpha| \le \alpha_{\max}\), and a lateral acceleration envelope \(v|\omega| \le a_{\mathrm{lat}}\). Both the dynamics and the envelope constraints are invariant under rigid planar motions (left multiplication in \(\mathrm{SE}(2)\)).</p>
+  <p>Rather than solving the continuous optimal control problem directly at each query, the maneuver automaton organizes the motion primitives as a finite directed transition graph \(G = (Q_T, \Sigma)\) over the hybrid state space \(M = C \times Q_T\). The vertices \(Q_T\) are trim trajectories, i.e., relative equilibria with constant body-frame variables and controls (here \(a = 0, \alpha = 0\)) along which the speed \(v_q\) and turn rate \(\omega_q\) remain constant for any coasting duration \(\tau \ge 0\); each trim is either a straight line (\(\omega_q = 0\)) or a steady circular arc (\(\omega_q \neq 0\)) of radius \(R_q = v_q / |\omega_q|\). The directed edges \(\Sigma\) are finite-time maneuvers \(m = (q_i \to q_j)\) of fixed duration \(T_m &gt; 0\) that transition from one trim to another while satisfying the control bounds and lateral acceleration envelope.</p>
+  <p>A feasible trajectory is an alternating chain of trim coasting intervals and compatible maneuvers, \((q_0, \tau_0), m_0, (q_1, \tau_1), \ldots, (q_N, \tau_N)\), whose endpoint pose is given by the \(\mathrm{SE}(2)\) product of the body-frame displacements,</p>
+  <p>$$ \begin{aligned} g_f ={} &g_0 \circ \Delta g_{q_0}(\tau_0) \circ \Delta g_{m_0} \\ &\circ \Delta g_{q_1}(\tau_1) \circ \cdots \circ \Delta g_{q_N}(\tau_N). \end{aligned} $$</p>
+  <p>For the static planar workspace shown here, the objective is to connect a start state \((g_0, q_0)\) to a goal state \((g_f, q_f)\) in minimum total time \(J = \sum_k \tau_k + \sum_k T_{m_k}\) while remaining inside the square \(|x|, |y| \le 6\) and at least a distance \(\rho_i + c\) from each circular obstacle center.</p>
+
+  <h2>2. Method</h2>
+  <p>Because the dynamics are invariant under \(\mathrm{SE}(2)\), each maneuver displacement \(\Delta g_m\) is integrated once in the body frame when the library is built. Here each compatible transition \(q_i \to q_j\) uses synchronized constant controls of minimum duration \(T_m = \max(|v_j - v_i|/a_{\max}, |\omega_j - \omega_i|/\alpha_{\max})\); only edges whose trajectory satisfies \(v(t)|\omega(t)| \le a_{\mathrm{lat}}\) throughout \([0, T_m]\) are retained. As \(\alpha_{\max}\) becomes large in the single-speed library, the maneuver durations vanish and the automaton converges to the classical <a href="dubins-2d.html">Dubins car</a>.</p>
+  <p>In Frazzoli, Dahleh, and Feron, the obstacle-free optimal cost-to-go \(J^*\) comes from a closed-form control law (ground robot) or a precomputed look-up table (helicopter). Here, for any pair of start and goal states in obstacle-free space, transforming into the start body frame \(g_{\mathrm{rel}} = g_0^{-1} \circ g_f\) reduces each canonical 0-, 1-, 2-, and 3-trim template (and adjustable-angle 4-trim kick templates) to closed-form algebraic equations for the continuous coasting times \(\tau_k \ge 0\). To capture optimal longer trim sequences (4 to 6 trims, such as multi-speed turn-speed transitions or double-blip shifts), the obstacle-free solver on this page augments the closed-form templates with 1D start/goal trim coasting and a deterministic Halton plus Nelder&ndash;Mead one-stage Bellman midpoint refinement over an intermediate hybrid state \((g_m, q_m)\). The resulting time serves as the obstacle-free cost-to-go \(J^*\).</p>
+  <figure class="method-fig"><img src="img/method/maneuver-automaton.svg" alt="A planar trajectory around an obstacle alternating between orange steady trim segments and blue finite-time maneuver transitions, with an inset of the trim-maneuver automaton graph." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Steady trim segments (orange) can be held for any coasting duration, whereas finite-time maneuvers (blue) transition between trims. The inset shows the directed automaton graph of allowed transitions.</figcaption></figure>
+  <p>When obstacles block the direct trajectory, Frazzoli, Dahleh, and Feron use a randomized incremental tree search (Algorithm D) that samples random collision-free equilibrium states, tests tree nodes in order of cost until a collision-free connection is found, splits edges into secondary milestones, prunes subtrees using \(J^*\), and enforces \(\tau\)-safety and receding-horizon execution for moving obstacles. This page treats static circular obstacles only, seeds the tree with obstacle-tangent and free-space milestones, and shortcuts and refines the resulting trajectory.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Drag on empty space to draw an obstacle, or click an obstacle to drag, resize, or remove it. Orange curves are steady trim segments, blue curves are finite-time maneuvers, and ringed dots mark trim&ndash;maneuver junctions. When the search tree is shown, squares are primary milestones and circles are secondary milestones.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="lib-mode">Automaton library</label>
+          <select id="lib-mode" style="width:100%;max-width:100%">
+            <option value="single-speed">1 speed (3 trims)</option>
+            <option value="two-speed" selected>2 speeds (6 trims)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="start-trim">Start trim state</label>
+          <select id="start-trim" style="width:100%;max-width:100%"></select>
+        </div>
+        <div class="control">
+          <label for="goal-trim">Goal trim state</label>
+          <select id="goal-trim" style="width:100%;max-width:100%"></select>
+        </div>
+        <div class="control">
+          <label><span>Maximum lateral acceleration \(a_{\mathrm{lat}}\)</span> <span class="val" id="alat-val"></span></label>
+          <input type="range" id="alat" min="0.5" max="2.0" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Maximum turn-rate acceleration \(\alpha_{\max}\)</span> <span class="val" id="alpha-val"></span></label>
+          <input type="range" id="alpha" min="0.8" max="6.0" step="0.1" value="2">
+        </div>
+        <div class="control">
+          <label><span>Maximum acceleration \(a_{\max}\)</span> <span class="val" id="amax-val"></span></label>
+          <input type="range" id="amax" min="0.5" max="4.0" step="0.1" value="1.5">
+        </div>
+        <div class="control">
+          <label><span>Clearance \(c\)</span> <span class="val" id="clearance-val"></span></label>
+          <input type="range" id="clearance" min="0" max="0.5" step="0.05" value="0.1">
+        </div>
+        <div class="control">
+          <label>Selected obstacle radius <span class="val" id="obs-radius-val"></span></label>
+          <input type="range" id="obs-radius" min="0.3" max="2.5" step="0.05" value="1">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add obstacle</button>
+          <button class="btn secondary" id="remove-btn">Remove selected</button>
+          <button class="btn secondary" id="clear-btn">Remove all</button>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="show-tree" checked> Show search tree</label>
+        </div>
+        <div class="readout">
+          <div class="len">time: <span class="word" id="time-out">&ndash;</span></div>
+          <div>length: <span id="len-out">&ndash;</span></div>
+          <div>primitives: <span id="counts-out">&ndash;</span></div>
+          <div id="meta-out" style="margin-top:4px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;overflow-wrap:anywhere;">chain: <span id="seq-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reseed-btn">Re-seed search</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. Slow speed is \(v = 1\) and fast speed is \(v = 2\), giving turning radii \(v^2 / a_{\mathrm{lat}}\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Automaton graph and body-frame motion primitives</h3>
+  <p>Left: the directed maneuver transition graph \(G = (Q_T, \Sigma)\); trim states and maneuvers used in the current trajectory are highlighted in orange and blue, and the small loops mark arbitrary coasting time in each trim. Right: the body-frame trim arc (orange) and outgoing finite-time maneuvers (blue) leaving the selected trim state.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+    <div>
+      <canvas id="automaton-canvas" style="display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--panel-border);border-radius:2px;"></canvas>
+    </div>
+    <div>
+      <div class="control" style="margin-bottom:8px;">
+        <label for="prim-trim">Inspect primitives from trim</label>
+        <select id="prim-trim"></select>
+      </div>
+      <canvas id="prim-canvas" style="display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--panel-border);border-radius:2px;"></canvas>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">E. Frazzoli, M. A. Dahleh, and E. Feron, &ldquo;Real-Time Motion Planning for Agile Autonomous Vehicles,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 25, no. 1, pp. 116&ndash;129, 2002. <a href="https://doi.org/10.2514/2.4856">doi:10.2514/2.4856</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/maneuver-automaton.js?v=20261228b"></script>
+<script src="js/maneuver-automaton-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

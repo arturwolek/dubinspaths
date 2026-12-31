@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Dubins path through three points | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest Dubins path through three points with a free heading at the middle point, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/three-point.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shortest Dubins path through three points | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest Dubins path through three points with a free heading at the middle point, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/three-point.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/three-point.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A shortest path through a middle point compared with a path that passes the point at another heading">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shortest Dubins path through three points | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest Dubins path through three points with a free heading at the middle point, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/three-point.png">
+<meta name="twitter:image:alt" content="A shortest path through a middle point compared with a path that passes the point at another heading">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/three-point.html#webpage", "name": "Shortest Dubins path through three points", "description": "Shortest Dubins path through three points with a free heading at the middle point, with an interactive visualization and references.", "url": "https://dubinspaths.com/three-point.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/three-point.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Shortest Dubins path through three points", "item": "https://dubinspaths.com/three-point.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Shortest Dubins path through three points</h1>
+  <p class="lede">The shortest path of bounded curvature between two configurations that also passes through a given point.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with one more point that the path must pass through.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car, i.e., a vehicle that moves forward with unit speed and turns with a radius of at least \(r\),</p>
+  <p>$$\begin{gathered} dx/ds = \cos\theta, \quad dy/ds = \sin\theta, \\ d\theta/ds = u, \quad |u| \le 1/r \end{gathered}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. The configurations at the first and last points are given. The path must also pass through a middle point, where the heading \(\theta_m\) is free. An example is a survey aircraft that must pass over a site on its way between two configurations.</p>
+
+  <h2>2. Method</h2>
+  <p>For a fixed \(\theta_m\), the path consists of two shortest Dubins paths, and so the problem is a minimization over \(\theta_m\). Chen and Shima showed that the solution belongs to a family of 18 path types, or to a substring of one of them, and derived one equation in \(\theta_m\) that holds for all 18 types. The equation can be written as polynomials whose zeros are the candidate headings.</p>
+  <p>This page computes the candidates as follows. The headings of the degenerate types are found in closed form (Lemma 3 of the paper). The headings of the 18 types are the zeros of polynomials obtained from the common equation. The two Dubins legs are then evaluated at every candidate, and the shortest total is selected.</p>
+  <p>A condition at the middle point follows from differentiating the two lengths with respect to \(\theta_m\). Suppose that both legs have a straight segment of nonzero length and that the total length is smooth at the minimum. Then the arc before the middle point and the arc after it have angles with equal cosines. If both arcs turn in opposite directions, both have zero length.</p>
+  <figure class="method-fig"><img src="img/method/three-point.svg" alt="A shortest path through a middle point compared with a path that passes the point at another heading" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The heading at the middle point is free. The best heading (solid) gives a shorter path than another heading (dashed).</figcaption></figure>
+  <p>When backward motion is permitted, the vehicle follows the <a href="reeds-shepp.html">Reeds&ndash;Shepp</a> model with minimum turning radius \(r\), and each leg can take any of the 48 canonical path types. Zhou et al. (2026) formulated this three-point Reeds&ndash;Shepp problem as a mixed-integer piecewise-linear program over a ten-segment template with piecewise-linear trigonometric constraints. On this page, the sum of the two analytic Reeds&ndash;Shepp lengths is instead sampled over \(\theta_m\) and each local minimum is refined numerically.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>end</strong> markers to move them and drag their small handles to change the headings. Drag the <strong>middle</strong> point to move it. The first leg is orange, the second leg is green, and the short black line shows the heading at the middle point. Select <strong>Allow reversing</strong> to switch to three-point Reeds&ndash;Shepp paths, where reverse segments are drawn dashed, white-filled circles mark direction reversals (cusps), and the forward-only Dubins path is shown as a dashed gray reference curve.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="rs-mode"> <span>Allow reversing (Zhou et al., 2026)</span></label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show the other candidates</label>
+        </div>
+        <div class="readout">
+          <div>words: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div>middle heading: <span id="angle-out">&ndash;</span></div>
+          <div id="arc-row">arcs at middle point: <span id="arc-out">&ndash;</span></div>
+          <div id="cusp-row" hidden>reversals: <span id="cusp-out">&ndash;</span></div>
+          <div id="save-row" hidden>vs. forward-only: <span id="save-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Length against middle heading</h3>
+  <p>The curve shows the total length as a function of the heading at the middle point, with breaks where the length jumps. When reversing is enabled, the forward-only Dubins curve is shown as a dashed gray line and the Reeds&ndash;Shepp curve is drawn in orange.</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below. The reversing mode uses a Reeds&ndash;Shepp solver adapted from <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/ReedsSheppStateSpace.cpp">OMPL ReedsSheppStateSpace</a> (BSD 3-Clause).</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">Z. Chen and T. Shima, &ldquo;Shortest Dubins paths through three points,&rdquo; <em>Automatica</em>, vol. 105, pp. 368&ndash;375, 2019. <a href="https://doi.org/10.1016/j.automatica.2019.04.007">doi:10.1016/j.automatica.2019.04.007</a></div></li>
+    <li><div class="cite">X. Zhou, W. Zhang, L. Li, H. Gao, D. Zhang, Z. Zhang, Z. Li, and Q. Lei, &ldquo;MIPLP: A Mixed-Integer Piecewise-Linear Programming Path-Planning Approach for the Three-Point Reeds&ndash;Shepp Problem,&rdquo; <em>Drones</em>, vol. 10, no. 6, art. 408, 2026. <a href="https://doi.org/10.3390/drones10060408">doi:10.3390/drones10060408</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/path-to-circle.js?v=20261225q"></script>
+<script src="js/reeds-shepp.js?v=20261226v"></script>
+<script src="js/three-point.js?v=20261228p"></script>
+<script src="js/three-point-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

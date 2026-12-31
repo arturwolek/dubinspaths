@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Dubins paths in heterogeneous media | Dubins Paths Explorer</title>
+<meta name="description" content="Optimal planar and 3D Dubins paths across heterogeneous media with position-varying turn limits or region-varying speeds, with an interactive visualizer.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/heterogeneous-media.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins paths in heterogeneous media | Dubins Paths Explorer">
+<meta property="og:description" content="Optimal planar and 3D Dubins paths across heterogeneous media with position-varying turn limits or region-varying speeds, with an interactive visualizer.">
+<meta property="og:url" content="https://dubinspaths.com/heterogeneous-media.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/heterogeneous-media.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Side-by-side comparison of optimal paths under a position-varying turn limit (reflection dip into a tight-turn region) and a region-varying forward speed (refracted crossing).">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins paths in heterogeneous media | Dubins Paths Explorer">
+<meta name="twitter:description" content="Optimal planar and 3D Dubins paths across heterogeneous media with position-varying turn limits or region-varying speeds, with an interactive visualizer.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/heterogeneous-media.png">
+<meta name="twitter:image:alt" content="Side-by-side comparison of optimal paths under a position-varying turn limit (reflection dip into a tight-turn region) and a region-varying forward speed (refracted crossing).">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/heterogeneous-media.html#webpage", "name": "Dubins paths in heterogeneous media", "description": "Optimal planar and 3D Dubins paths across heterogeneous media with position-varying turn limits or region-varying speeds, with an interactive visualizer.", "url": "https://dubinspaths.com/heterogeneous-media.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/heterogeneous-media.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins paths in heterogeneous media", "item": "https://dubinspaths.com/heterogeneous-media.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins paths in heterogeneous media</h1>
+  <p class="lede">Optimal bounded-curvature paths across two planar regions when either the turn limit varies with position or the forward speed differs across terrain.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem when the turn limit or the speed differs between two regions.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>A classical <a href="dubins-2d.html">Dubins vehicle</a> travels in a uniform plane with a fixed forward speed and a fixed minimum turning radius. In practice, ground robots and aircraft cross regions with different surface traction, air density, or speed limits. Two planar heterogeneous-media models separated by a horizontal boundary \(y = y_b\) are considered here.</p>
+
+  <p><strong>Position-varying turn limit (H&eacute;riss&eacute; and Pepy, 2013).</strong> The vehicle moves forward with positive speed (constant in the mobile-robot example) and minimizes total path length \(s_f\). Parameterized by arc length \(s\) with heading \(\theta\) measured counterclockwise from the \(x\)-axis (writing \(y\) for the coordinate along which the bound varies, denoted \(z\) in the paper), the kinematics are</p>
+  <p>$$ \begin{gathered} \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} = c(y)\,u, \quad |u| \le 1, \end{gathered} $$</p>
+  <p>where \(c(y) &gt; 0\) is the maximum curvature at position \(y\). For two half-planes with different traction limits for a wheeled robot, \(c(y) = c_1 = 1/\rho_1\) below the boundary (\(y &lt; y_b\)) and \(c(y) = c_2 = 1/\rho_2\) above it (\(y &gt; y_b\)). The paper also analyzes a high-altitude glider in the vertical plane whose maximum lift-induced curvature decreases exponentially with altitude.</p>
+
+  <p><strong>Region-varying forward speed (Sanfelice and Frazzoli, 2008).</strong> The plane is partitioned into an upper patch \(P_1 = \{y \ge y_b\}\) with forward speed \(v_1 &gt; 0\) and a lower patch \(P_2 = \{y \le y_b\}\) with forward speed \(v_2 &gt; 0\), while the angular turn rate obeys a common bound \(|u| \le \omega_{\max}\) (\(\omega_{\max} = 1\) in the paper). In the paper&rsquo;s north-referenced heading \(\phi\) measured clockwise from the \(+y\)-axis, the flow in patch \(P_q\) (\(q \in \{1, 2\}\)) is</p>
+  <p>$$ \begin{gathered} \dot{x} = v_q \sin\phi, \quad \dot{y} = v_q \cos\phi, \\ \dot{\phi} = u, \quad |u| \le \omega_{\max}, \end{gathered} $$</p>
+  <p>so the minimum turning radius in patch \(P_q\) scales with speed as \(\rho_q = v_q / \omega_{\max}\), and the objective is to minimize the total transfer time \(T\).</p>
+
+  <h2>2. Method</h2>
+  <p>Because the dynamics jump at \(y = y_b\), both papers apply Sussmann&rsquo;s hybrid maximum principle to derive optimality conditions within each region and at boundary crossings.</p>
+
+  <p><strong>Position-varying turn limit (H&eacute;riss&eacute; and Pepy, 2013).</strong> Each piece inside a constant-curvature half-plane is Dubins-optimal (\(CCC\) or \(CSC\)) with \(u \in \{-1, 0, 1\}\). Straight segments cross unchanged, while crossing arcs keep their turn direction as the radius switches between \(\rho_1\) and \(\rho_2\). For monotonic \(c(y)\), Theorem 3.4 proves that an optimal path containing a line segment can contain at most one other line segment with opposite orientation, yielding forms \(C^{n_1} S_\alpha C^{n_2}\) or a single <em>reflection</em> \(C^{n_1} S_{-\alpha} C S_{+\alpha} C^{n_2}\) (the authors conjecture \(n_1 = n_2 = 1\) and leave this open; in the two-half-plane case, the middle arc dips into the tighter-turn half-plane). For two half-planes with \(c_1 &gt; c_2\), the crossing angle \(|\theta_s|\) and line angle \(|\alpha|\) satisfy</p>
+  <p>$$ \begin{gathered} \sin|\theta_s|\sin|\alpha| = \\ \frac{c_1 - c_2}{c_1}\bigl(1 - \cos|\theta_s|\cos|\alpha|\bigr). \end{gathered} $$</p>
+
+  <p><strong>Region-varying forward speed (Sanfelice and Frazzoli, 2008).</strong> Theorem 1 shows that each piece in patch \(P_q\) is Dubins-optimal with radius \(\rho_q = v_q / \omega_{\max}\), the control type cannot switch at the boundary, and straight crossings must be orthogonal (\(\phi = 0\) or \(\pi\)). Single-crossing paths thus belong to \(C_1 L_1 C_2 L_2 C_3\), \(C_1 C_2 C_3 L_1 C_4\), \(C_1 C_2 C_3 C_4 C_5\), \(C_1 L_1 C_2 C_3 C_4\), or orthogonal \(C_1 L_1 C_2\) (Corollary 1, with \(L\) straight). For an arc crossing at angle \(\phi^*\) from the normal between \(\phi_1\) in \(P_1\) and \(\phi_2\) in \(P_2\), with \(\Delta\phi_1 = \phi^* - \phi_1\) and \(\Delta\phi_2 = \phi_2 - \phi^*\), Theorem 2 gives a generalized Snell law:</p>
+  <p>$$ \frac{v_1}{v_2} = \frac{1 + \cot\phi_2 \cot\!\left(\tfrac{\Delta\phi_1 - \Delta\phi_2 + \phi_1 + \phi_2}{2}\right)}{1 + \cot\phi_1 \cot\!\left(\tfrac{\Delta\phi_1 - \Delta\phi_2 + \phi_1 + \phi_2}{2}\right)}. $$</p>
+  <p>On an \(L_1 C L_2\) transition, this reduces to Snell&rsquo;s law \(v_1 / v_2 = \sin\phi_1 / \sin\phi_2\) with \(\phi^* = (\phi_1 + \phi_2)/2\). Endpoints in the slower region can also save time via a two-crossing detour near \(\sin\phi_c = v_{\text{slow}}/v_{\text{fast}}\).</p>
+
+  <figure class="method-fig"><img src="img/method/heterogeneous-media.svg" alt="Side-by-side comparison of optimal paths under a position-varying turn limit (reflection dip into a tight-turn region) and a region-varying forward speed (refracted crossing between faster and slower regions)." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Left: under a position-varying turn limit (H&eacute;riss&eacute; and Pepy, 2013), dipping into the tight-turn region replaces a wide uniform-region loop. Right: under region-varying forward speed (Sanfelice and Frazzoli, 2008), traveling farther in the faster region and crossing along a curved arc yields a shorter travel time than a straight-crossing baseline.</figcaption></figure>
+
+  <p><strong>3D altitude-dependent turn radius (Pharpatara, H&eacute;riss&eacute;, and Bestaoui, 2015).</strong> Extending the exponential-density planar model to 3D space for a high-altitude glider, air density decays with altitude \(z\) as \(\rho(z) = \rho_0 e^{-z / z_r}\), so the maximum achievable path curvature decays as</p>
+  <p>$$ c(z) = c_0 e^{-z / z_r}, \qquad \rho_{\min}(z) = \frac{1}{c_0} e^{z / z_r}, $$</p>
+  <p>with arc-length kinematics \(x' = \cos\gamma\cos\chi\), \(y' = \cos\gamma\sin\chi\), \(z' = \sin\gamma\), \(\gamma' = c(z)\mu\), and \(\chi' = c(z)\eta / \cos\gamma\) under \(\mu^2 + \eta^2 \le 1\). For well-separated states, Pharpatara, H&eacute;riss&eacute;, and Bestaoui construct 3D \(CSC\) paths by placing the initial and terminal maximum-curvature arcs in tilted planes \(P_1\) and \(P_2\) that both contain the connecting straight line \(\mathbf{l}\), where along each planar arc the curvature obeys \(\kappa(\theta_p) = \kappa_{\text{ref}} + u_p (\cos\varphi / z_r)(\cos\theta_p - \cos\theta_{p,\text{ref}})\) (with \(\varphi\) the plane&rsquo;s tilt from vertical), and solving for the line direction \(\hat{\mathbf{l}}\) so that \(\boldsymbol{\xi}_2 - \boldsymbol{\xi}_1\) aligns with \(\hat{\mathbf{l}}\).</p>
+
+
+  <h2>3. Interactive visualization</h2>
+  <p>Select a model and preset, or drag the <strong>start</strong> and <strong>goal</strong> markers to move them and their round handles to change their headings. The dashed horizontal boundary can also be dragged vertically. The solid orange curve is the computed optimal path, hollow orange rings mark boundary crossings, and the dashed blue curve shows the uniform-region or naive straight-crossing baseline when it differs from the optimum.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0">
+        <canvas id="canvas"></canvas>
+        <canvas id="curv-3d-chart" style="width:100%;height:190px;margin-top:10px;border:1px solid var(--panel-border);display:block;" hidden aria-label="Curvature versus arc length"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="hetero-3d-mode"> <span>3D altitude-dependent turn radius (Pharpatara et al., 2015)</span></label>
+        </div>
+
+        <div id="hetero-2d-panel" class="controls">
+        <div class="control">
+          <label for="mode-select">Model</label>
+          <select id="mode-select" style="width:100%;max-width:100%">
+            <option value="curvature">Position-varying turn limit</option>
+            <option value="speed" selected>Region-varying forward speed</option>
+          </select>
+          <span class="hint" id="mode-hint"></span>
+        </div>
+
+        <div class="control">
+          <label for="preset-select">Preset scenario</label>
+          <select id="preset-select" style="width:100%;max-width:100%"></select>
+        </div>
+
+        <div id="curvature-controls" class="controls">
+          <div class="control">
+            <label><span>Lower turning radius \(\rho_1\)</span> <span class="val" id="r-lo-val"></span></label>
+            <input type="range" id="r-lo" min="0.3" max="3.5" step="0.05" value="0.45">
+          </div>
+          <div class="control">
+            <label><span>Upper turning radius \(\rho_2\)</span> <span class="val" id="r-up-val"></span></label>
+            <input type="range" id="r-up" min="0.3" max="3.5" step="0.05" value="3.0">
+          </div>
+        </div>
+
+        <div id="speed-controls" class="controls" hidden>
+          <div class="control">
+            <label><span>Upper speed \(v_1\)</span> <span class="val" id="v-up-val"></span></label>
+            <input type="range" id="v-up" min="0.5" max="3.0" step="0.05" value="2.0">
+          </div>
+          <div class="control">
+            <label><span>Lower speed \(v_2\)</span> <span class="val" id="v-lo-val"></span></label>
+            <input type="range" id="v-lo" min="0.5" max="3.0" step="0.05" value="1.0">
+          </div>
+          <div class="control">
+            <label><span>Max turn rate \(\omega_{\max}\)</span> <span class="val" id="omega-max-val"></span></label>
+            <input type="range" id="omega-max" min="0.4" max="2.5" step="0.05" value="1.0">
+          </div>
+        </div>
+
+        <div class="control">
+          <label><span>Boundary height \(y_b\)</span> <span class="val" id="y-bound-val"></span></label>
+          <input type="range" id="y-bound" min="-3.0" max="3.0" step="0.05" value="0">
+        </div>
+
+        <div class="control">
+          <label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="show-baseline" checked> Show baseline path</label>
+          <label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="show-marks" checked> Show segment transitions</label>
+        </div>
+        </div>
+
+        <div id="hetero-3d-panel" class="controls" hidden>
+          <div class="control">
+            <label for="preset-3d">3D case study (Table 1)</label>
+            <select id="preset-3d" style="width:100%"></select>
+          </div>
+          <div class="control">
+            <label><span>Sea-level curvature \(c_0\)</span> <span class="val" id="c0-3d-val"></span></label>
+            <input type="range" id="c0-3d" min="0.6" max="2.4" step="0.1" value="1.4">
+          </div>
+          <div class="control">
+            <label><span>Scale height \(z_r\)</span> <span class="val" id="zr-3d-val"></span></label>
+            <input type="range" id="zr-3d" min="4.0" max="20.0" step="0.5" value="7.5">
+          </div>
+          <div class="control">
+            <label><span>Goal altitude \(z_f\)</span> <span class="val" id="zf-3d-val"></span></label>
+            <input type="range" id="zf-3d" min="0.5" max="28.0" step="0.5" value="25">
+          </div>
+          <div class="control">
+            <label><span>Goal azimuth \(\chi_f\)</span> <span class="val" id="chif-3d-val"></span></label>
+            <input type="range" id="chif-3d" min="-180" max="180" step="5" value="60">
+          </div>
+          <div class="control">
+            <label><span>Goal pitch \(\gamma_f\)</span> <span class="val" id="gamf-3d-val"></span></label>
+            <input type="range" id="gamf-3d" min="-60" max="60" step="5" value="-15">
+          </div>
+          <div class="control">
+            <label for="view-3d">3D view (or drag canvas)</label>
+            <select id="view-3d" style="width:100%">
+              <option value="oblique" selected>Oblique</option>
+              <option value="side">Side (x-z)</option>
+              <option value="top">Top (x-y)</option>
+            </select>
+          </div>
+          <div class="control">
+            <label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="show-const-3d" checked> Show constant-curvature 3D CSC</label>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div><span id="word-label">path:</span> <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len"><span id="cost-label">path length:</span> <span id="cost-out">&ndash;</span></div>
+          <div id="aux-row" hidden><span id="aux-label">path length:</span> <span id="aux-out">&ndash;</span></div>
+          <div><span id="base-label">baseline:</span> <span id="base-out">&ndash;</span></div>
+          <div><span id="cross-label">boundary:</span> <span id="cross-out">&ndash;</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="reset-btn">Reset preset</button>
+        </div>
+        <p class="hint" id="canvas-hint">The canvas spans \(\pm 6\) length units. A vertical bar \(|\) in the path readout marks a crossing of \(y = y_b\).</p>
+        <p class="hint" id="canvas-hint-3d" hidden>Drag the 3D canvas to rotate the view. Minimum turning radius grows with altitude as \(\rho_{\min}(z) = e^{z / z_r} / c_0\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">B. H&eacute;riss&eacute; and R. Pepy, &ldquo;Shortest paths for the Dubins&rsquo; vehicle in heterogeneous environments,&rdquo; <em>52nd IEEE Conference on Decision and Control</em>, pp. 4504&ndash;4509, 2013. <a href="https://doi.org/10.1109/CDC.2013.6760583">doi:10.1109/CDC.2013.6760583</a> (<a href="https://hal.science/hal-00861238v2">HAL: hal-00861238v2</a>).</div></li>
+    <li><div class="cite">P. Pharpatara, B. H&eacute;riss&eacute;, and Y. Bestaoui, &ldquo;3D-shortest paths for a hypersonic glider in a heterogeneous environment,&rdquo; <em>IFAC-PapersOnLine</em>, vol. 48, no. 9, pp. 186&ndash;191, 2015. <a href="https://doi.org/10.1016/j.ifacol.2015.08.081">doi:10.1016/j.ifacol.2015.08.081</a> (<a href="https://hal.science/hal-01163725">HAL: hal-01163725</a>).</div></li>
+    <li><div class="cite">R. G. Sanfelice and E. Frazzoli, &ldquo;On the optimality of Dubins paths across heterogeneous terrain,&rdquo; <em>Hybrid Systems: Computation and Control</em>, Lecture Notes in Computer Science, vol. 4981, pp. 457&ndash;470, 2008. <a href="https://doi.org/10.1007/978-3-540-78929-1_33">doi:10.1007/978-3-540-78929-1_33</a> (<a href="https://hybrid.soe.ucsc.edu/sites/default/files/preprints/23.pdf">preprint</a>).</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/heterogeneous-media.js?v=20261228a"></script>
+<script src="js/heterogeneous-media-app.js?v=20261229a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

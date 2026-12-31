@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest path inside a convex polygon | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest path of bounded curvature between two poses inside a convex polygon, with draggable walls and an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/convex-polygon.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shortest path inside a convex polygon | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest path of bounded curvature between two poses inside a convex polygon, with draggable walls and an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/convex-polygon.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/convex-polygon.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path that stays inside a pentagon and touches two walls, compared with a shorter Dubins path that crosses the boundary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shortest path inside a convex polygon | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest path of bounded curvature between two poses inside a convex polygon, with draggable walls and an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/convex-polygon.png">
+<meta name="twitter:image:alt" content="A path that stays inside a pentagon and touches two walls, compared with a shorter Dubins path that crosses the boundary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/convex-polygon.html#webpage", "name": "Shortest path inside a convex polygon", "description": "Shortest path of bounded curvature between two poses inside a convex polygon, with draggable walls and an interactive visualization.", "url": "https://dubinspaths.com/convex-polygon.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/convex-polygon.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Shortest path inside a convex polygon", "item": "https://dubinspaths.com/convex-polygon.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Shortest path inside a convex polygon</h1>
+  <p class="lede">The shortest path of bounded curvature between two poses that stays inside a convex polygon.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with the added requirement that the path stay inside a convex polygon.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car, i.e., a vehicle that moves forward with unit speed and turns with a radius of at least \(\rho\),</p>
+  <p>$$\begin{aligned} \frac{dx}{ds} &= \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} &= u, \quad |u| \le \frac{1}{\rho} \end{aligned}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. Let \(P\) be a convex polygon with \(n\) edges (the walls). Given a start pose \(I\) and a goal pose \(F\) inside \(P\), the problem is to find the shortest path from \(I\) to \(F\) that satisfies the curvature bound and remains in \(P\), where touching a wall is allowed. Such a path does not exist for some pairs of poses.</p>
+
+  <h2>2. Method</h2>
+  <p>Agarwal et al. showed that a shortest path in \(P\) is either a Dubins path or one of a finite set of types with at most eight straight or radius-\(\rho\) arc segments. Most arcs lie on a finite set of turning circles (at \(I\) and \(F\), tangent to two walls, tangent to one wall and an endpoint circle, or tangent to those); the exception has two consecutive wall-touching turns between two straight segments, leaving one free shift parameter along the wall. Agarwal et al. solve that remaining type algebraically (and reduce the full search to \(O(n^2 \log n)\) time); this page instead searches the free shift parameter numerically along each wall with local refinement.</p>
+  <figure class="method-fig"><img src="img/method/convex-polygon.svg" alt="A path that stays inside a pentagon and touches two walls, compared with a shorter Dubins path that crosses the boundary" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>In this example, the Dubins path without walls (dashed) leaves the polygon. The shortest path found inside the polygon (solid) is longer, and two of its arcs touch a wall.</figcaption></figure>
+  <p>An optional overlay displays the free-heading reachable region \(\mathrm{reach}(I)\) of Ahn, Cheong, Matou&scaron;ek, and Vigneron (2012), whose points are reached by a CS path from \(I\) or by a wall-tangent RL/LR start followed by a one-direction CSCS path (CCSCS in total). When a wall configuration&rsquo;s forward chain does not intersect the interior of its turning disk, its reachable points are the union of the directly accessible regions of the disks in the filling \(\mathrm{fil}(P)\) and of extreme boundary-touching disks along the forward chain; otherwise only its own directly accessible region is reached. Here, the resulting union of directly accessible regions is rasterized on a grid rather than traced explicitly as \(O(n)\) circular arcs.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag their small handles to change the headings. Drag a <strong>wall</strong> or a <strong>vertex</strong> to change the polygon, which remains convex. The shortest path found is orange, the dashed dark gray path is the shortest path with no walls, and the dashed circles are the turning circles at the two ends. Selecting <strong>Show reachable region from start</strong> overlays the free-heading reachable region (shaded blue inside the polygon, with unreachable areas in brown) and reports the reachable area fraction. While an item is dragged, the paths with a free parameter are left out.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas" style="touch-action:none;"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.5" max="2.5" step="0.01" value="1.5">
+        </div>
+        <div class="control">
+          <label for="shape">Polygon</label>
+          <select id="shape">
+            <option value="hexagon">hexagon</option>
+            <option value="pentagon" selected>pentagon</option>
+            <option value="quadrilateral">quadrilateral</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-open" checked> Show the path with no walls</label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-reach"> Show reachable region from start</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div>segments: <span id="count-out">&ndash;</span></div>
+          <div>length with no walls: <span id="open-out">&ndash;</span></div>
+          <div id="reach-out" hidden style="margin-top:6px;border-top:1px solid var(--panel-border);padding-top:6px;">
+            <div>reachable area: <span id="reach-area">&ndash;</span></div>
+            <div>goal point (free heading): <span id="reach-goal">&ndash;</span></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. In the path word, L is a left turn, R is a right turn, and S is a straight segment. When the reachable region overlay is enabled, points reachable from the start with a free final heading are shaded blue and unreachable points are shaded brown.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Turning radius \(\rho\)</td><td>\(1.5\) by default</td><td>chosen for this page (the paper uses \(\rho = 1\))</td></tr>
+    <tr><td>Maximum number of segments</td><td>\(8\)</td><td>Agarwal et al.</td></tr>
+    <tr><td>Samples of the free parameter along a wall</td><td>\(25\)</td><td>chosen for this page</td></tr>
+    <tr><td>Preset polygons and poses</td><td>as drawn</td><td>chosen for this page</td></tr>
+  </table>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">P. K. Agarwal, T. Biedl, S. Lazard, S. Robbins, S. Suri, and S. Whitesides, &ldquo;Curvature-constrained shortest paths in a convex polygon,&rdquo; <em>SIAM Journal on Computing</em>, vol. 31, no. 6, pp. 1814&ndash;1851, 2002. <a href="https://doi.org/10.1137/S0097539700374550">doi:10.1137/S0097539700374550</a> (<a href="https://inria.hal.science/inria-00100887">open copy</a>)</div></li>
+    <li><div class="cite">H.-K. Ahn, O. Cheong, J. Matou&scaron;ek, and A. Vigneron, &ldquo;Reachability by paths of bounded curvature in a convex polygon,&rdquo; <em>Computational Geometry</em>, vol. 45, no. 1&ndash;2, pp. 21&ndash;32, 2012. <a href="https://doi.org/10.1016/j.comgeo.2011.07.003">doi:10.1016/j.comgeo.2011.07.003</a> (<a href="https://arxiv.org/abs/1008.4244">arXiv:1008.4244</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/convex-polygon.js?v=20261226j"></script>
+<script src="js/convex-polygon-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

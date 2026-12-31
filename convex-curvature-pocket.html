@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximum subset with bounded convex curvature | Dubins Paths Explorer</title>
+<meta name="description" content="Unique maximum subset of a polygonal pocket whose boundary has bounded convex curvature (Abrahamsen and Thorup, SoCG 2016), with exact inner offset locus and interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/convex-curvature-pocket.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maximum subset with bounded convex curvature | Dubins Paths Explorer">
+<meta property="og:description" content="Unique maximum subset of a polygonal pocket whose boundary has bounded convex curvature (Abrahamsen and Thorup, SoCG 2016), with exact inner offset locus and interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/convex-curvature-pocket.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/convex-curvature-pocket.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maximum subset Q(P, R) of a polygonal pocket with radius-R convex fillet arcs, sharp reflex corners, and inner offset locus">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Maximum subset with bounded convex curvature | Dubins Paths Explorer">
+<meta name="twitter:description" content="Unique maximum subset of a polygonal pocket whose boundary has bounded convex curvature (Abrahamsen and Thorup, SoCG 2016), with exact inner offset locus and interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/convex-curvature-pocket.png">
+<meta name="twitter:image:alt" content="Maximum subset Q(P, R) of a polygonal pocket with radius-R convex fillet arcs, sharp reflex corners, and inner offset locus">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/convex-curvature-pocket.html#webpage", "name": "Maximum subset with bounded convex curvature", "description": "Unique maximum subset of a polygonal pocket whose boundary has bounded convex curvature (Abrahamsen and Thorup, SoCG 2016), with exact inner offset locus and interactive visualization.", "url": "https://dubinspaths.com/convex-curvature-pocket.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/convex-curvature-pocket.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Maximum subset with bounded convex curvature", "item": "https://dubinspaths.com/convex-curvature-pocket.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Maximum subset with bounded convex curvature</h1>
+  <p class="lede">The unique largest subset of a polygonal pocket whose counterclockwise boundary turns left with curvature at most \(1/R\), while permitting sharp concave corners.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The bound on curvature is that of a Dubins path, applied to the left turns of a closed boundary.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a simply-connected polygonal pocket \(P \subset \mathbb{R}^2\) with counterclockwise boundary \(\partial P\), and a minimum convex turning radius \(R &gt; 0\) (curvature bound \(\kappa_{\max} = 1/R\)). A closed, weakly simple boundary curve \(\gamma\) traversed in counterclockwise order has <em>bounded convex curvature</em> if it belongs locally to the one-sided curvature class \(L^+\), meaning its signed curvature satisfies</p>
+  <p>$$ \frac{dx}{ds} = \cos\theta, \qquad \frac{dy}{ds} = \sin\theta, \qquad \frac{d\theta}{ds} = \kappa(s) \le \frac{1}{R} $$</p>
+  <p>along every smooth piece, while arbitrarily sharp right turns (concave corners where \(\theta\) jumps negatively) are allowed. A planar region \(Q \subseteq P\) has bounded convex curvature if every connected component of \(Q\) is simply-connected and bounded by a curve of bounded convex curvature.</p>
+  <p>This asymmetry arises directly in computer-aided pocket milling: when a rough tool removes a boundary layer at constant feed rate, tight convex turns increase radial cutter engagement and risk tool breakage, whereas concave turns reduce engagement and can be machined sharply. Furthermore, when \(P\) itself is obtained as the inward \(r\)-offset of an outer pocket \(S\) for a circular tool of radius \(r \ge R\), every concave arc of \(\partial P\) already has radius at least \(r \ge R\); computing the maximum subset \(Q(P, R) \subseteq P\) of bounded convex curvature therefore yields the unique largest region whose boundary toolpath has two-sided bounded curvature \(|\kappa| \le 1/R\).</p>
+  <p>Abrahamsen and Thorup (2016) prove that the family of bounded-convex-curvature subsets of \(P\) is closed under taking unions and filling holes: if \(Q_1, Q_2 \subseteq P\) both have bounded convex curvature, then so does their union with any holes filled, denoted \(Q_1 \uplus Q_2\). Consequently, there exists a <em>unique</em> maximum subset \(Q(P, R) \subseteq P\) containing every other bounded-convex-curvature subset \(Q' \subseteq P\). By a one-sided generalization of the Pestov and Ionin theorem, every nonempty connected component of \(Q(P, R)\) must contain an open disk of radius \(R\).</p>
+
+  <h2>2. Method</h2>
+  <p>Abrahamsen and Thorup (2016) compute \(Q(P, R)\) in \(O(n \log n)\) time and \(O(n)\) space for a general curvilinear polygon \(\partial P\) of \(n\) line segments and circular arcs by iterative pruning from \(P_1 = P\). All convex arcs of \(\partial P_1\) with radius less than \(R\) and all convex vertices of \(\partial P_1\) are pushed onto a stack \(\Sigma\). While \(\Sigma\) is nonempty, the algorithm pops a violating object \(\sigma\) (a convex input arc of radius less than \(R\), a convex vertex, or a non-perfect radius-\(R\) cut arc \(B\) having at least one convex endpoint) and eliminates it by removing a connected corner region \(V \subseteq P\) cut off by a circular arc \(C\) of radius \(R\), updating \(P \leftarrow P \setminus V\) and pushing any newly created cut arcs onto \(\Sigma\). The interactive visualization below restricts \(P\) to straight-edged simple polygons and computes each cut directly rather than with the data structures behind the \(O(n \log n)\) bound.</p>
+  <p>Each cut arc \(C\) is determined by tracing a conic bisector curve \(\xi(A_0, A_1, x_0)\) between the neighboring boundary elements \(A_0\) and \(A_1\) at a convex vertex, between a cut arc \(B\) and the adjacent element at its convex endpoint when the other endpoint of \(B\) is concave, or between the arcs flanking \(B\) starting at an intersection point \(x_0 \in \xi(A_0, B, s(B)) \cap \xi(B, A_1, t(B))\) when neither endpoint of \(B\) is a concave vertex. The clearance circle \(C_x\) centered at \(x \in \xi\) grows through up to three intervals: osculating both \(A_0\) and \(A_1\), passing through one endpoint while osculating the other, and finally passing through both \(s(A_0)\) and \(t(A_1)\). The first point \(x_3 \in \xi\) where \(C_{x_3}\) reaches radius \(R\) defines \(C = C_{x_3}[\Pi_0(x_3), \Pi_1(x_3)]\). If no such \(x_3\) exists on a shrinking component, the entire component cannot contain a radius-\(R\) disk and is discarded. Every concave vertex of \(\partial Q(P, R)\) belongs to \(\partial P\), and every convex fillet arc has exact radius \(R\); a single cut can also split a component into two or more accessible islands.</p>
+  <p>For comparison and tool-center visualization, this page also computes the exact inward \(R\)-offset (disk-center locus)</p>
+  <p>$$ I(P, R) = \{ c \in P : \operatorname{dist}(c, \partial P) \ge R \}, $$</p>
+  <p>whose boundary consists of inward-shifted polygon edges and concave radius-\(R\) circular arcs centered at reflex vertices of \(\partial P\). As shown by Abrahamsen and Thorup (2016), the classical double-offset opening \(O(P, R) = \bigcup_{c \in I(P, R)} \overline{D}_R(c)\) always satisfies \(O(P, R) \subseteq Q(P, R)\), and coincides with \(Q(P, R)\) on convex pockets and wide passages. Near a narrow reflex neck of width less than \(2R\), however, \(I(P, R)\) disconnects into separate islands while \(Q(P, R)\) can remain connected through the neck with straight walls and sharp reflex turns.</p>
+  <figure class="method-fig"><img src="img/method/convex-curvature-pocket.svg" alt="Left: an L-shaped pocket with its maximum bounded-curvature subset Q(P, R) bounded by blue straight segments and orange radius-R fillet arcs, keeping the reflex corner sharp, with dashed green inner locus I(P, R) and a rolling disk of radius R. Right: a narrow reflex neck where I(P, R) disconnects into two islands while exact Q(P, R) bridges the neck." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Left: the unique maximum subset \(Q(P, R)\) inside an L-pocket replaces every convex corner with an exact radius-\(R\) circular fillet arc (orange) while leaving the reflex corner sharp; the dashed green curve shows the inward disk-center locus \(I(P, R)\). Right: in a narrow reflex neck of width less than \(2R\), \(I(P, R)\) disconnects and the double-offset heuristic leaves the neck unmachined, whereas exact \(Q(P, R)\) remains connected.</figcaption></figure>
+  <p>For related bounded-curvature geometry in polygonal environments, see <a href="convex-polygon.html">shortest path inside a convex polygon</a>, <a href="convex-dubins-hull.html">convex tours of bounded curvature</a>, and <a href="dubins-coverage.html">coverage of a region with holes</a>.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag any corner of the pocket \(P\) to reshape it (moves causing self-intersection are ignored). The teal region is the primary component of the unique maximum subset \(Q(P, R)\), with orange radius-\(R\) circular fillet arcs, blue straight boundary segments on \(\partial P\), gold dots at sharp reflex corners, and hatched coral areas showing the uncovered leftovers \(P \setminus Q\). The dashed green curve is the exact inner disk-center locus \(I(P, R)\). Select <strong>Play</strong> or drag the rolling-disk slider to roll a radius-\(R\) disk around \(\partial I(P, R)\), and click or drag on the area curve below the map to sweep \(R\). Try the <strong>Narrow-neck dumbbell pocket</strong> and sweep \(R\) from \(0.30\) to \(1.40\) to watch \(I(P, R)\) disconnect first (creating a positive gap over the double-offset heuristic) before \(Q(P, R)\) itself splits into two accessible islands.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="area-chart" style="display:block;width:100%;height:152px;margin-top:10px;border:1px solid var(--panel-border);border-radius:2px;touch-action:none;cursor:ew-resize;" aria-label="Accessible area A(Q) versus minimum turning radius R"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Pocket preset</label>
+          <select id="preset">
+            <option value="notched-mold">Asymmetric notched mold pocket</option>
+            <option value="dumbbell">Narrow-neck dumbbell pocket</option>
+            <option value="l-pocket" selected>Sharp-corner L-pocket</option>
+            <option value="star-die">Star / multi-corner die cavity</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Minimum radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.15" max="2.60" step="0.05" value="0.95">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-inner" checked> <span>Show inner center locus \(I(P, R)\)</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-disk" checked> <span>Show rolling radius-\(R\) disk</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-secondary" checked> <span>Show secondary components</span></label>
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-passes"> <span>Show contour-parallel passes</span></label>
+        </div>
+        <div class="control">
+          <label><span>Rolling disk progress</span> <span class="val" id="progress-val"></span></label>
+          <input type="range" id="progress" min="0" max="1" step="0.002" value="0">
+        </div>
+        <div class="readout">
+          <div class="len">accessible \(A(Q)\): <span id="area-out">&ndash;</span></div>
+          <div>uncovered \(A(P \setminus Q)\): <span id="waste-out">&ndash;</span></div>
+          <div>boundary \(|\partial Q|\): <span id="perim-out">&ndash;</span></div>
+          <div>components: <span id="comp-out">&ndash;</span></div>
+          <div>max convex \(\kappa\): <span id="curv-out">&ndash;</span></div>
+          <div>compute: <span id="solve-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">The workspace spans roughly \(\pm 5.5\) length units (grid spacing \(1.0\) unit). Convex curvature along \(\partial Q\) never exceeds \(1/R\), while reflex corners remain sharp.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <div style="overflow-x:auto;max-width:100%;">
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Minimum convex turning radius \(R\)</td><td>\(0.95\) by default (\(0.15\) to \(2.60\))</td><td>chosen for this page (the paper normalizes \(R = 1\))</td></tr>
+    <tr><td>Curvature bound \(\kappa_{\max}\)</td><td>\(1/R\) on convex turns; unbounded on concave turns</td><td>Abrahamsen and Thorup (2016), Sec. 1</td></tr>
+    <tr><td>Contour-parallel pass stepover</td><td>\(0.65 R\) inward from \(I(P, R)\)</td><td>chosen for this page</td></tr>
+    <tr><td>Pocket presets</td><td>\(6\) to \(14\) vertices</td><td>chosen for this page</td></tr>
+  </table>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">M. Abrahamsen and M. Thorup, &ldquo;Finding the Maximum Subset with Bounded Convex Curvature,&rdquo; in <em>32nd International Symposium on Computational Geometry (SoCG 2016)</em>, LIPIcs, vol. 51, pp. 4:1&ndash;4:17, 2016. <a href="https://doi.org/10.4230/LIPIcs.SoCG.2016.4" target="_blank" rel="noopener">doi:10.4230/LIPIcs.SoCG.2016.4</a> (<a href="https://arxiv.org/abs/1603.02080v1" target="_blank" rel="noopener">arXiv:1603.02080v1</a>; later rewritten as a journal version in <em>Discrete &amp; Computational Geometry</em>, 2022)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/convex-curvature-pocket.js?v=20261228a"></script>
+<script src="js/convex-curvature-pocket-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torus-based 3D curvature-constrained paths | Dubins Paths Explorer</title>
+<meta name="description" content="Torus-based three-dimensional curvature-constrained paths using tangent horn tori at the start and goal poses (Hurley, Lind, and Kehoe, 2013), with an interactive 3D visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/torus-3d-paths.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Torus-based 3D curvature-constrained paths | Dubins Paths Explorer">
+<meta property="og:description" content="Torus-based three-dimensional curvature-constrained paths using tangent horn tori at the start and goal poses (Hurley, Lind, and Kehoe, 2013), with an interactive 3D visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/torus-3d-paths.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/torus-3d-paths.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Start and goal 3D horn tori connected by a curvature-constrained curve-straight-curve path with meridian planes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Torus-based 3D curvature-constrained paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Torus-based three-dimensional curvature-constrained paths using tangent horn tori at the start and goal poses (Hurley, Lind, and Kehoe, 2013), with an interactive 3D visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/torus-3d-paths.png">
+<meta name="twitter:image:alt" content="Start and goal 3D horn tori connected by a curvature-constrained curve-straight-curve path with meridian planes">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/torus-3d-paths.html#webpage", "name": "Torus-based 3D curvature-constrained paths", "description": "Torus-based three-dimensional curvature-constrained paths using tangent horn tori at the start and goal poses (Hurley, Lind, and Kehoe, 2013), with an interactive 3D visualization and references.", "url": "https://dubinspaths.com/torus-3d-paths.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/torus-3d-paths.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Torus-based 3D curvature-constrained paths", "item": "https://dubinspaths.com/torus-3d-paths.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Torus-based 3D curvature-constrained paths</h1>
+  <p class="lede">Three-dimensional curvature-constrained paths for agile micro air vehicles constructed from circular turning arcs on tangent horn tori at the start and goal poses, connected by common tangent segments or intermediate arcs.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This builds three-dimensional Dubins-like paths from turns on tori.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a highly maneuverable micro air vehicle (MAV) moving forward at constant speed \(V\) with a maximum spatial maneuvering rate \(\omega_3\), corresponding to a minimum turning radius \(R = V / \omega_3\) and spatial curvature bound \(\kappa(s) \le 1/R\) (Hurley, Lind, and Kehoe, 2013). A three-dimensional configuration is specified by position, heading, and flight-path angle,</p>
+  <p>$$ C = (x, y, z, \psi, \gamma) \in \mathbb{R}^3 \times S^2, \qquad \mathbf{t}(\psi, \gamma) = \begin{pmatrix} \cos\gamma \cos\psi \\ \cos\gamma \sin\psi \\ \sin\gamma \end{pmatrix}, $$</p>
+  <p>where \(\mathbf{p} = (x, y, z)^T\) is the vehicle position and \(\mathbf{t}\) is the unit flight-path tangent vector. In the planar <a href="dubins-2d.html">Dubins car</a>, turning is restricted to a left circle or a right circle in one horizontal plane. An aerobatic MAV can roll about its velocity vector \(\mathbf{t}\) to any bank or maneuver angle \(\phi \in [0, 2\pi)\) and pull a circular arc of radius \(R\) in the rotated half-plane \(\operatorname{span}\{\mathbf{t}, \mathbf{e}(\phi)\}\).</p>
+  <p>Defining a right-handed orthonormal frame \((\mathbf{t}, \mathbf{u}_1, \mathbf{u}_2)\) around \(\mathbf{t}\) (with \(\mathbf{u}_1\) horizontal left and \(\mathbf{u}_2 = \mathbf{t} \times \mathbf{u}_1\) dorsal pull-up), the unit normal direction toward the turning center at maneuver angle \(\phi\) is \(\mathbf{e}(\phi) = \cos\phi\,\mathbf{u}_1 + \sin\phi\,\mathbf{u}_2\). Sweeping the radius-\(R\) tangent circle across all \(\phi \in [0, 2\pi)\) generates a <strong>horn torus</strong> \(\mathcal{T}(\mathbf{p}, \mathbf{t}, R)\) whose axis of revolution is the line through \(\mathbf{p}\) along \(\mathbf{t}\) and whose major and minor radii are both equal to \(R\):</p>
+  <p>$$ \mathbf{q}(\phi, \theta) = \mathbf{p} + R\bigl((1 - \cos\theta)\,\mathbf{e}(\phi) + \sin\theta\,\mathbf{t}\bigr), \qquad \mathbf{v}(\phi, \theta) = \cos\theta\,\mathbf{t} + \sin\theta\,\mathbf{e}(\phi), $$</p>
+  <p>for \(\phi \in [0, 2\pi)\) and arc angle \(\theta \in [0, 2\pi)\). Every meridian circle \(\phi = \text{const.}\) is a feasible constant-curvature turning primitive of curvature \(\kappa = 1/R\), and all meridian circles pinch together smoothly at the pose point \(\mathbf{p}\) (\(\theta = 0\)).</p>
+
+  <h2>2. Method</h2>
+  <p>Given a start configuration \(C_0 = (\mathbf{p}_0, \mathbf{t}_0)\) and a goal configuration \(C_1 = (\mathbf{p}_1, \mathbf{t}_1)\) with turning radii \(R_0\) and \(R_1\) (default \(R_0 = R_1 = R\)), Hurley et al. (2013) construct a start horn torus \(\mathcal{T}_0 = \mathcal{T}(\mathbf{p}_0, \mathbf{t}_0, R_0)\) and a goal horn torus \(\mathcal{T}_1 = \mathcal{T}(\mathbf{p}_1, \mathbf{t}_1, R_1)\). Two fundamental primitive sequences arise:</p>
+  <ul>
+    <li><strong>Maneuver&ndash;Straight (MS, 2-primitive):</strong> To reach any 3D waypoint \(\mathbf{w}\) with free arrival direction, the maneuver plane \(M_0\) is spanned by \(\mathbf{t}_0\) and \(\mathbf{w} - \mathbf{p}_0\), determining a unique roll angle \(\phi_0\), meridian arc angle \(\theta_0\), and straight tangent segment of length \(d \ge 0\).</li>
+    <li><strong>Maneuver&ndash;Straight&ndash;Maneuver (CSC, 3-primitive):</strong> To match both goal position \(\mathbf{p}_1\) and goal direction \(\mathbf{t}_1\), a start meridian arc on \(\mathcal{T}_0\) in plane \(M_0(\phi_0)\) and a goal meridian arc on \(\mathcal{T}_1\) in plane \(M_1(\phi_1)\) are joined by a common tangent line segment lying along the intersection \(M_0 \cap M_1\) (or within a shared plane when \(C_0\) and \(C_1\) are coplanar).</li>
+  </ul>
+  <p>Hurley et al. (2013) describe finding the intersecting planes \(M_0\) and \(M_1\) by iterating and refining maneuver-angle combinations, and omit three-arc (CCC) paths by assuming well-separated endpoints. On this page, the CSC geometry is reduced analytically to a one-dimensional root problem: fixing a start roll angle \(\phi_0\) fixes the plane \(M_0(\phi_0)\) with unit normal \(\mathbf{n}_0 = \mathbf{t}_0 \times \mathbf{e}_0(\phi_0)\). Let \(h_0 = \mathbf{n}_0 \cdot (\mathbf{p}_1 - \mathbf{p}_0)\), \(\eta = h_0 / R_1\), \(a = \mathbf{n}_0 \cdot \mathbf{t}_1\), and \(b(\phi_1) = \mathbf{n}_0 \cdot \mathbf{e}_1(\phi_1)\). Requiring the entry point \(\mathbf{q}_1(\phi_1, \theta_1)\) and unit tangent \(\mathbf{v}_1(\phi_1, \theta_1)\) on \(\mathcal{T}_1\) to lie in \(M_0\) gives the closed-form pair of relations</p>
+  <p>$$ b(\phi_1) = \frac{a^2 - \eta^2}{2\eta}, \qquad \cos\theta_1 = \frac{a^2 - \eta^2}{a^2 + \eta^2}, \qquad \sin\theta_1 = \frac{2\eta a}{a^2 + \eta^2}, $$</p>
+  <p>which yields up to two exact goal roll angles \(\phi_1(\phi_0)\) whenever \(a^2 + (|\eta| - 1)^2 \le 1\). Matching \(\mathbf{v}_0(\phi_0, \theta_0) = \mathbf{v}_1\) fixes \(\theta_0\) and \(\mathbf{q}_0\) uniquely on \(\mathcal{T}_0\), reducing the full 3D horn-torus CSC search to finding roots of the scalar perpendicular offset residual</p>
+  <p>$$ F(\phi_0) = (\mathbf{q}_1 - \mathbf{q}_0) \cdot (\mathbf{n}_0 \times \mathbf{v}_1) = 0, \qquad d(\phi_0) = (\mathbf{q}_1 - \mathbf{q}_0) \cdot \mathbf{v}_1 \ge 0. $$</p>
+  <p>The total length of each valid CSC candidate is \(L = R_0 \theta_0 + d + R_1 \theta_1\), with exact \(G^1\) tangent continuity at \(\mathbf{q}_0\) and \(\mathbf{q}_1\). When the two tori are closely spaced or intersect, the solver on this page also searches for a three-arc 3D CCC path (an intermediate radius-\(R\) circular arc bridging \(\mathcal{T}_0\) and \(\mathcal{T}_1\)), which can be shorter than any wraparound CSC path (Hurley et al. omit CCC paths, and by Sussmann, 1995, smooth helicoidal arcs can be shorter still than non-planar CCC paths). In Hurley et al. (2013), obstacle avoidance uses a random dense tree of two-primitive MS branches with discrete maneuver rates and a \(45^\circ\) flight-path angle limit, connecting tree nodes to the goal with a three-primitive CSC leg; on this page, avoiding a sphere instead uses a single-waypoint roll-angle scan around \(\mathcal{T}_0\) (combining widened-radius turns \(R_0 \ge R\) or an MS+CSC bypass).</p>
+  <figure class="method-fig"><img src="img/method/torus-3d-paths.svg" alt="Left: start and goal 3D horn tori T0 and T1 of radius R connected by a color-coded curve-straight-curve path with G1 tangent points q0 and q1. Right: a spherical obstacle blocking the direct CSC path alongside a collision-free torus roll-angle detour and an inset plot of path length L(phi0)." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Left: tangent horn tori \(\mathcal{T}_0\) and \(\mathcal{T}_1\) of radius \(R\) joined by a common tangent straight segment (blue) between meridian turning arcs on \(\mathcal{T}_0\) (orange) and \(\mathcal{T}_1\) (green). Right: selecting an alternative start roll angle \(\phi_0\) around \(\mathcal{T}_0\) detours cleanly around a 3D spherical obstacle, reflected in the length profile \(L(\phi_0)\).</figcaption></figure>
+  <p><strong>Implementation details on this page:</strong></p>
+  <ul>
+    <li>All exact minimum-radius 3D horn-torus CSC solutions (\(R_0 = R_1 = R\)) are found by isolating the exact feasible \(\phi_0\) windows where \(|h_0(\phi_0)| \le 2R\), handling fold boundaries where \(|b(\phi_1)| = \sqrt{1 - a^2}\) via bisection, and refining every root of \(F(\phi_0) = 0\) to machine precision; coplanar configurations are solved explicitly via planar CSC and CCC formulas.</li>
+    <li>When \(\|\mathbf{p}_1 - \mathbf{p}_0\| \le 6R\), the largest distance that three arcs of radius \(R\) can span, a multi-start damped Gauss&ndash;Newton solver also searches for a CCC (three-arc) path bridging \(\mathcal{T}_0\) and \(\mathcal{T}_1\). These paths form a one-parameter family, and the length is minimized numerically along it.</li>
+    <li>The companion roll-angle curve \(L(\phi_0)\) evaluates both exact variable-radius CSC paths (\(R_0(\phi_0) \ge R\), \(R_1 = R\)) and MS+CSC torus-roll paths departing along meridian \(\phi_0\) on \(\mathcal{T}_0(R)\), identifying obstacle-blocked roll windows and selecting the shortest collision-free bypass when the spherical obstacle is enabled.</li>
+    <li>An optional comparison overlays a decoupled horizontal-turn <a href="dubins-airplane.html">Dubins airplane</a> path (constant horizontal turn radius and flight-path angle bound \(|\gamma| \le 25^\circ\), adding helical climbs when needed).</li>
+  </ul>
+  <p>Related 3D bounded-curvature planners on this site include <a href="csc-3d.html">all CSC paths in 3D</a>, <a href="curvature-3d.html">shortest 3D paths with a curvature bound</a>, <a href="dubins-3d-curvature.html">3D curvature and pitch</a>, and <a href="pitch-yaw-dubins.html">pitch- and yaw-rate-limited Dubins paths</a>.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>3D view</strong> to orbit and scroll to zoom. Translucent blue and green horn tori show \(\mathcal{T}_0\) and \(\mathcal{T}_1\), with dashed rings marking the active meridian planes \(M_0(\phi_0)\) and \(M_1(\phi_1)\). The active 3D path is color-coded by segment (orange arc on \(\mathcal{T}_0\), cobalt common tangent line, teal intermediate arc on 3D CCC, green arc on \(\mathcal{T}_1\)), and the dashed gray-blue curve compares a decoupled horizontal-turn Dubins airplane path. Click the top <strong>diagnostic plot</strong> to inspect alternative start roll angles \(\phi_0\), or drag along the bottom curvature plot to scrub the MAV along the path.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Start pose \(\mathbf{p}_0 = (0, 0, 0)\), heading \(\psi_0 = 0^\circ\), flight-path angle \(\gamma_0 = 0^\circ\), turning radius \(R = 1.00\).</li>
+      <li>Goal pose \(\mathbf{p}_1 = (2.20, 2.40, 3.60)\), heading \(\psi_1 = 195^\circ\), flight-path angle \(\gamma_1 = 35^\circ\), with horn tori and Dubins airplane comparison enabled.</li>
+    </ul>
+    <div><strong>Source:</strong> Geometric horn-torus CSC model from Hurley, Lind, and Kehoe (2013). The &ldquo;Skewed 3D roll-and-pitch dive&rdquo; preset is normalized from Fig. 7 of the paper (scaled by \(R_m = 76.4\,\mathrm{ft}\)); the other three presets were constructed for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;" aria-label="Interactive 3D view of horn tori and 3D curvature-constrained path"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 16 / 9; margin-top: 8px; cursor: pointer;" aria-label="Path length L(phi0) across start roll angle and 3D curvature profile kappa(s)"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d" type="button">3D</button>
+          <button class="btn secondary" id="view-top" type="button">Top</button>
+          <button class="btn secondary" id="view-side" type="button">Side</button>
+        </div>
+        <div class="control">
+          <label for="preset">3D preset</label>
+          <select id="preset" style="width:100%; font-family:inherit;">
+            <option value="close_tori">Close-range intersecting tori</option>
+            <option value="hurley_weave">Skewed 3D roll-and-pitch dive</option>
+            <option value="obstacle_bypass">Spherical obstacle bypass via torus roll</option>
+            <option value="steep_climb" selected>Steep 3D climbing reversal</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="candidate">Candidate path</label>
+          <select id="candidate" style="width:100%; font-family:inherit;"></select>
+        </div>
+        <div class="control">
+          <label for="radius"><span>Turning radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.45" max="2.20" step="0.05" value="1.00">
+        </div>
+        <div class="control">
+          <label for="gx"><span>Goal \(x_1\)</span> <span class="val" id="gx-val"></span></label>
+          <input type="range" id="gx" min="-5.50" max="6.00" step="0.05" value="2.20">
+        </div>
+        <div class="control">
+          <label for="gy"><span>Goal \(y_1\)</span> <span class="val" id="gy-val"></span></label>
+          <input type="range" id="gy" min="-5.50" max="5.50" step="0.05" value="2.40">
+        </div>
+        <div class="control">
+          <label for="gz"><span>Goal elevation \(z_1\)</span> <span class="val" id="gz-val"></span></label>
+          <input type="range" id="gz" min="-4.50" max="5.00" step="0.05" value="3.60">
+        </div>
+        <div class="control">
+          <label for="gyaw"><span>Goal yaw \(\psi_1\)</span> <span class="val" id="gyaw-val"></span></label>
+          <input type="range" id="gyaw" min="-180" max="270" step="5" value="195">
+        </div>
+        <div class="control">
+          <label for="gpitch"><span>Goal pitch \(\gamma_1\)</span> <span class="val" id="gpitch-val"></span></label>
+          <input type="range" id="gpitch" min="-75" max="75" step="5" value="35">
+        </div>
+        <div class="control">
+          <label for="scrub"><span>MAV position \(s / L\)</span> <span class="val" id="scrub-val"></span></label>
+          <input type="range" id="scrub" min="0" max="100" step="1" value="45">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-tori" checked> <span>Show start/goal horn tori \(\mathcal{T}_0, \mathcal{T}_1\)</span></label>
+          <label><input type="checkbox" id="show-obstacle"> <span>Show 3D spherical obstacle</span></label>
+          <label><input type="checkbox" id="show-airplane" checked> <span>Compare Dubins airplane (horizontal turns)</span></label>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line; font-size:0.78rem;"></div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+        <p class="hint">Try the <strong>Close-range intersecting tori</strong> preset to see an exact 3D three-arc (CCC) path beat wraparound CSC, or <strong>Spherical obstacle bypass</strong> to observe collision-free roll-angle selection.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">R. D. Hurley, R. Lind, and J. J. Kehoe, &ldquo;A Torus Based Three Dimensional Motion Planning Model for Very Maneuverable Micro Air Vehicles,&rdquo; in <em>AIAA Guidance, Navigation, and Control (GNC) Conference</em>, Boston, MA, Aug. 2013, AIAA 2013-4938. <a href="https://doi.org/10.2514/6.2013-4938" target="_blank" rel="noopener">doi:10.2514/6.2013-4938</a></div></li>
+    <li><div class="cite">H. J. Sussmann, &ldquo;Shortest 3-dimensional paths with a prescribed curvature bound,&rdquo; in <em>Proceedings of the 34th IEEE Conference on Decision and Control (CDC)</em>, vol. 4, New Orleans, LA, Dec. 1995, pp. 3306&ndash;3312. <a href="https://doi.org/10.1109/CDC.1995.478997" target="_blank" rel="noopener">doi:10.1109/CDC.1995.478997</a></div>
+    <div class="meta">Establishes necessary optimality conditions for 3D bounded-curvature paths, proving that minimizers are smooth helicoidal arcs or concatenations of up to three circular and straight segments.</div></li>
+    <li><div class="cite">M. Owen, R. W. Beard, and T. W. McLain, &ldquo;Implementing Dubins airplane paths on fixed-wing UAVs,&rdquo; in <em>Handbook of Unmanned Aerial Vehicles</em>, Springer, Dordrecht, 2015, pp. 1677&ndash;1701. <a href="https://doi.org/10.1007/978-90-481-9707-1_120" target="_blank" rel="noopener">doi:10.1007/978-90-481-9707-1_120</a></div>
+    <div class="meta">Constructs constant-flight-path-angle 3D Dubins airplane trajectories using horizontal circular turns and helical climbs for fixed-wing aircraft.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/torus-3d-paths.js?v=20261228a"></script>
+<script src="js/torus-3d-paths-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

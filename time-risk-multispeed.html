@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time-risk optimal multi-speed Dubins planning (T*-Lite) | Dubins Paths Explorer</title>
+<meta name="description" content="Time-risk optimal motion planning for multi-speed curvature-constrained vehicles using four-dimensional RRT* with Generalized Multi-speed Dubins Motion-model (GMDM) connectors and collision-time risk weighting.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/time-risk-multispeed.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Time-risk optimal multi-speed Dubins planning (T*-Lite) | Dubins Paths Explorer">
+<meta property="og:description" content="Time-risk optimal motion planning for multi-speed curvature-constrained vehicles using four-dimensional RRT* with Generalized Multi-speed Dubins Motion-model (GMDM) connectors and collision-time risk weighting.">
+<meta property="og:url" content="https://dubinspaths.com/time-risk-multispeed.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/time-risk-multispeed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Time-risk optimal multi-speed Dubins planning (T*-Lite)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time-risk optimal multi-speed Dubins planning (T*-Lite) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Time-risk optimal motion planning for multi-speed curvature-constrained vehicles using four-dimensional RRT* with Generalized Multi-speed Dubins Motion-model (GMDM) connectors and collision-time risk weighting.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/time-risk-multispeed.png">
+<meta name="twitter:image:alt" content="Time-risk optimal multi-speed Dubins planning (T*-Lite)">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/time-risk-multispeed.html#webpage", "name": "Time-risk optimal multi-speed Dubins planning (T*-Lite)", "description": "Time-risk optimal motion planning for multi-speed curvature-constrained vehicles using four-dimensional RRT* with Generalized Multi-speed Dubins Motion-model (GMDM) connectors and collision-time risk weighting.", "url": "https://dubinspaths.com/time-risk-multispeed.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/time-risk-multispeed.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Time-risk optimal multi-speed Dubins planning (T*-Lite)", "item": "https://dubinspaths.com/time-risk-multispeed.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Time-risk optimal multi-speed Dubins planning (\(T^\star\)-Lite)</h1>
+  <p class="lede">Sampling-based four-dimensional RRT* with Generalized Multi-speed Dubins Motion-model connectors trading off travel time against speed-dependent obstacle collision risk.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car with variable speed trades travel time against risk near obstacles.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a variable-speed planar vehicle moving through an obstacle field \(\mathcal{A} = \mathcal{A}_{\mathrm{free}} \cup \mathcal{A}_{\mathrm{obs}} \subset \mathbb{R}^2\) with state \(\mathbf{p} = (x, y, \theta, v)\), where \((x, y, \theta) \in \mathrm{SE}(2)\) is the pose and \(v \in [v_{\min}, v_{\max}]\) is the forward speed:</p>
+  <p>$$ \dot{x}(t) = v(t)\cos\theta(t), \qquad \dot{y}(t) = v(t)\sin\theta(t), \qquad \dot{\theta}(t) = u(t), \qquad |u(t)| \le u_{\max}. $$</p>
+  <p>Because turning rate \(u(t)\) is bounded by \(u_{\max} > 0\), the path curvature \(\kappa(t) = u(t)/v(t)\) satisfies \(|\kappa(t)| \le u_{\max}/v(t) = 1 / R(v(t))\), where the speed-dependent minimum turning radius is</p>
+  <p>$$ R(v) = \frac{v}{u_{\max}}. $$</p>
+  <p>Reducing speed from \(v_{\max}\) to \(v_{\min}\) simultaneously shrinks the minimum turning radius \(R(v)\) for tighter maneuvers around obstacles and increases the time available to react before reaching a nearby hazard. Let \(d(\mathbf{p})\) be the collision distance from state \(\mathbf{p}\) to the nearest obstacle along the vehicle heading, giving collision time \(t_c(\mathbf{p}) = d(\mathbf{p}) / v\). Given a safety time horizon \(t^\star > 0\), Song et al. (2019) and Wilson et al. (2020) define the instantaneous state risk</p>
+  <p>$$ \mathrm{risk}(\mathbf{p}) = \begin{cases} 1 + \ln\!\left(\dfrac{t^\star}{t_c(\mathbf{p})}\right) & \text{if } t_c(\mathbf{p}) < t^\star, \\ 1 & \text{if } t_c(\mathbf{p}) \ge t^\star. \end{cases} $$</p>
+  <p>For a candidate trajectory segment \(\gamma\) connecting two four-dimensional states with travel time \(T(\gamma) = \int_\gamma v(s)^{-1}\,ds\), the approximate \(T^\star\) time-risk cost evaluated over \(M\) interpolated states \(\hat{\mathbf{p}}^1, \dots, \hat{\mathbf{p}}^M\) along \(\gamma\) is</p>
+  <p>$$ R(\gamma) = \left(\max_{m \in \{1,\dots,M\}} \mathrm{risk}(\hat{\mathbf{p}}^m)\right)^k, \qquad J(\gamma) = R(\gamma)\, T(\gamma), $$</p>
+  <p>where \(k \ge 0\) is the risk weight exponent. On this page, the normalized slider \(\alpha \in [0, 1]\) maps linearly to \(k = 4\alpha\), so \(\alpha = 0\) (\(k = 0\)) yields pure minimum-time planning, \(\alpha = 0.5\) (\(k = 2.0\)) matches the benchmark parameter in Wilson et al. (2020), and \(\alpha \to 1\) (\(k \to 4.0\)) prioritizes low collision risk and wide obstacle clearance.</p>
+
+  <h2>2. Method</h2>
+  <p>Wilson, Shen, Gupta, and Wettergren (2020) introduce \(T^\star\)-Lite by combining the \(T^\star\) time-risk cost function with an asymptotically optimal sampling-based RRT* planner (Karaman and Frazzoli, 2011) in the four-dimensional configuration space \((x, y, \theta, v)\) and the closed-form Generalized Multi-speed Dubins Motion-model (GMDM) for local kinodynamic steering (also explored in obstacle-free form on the <a href="multispeed.html">multispeed Dubins</a> page).</p>
+  <p><strong>GMDM local steering:</strong> To connect two four-dimensional states \(\mathbf{p}_i = (x_i, y_i, \theta_i, v_i)\) and \(\mathbf{p}_{i+1} = (x_{i+1}, y_{i+1}, \theta_{i+1}, v_{i+1})\), GMDM evaluates all six Dubins curve families (\(\mathrm{LSL}, \mathrm{LSR}, \mathrm{RSL}, \mathrm{RSR}, \mathrm{LRL}, \mathrm{RLR}\)) in closed form. The first segment inherits speed \(v_1 = v_i\), the third segment inherits \(v_3 = v_{i+1}\), and the middle segment speed \(v_2\) is chosen from the discrete set \(\mathcal{V} = \{v_{\mathrm{low}}, v_{\mathrm{med}}, v_{\mathrm{high}}\}\) of \(|v| = 3\) uniformly spaced speeds between \(v_{\min}\) and \(v_{\max}\). Each collision-free candidate is scored by \(J(\gamma)\), allowing the vehicle to cruise at \(v_{\max}\) in open water and drop to \(v_{\min}\) inside tight passages.</p>
+  <p><strong>Four-dimensional RRT* search:</strong> In Wilson et al. (2020), free-space states \((x, y, \theta, v)\) are sampled uniformly with continuous speeds \(v \in [v_{\min}, v_{\max}]\) (using \(|v| = 3\) discrete speeds only for the middle GMDM segment) and connected to nearby tree vertices via collision-free GMDM edges, selecting the minimum time-risk parent and rewiring neighboring vertices whenever a lower-cost trajectory is found.</p>
+  <p>The planner on this page instead samples states restricted to the three speeds \(\{0.50, 0.75, 1.00\}\,\mathrm{m/s}\), with heading and speed sampling biased toward the goal and the obstacles. It stores the non-dominated \((\text{time}, \text{risk})\) edges, searches them for each \(\alpha \in [0, 1]\), and then shortens the path and optimizes the waypoint speeds.</p>
+
+  <figure class="method-fig"><img src="img/method/time-risk-multispeed.svg" alt="Left panel shows a 4D RRT* tree among circular obstacles with warm risk halos, a dashed blue min-time baseline passing closely at high speed, and a multi-speed T*-Lite trajectory colored crimson in open space, amber on approach, and teal through the narrow passage with a collision-time tangent ray callout. Right panel compares the three speed-dependent turning radii R(v) = v / u_max above a time-versus-risk Pareto curve from alpha = 0 to alpha = 1." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Four-dimensional RRT* with GMDM connectors and obstacle risk halos (left), and speed-dependent turning radii \(R(v) = v/u_{\max}\) alongside the time-versus-risk Pareto tradeoff as risk weight \(\alpha\) increases (right).</figcaption></figure>
+
+
+  <h2>3. Interactive visualization</h2>
+  <p>Choose a scenario preset, sweep the risk weight \(\alpha \in [0, 1]\) (with exponent \(k = 4\alpha\)), or adjust the maximum turn rate \(u_{\max}\) to rescale the turning radii \(R(v) = v/u_{\max}\). Drag the green start marker <strong>S</strong> or orange goal marker <strong>G</strong> to relocate them, and drag their small circular handles to rotate the initial or terminal heading. The active \(T^\star\)-Lite path is colored by segment speed: <strong>teal</strong> (\(v_{\mathrm{low}} = 0.50\,\mathrm{m/s}\), tight turns), <strong>amber</strong> (\(v_{\mathrm{med}} = 0.75\,\mathrm{m/s}\)), and <strong>crimson</strong> (\(v_{\mathrm{high}} = 1.00\,\mathrm{m/s}\), fast cruise). The animated vehicle shows its live turning circle of radius \(R(v(t))\) and forward collision-time ray.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(30\,\mathrm{m} \times 30\,\mathrm{m}\) arena, discrete speeds \(\mathcal{V} = \{0.50, 0.75, 1.00\}\,\mathrm{m/s}\), default turn rate \(u_{\max} = 0.50\,\mathrm{rad/s}\) giving turning radii \(R \in \{1.0, 1.5, 2.0\}\,\mathrm{m}\), safety horizon \(t^\star = 6.0\,\mathrm{s}\), and default risk weight \(\alpha = 0.50\) (\(k = 2.0\)).</li>
+    </ul>
+    <div><strong>Source:</strong> Arena scale, speed bounds, turn rate, safety horizon \(t^\star\), and default risk exponent \(k = 2.0\) from Wilson, Shen, Gupta, and Wettergren (2020), Section IV. The four obstacle layouts were constructed for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="aspect-ratio:1/1;"></canvas>
+        <div class="control" style="margin-top:10px;">
+          <label for="progress"><span>Mission time \(t\)</span> <span class="val" id="progress-val">&ndash;</span></label>
+          <input type="range" id="progress" min="0" max="200" step="1" value="0">
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Scenario preset</label>
+          <select id="preset">
+            <option value="archipelago">Cluttered archipelago slalom</option>
+            <option value="harbour">Harbour entrance obstacle field</option>
+            <option value="strait-bypass">Narrow strait vs wide safe bypass</option>
+            <option value="chicane" selected>Tight chicane speed-down corridor</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="alpha"><span>Risk weight \(\alpha\)</span> <span class="val" id="alpha-val" style="white-space:nowrap;"></span></label>
+          <input type="range" id="alpha" min="0" max="1" step="0.05" value="0.50">
+        </div>
+        <div class="control">
+          <label for="umax"><span>Turn rate \(u_{\max}\)</span> <span class="val" id="umax-val" style="white-space:nowrap;"></span></label>
+          <input type="range" id="umax" min="0.30" max="0.80" step="0.05" value="0.50">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-mintime" checked> Compare min-time (\(\alpha = 0\))</label>
+          <label><input type="checkbox" id="show-heatmap" checked> Show risk heatmap</label>
+          <label><input type="checkbox" id="show-tree"> Show 4D RRT* tree</label>
+        </div>
+        <div class="readout">
+          <div class="word" id="status-out">&ndash;</div>
+          <div class="len">Active path: <span id="opt-out">&ndash;</span></div>
+          <div>Min-time (\(\alpha = 0\)): <span id="mintime-out">&ndash;</span></div>
+          <div>Risk &amp; clearance: <span id="risk-out">&ndash;</span></div>
+          <div>Speed mix: <span id="speed-out">&ndash;</span></div>
+          <div>At cursor: <span id="live-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Pause</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Speed profile, risk and clearance, and time-risk Pareto frontier</h3>
+  <p>Top left: speed profile \(v(t)\) colored by speed tier (teal, amber, crimson) with the dashed \(\alpha = 0\) minimum-time reference. Bottom left: excess collision risk \(\mathrm{risk}(t) - 1\) (crimson shaded curve) alongside exact obstacle clearance \(d_{\mathrm{obs}}(t)\) (blue curve). Right: time-versus-risk Pareto frontier (plotting integrated excess risk \(\int (\mathrm{risk}(t) - 1)\,dt\) against travel time \(T\)) across \(\alpha \in \{0, 0.25, 0.50, 0.75, 1.0\}\); click any Pareto dot to jump to that risk weight, or drag horizontally on the time panels to scrub the vehicle.</p>
+  <canvas id="chart" style="width:100%;height:280px;border:1px solid var(--panel-border);display:block;cursor:pointer;"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. Karaman and E. Frazzoli, &ldquo;Sampling-based algorithms for optimal motion planning,&rdquo; <em>The International Journal of Robotics Research</em>, vol. 30, no. 7, pp. 846&ndash;894, 2011. <a href="https://doi.org/10.1177/0278364911406761">doi:10.1177/0278364911406761</a></div>
+    <div class="meta">Formulates the asymptotically optimal RRT* sampling-based planning framework adapted into four-dimensional configuration space by \(T^\star\)-Lite.</div></li>
+    <li><div class="cite">J. Song, S. Gupta, and T. A. Wettergren, &ldquo;\(T^\star\): Time-Optimal Risk-Aware Motion Planning for Curvature-Constrained Vehicles,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 4, no. 1, pp. 33&ndash;40, 2019. <a href="https://doi.org/10.1109/LRA.2018.2876888">doi:10.1109/LRA.2018.2876888</a></div>
+    <div class="meta">Introduces the collision-time risk formulation and the grid-based \(T^\star\) time-risk optimal planner upon which \(T^\star\)-Lite is built.</div></li>
+    <li><div class="cite">J. P. Wilson, Z. Shen, S. Gupta, and T. A. Wettergren, &ldquo;\(T^\star\)-Lite: A Fast Time-Risk Optimal Motion Planning Algorithm for Multi-Speed Autonomous Vehicles,&rdquo; <em>Global Oceans 2020: Singapore &ndash; U.S. Gulf Coast</em>, pp. 1&ndash;6, 2020. <a href="https://doi.org/10.1109/IEEECONF38699.2020.9389426">doi:10.1109/IEEECONF38699.2020.9389426</a> (<a href="https://arxiv.org/abs/2008.13048">preprint</a>)</div></li>
+    <li><div class="cite">J. P. Wilson, S. Gupta, and T. A. Wettergren, &ldquo;Generalized Multispeed Dubins Motion Model,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 41, pp. 2861&ndash;2878, 2025. <a href="https://doi.org/10.1109/TRO.2025.3554436">doi:10.1109/TRO.2025.3554436</a></div>
+    <div class="meta">Presents the full journal formulation of the closed-form Generalized Multispeed Dubins Motion Model (originally introduced in OCEANS 2019) used for sample-to-sample steering in \(T^\star\)-Lite.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/time-risk-multispeed.js?v=20261227a"></script>
+<script src="js/time-risk-multispeed-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

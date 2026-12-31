@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second-order-heading parafoil tangential circle homing | Dubins Paths Explorer</title>
+<meta name="description" content="Parafoil homing to a circular target by nonlinear shooting on the Pontryagin conditions, with a second-order heading model, after Pedenon-Orlanducci et al. (2024).">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/parafoil-circle-homing.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Second-order-heading parafoil tangential circle homing | Dubins Paths Explorer">
+<meta property="og:description" content="Parafoil homing to a circular target by nonlinear shooting on the Pontryagin conditions, with a second-order heading model, after Pedenon-Orlanducci et al. (2024).">
+<meta property="og:url" content="https://dubinspaths.com/parafoil-circle-homing.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/parafoil-circle-homing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Parafoil homing path that joins a circular target tangentially">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Second-order-heading parafoil tangential circle homing | Dubins Paths Explorer">
+<meta name="twitter:description" content="Parafoil homing to a circular target by nonlinear shooting on the Pontryagin conditions, with a second-order heading model, after Pedenon-Orlanducci et al. (2024).">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/parafoil-circle-homing.png">
+<meta name="twitter:image:alt" content="Parafoil homing path that joins a circular target tangentially">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/parafoil-circle-homing.html#webpage", "name": "Second-order-heading parafoil tangential circle homing", "description": "Parafoil homing to a circular target by nonlinear shooting on the Pontryagin conditions, with a second-order heading model, after Pedenon-Orlanducci et al. (2024).", "url": "https://dubinspaths.com/parafoil-circle-homing.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/parafoil-circle-homing.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Second-order-heading parafoil tangential circle homing", "item": "https://dubinspaths.com/parafoil-circle-homing.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Second-order-heading parafoil tangential circle homing</h1>
+  <p class="lede">Paths of least control effort that take a parafoil with turning inertia to a circle and arrive along it, after Pedenon-Orlanducci, Zaydan, Achiche, and Saussie (2024).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A parafoil is often modeled as a Dubins vehicle. Here the turn rate is also a state, so that it cannot jump as it does on a Dubins path.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>The first phase of a parafoil recovery takes the payload to a circular target area, above which it can then descend. The paper models this phase in the horizontal plane, without wind, with the state (north position, east position, heading, turn rate) \((x_1, x_2, x_3, x_4)\):</p>
+  <p>$$ \dot{x}_1 = V \cos x_3, \quad \dot{x}_2 = V \sin x_3, \quad \dot{x}_3 = x_4, \quad \dot{x}_4 = K_\psi V^2 u. $$</p>
+  <p>Here, \(V = 2.5\) m/s is the constant horizontal speed, \(u\) is the asymmetric brake deflection, and \(K_\psi = -0.0173\ \mathrm{rad/m^3}\). Since the turn rate is a state, it cannot jump, unlike in <a href="parafoil-guidance.html">Dubins-type parafoil guidance</a>. At the free final time \(t_f\), the parafoil must be on the circle with center \((a, b)\) and radius \(R\), with its velocity tangent to the circle:</p>
+  <p>$$ \boldsymbol{\psi} = \begin{bmatrix} (x_1 - a)^2 + (x_2 - b)^2 - R^2 \\ \cos x_3\,(x_1 - a) + \sin x_3\,(x_2 - b) \end{bmatrix} = \mathbf{0}. $$</p>
+  <p>The cost weighs time against control effort,</p>
+  <p>$$ J_\alpha = \int_0^{t_f} \left( \alpha + \tfrac{1}{2} u^2 \right) dt, $$</p>
+  <p>with a weight \(\alpha \geq 0\). The initial turn rate is zero and the final turn rate is free.</p>
+
+  <h2>2. Method</h2>
+  <p>Pontryagin's minimum principle gives \(u = -K_\psi V^2 \lambda_4\), with the adjoint equations</p>
+  <p>$$ \dot{\lambda}_1 = \dot{\lambda}_2 = 0, \quad \dot{\lambda}_3 = V(\lambda_1 \sin x_3 - \lambda_2 \cos x_3), \quad \dot{\lambda}_4 = -\lambda_3. $$</p>
+  <p>At the final time, \(\boldsymbol{\lambda} = (\partial \boldsymbol{\psi} / \partial \mathbf{x})^T \boldsymbol{\nu}\) for a constant vector \(\boldsymbol{\nu}\), which includes \(\lambda_4(t_f) = 0\), and the Hamiltonian is zero. Eliminating \(\boldsymbol{\nu}\) leaves five reduced boundary conditions in five unknowns, solved by multi-start Levenberg&ndash;Marquardt shooting with fourth-order Runge&ndash;Kutta integration to list the distinct extremals in order of increasing cost \(J_\alpha\).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Select a use case, or move the circle with the sliders or by dragging its center. The parafoil starts at the origin with the heading shown by the blue line. The orange path is the selected solution, and the dashed gray paths are the other solutions.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0">
+    <canvas id="canvas" style="width:100%;height:460px;display:block" aria-label="Plan view of the parafoil path and target circle"></canvas>
+    <canvas id="history" style="width:100%;height:230px;display:block" aria-label="Turn rate and control against time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span>Use case of the paper</span></label>
+          <select id="case"><option value="0">Case 1</option><option value="1">Case 2</option><option value="2">Case 3</option><option value="3">Case 4</option><option value="4">Case 5</option><option value="custom">Custom</option></select>
+        </div>
+        <div class="control">
+          <label><span>Time weight \(\alpha\)</span></label>
+          <select id="alpha"><option value="0">0</option><option value="0.00001">0.00001</option><option value="0.00003">0.00003</option><option value="0.0001" selected>0.0001</option><option value="0.001">0.001</option></select>
+        </div>
+        <div class="control">
+          <label><span>Circle center north \(a\)</span> <span class="val" id="north-val"></span></label>
+          <input type="range" id="north" min="-400" max="400" step="5" value="200">
+        </div>
+        <div class="control">
+          <label><span>Circle center east \(b\)</span> <span class="val" id="east-val"></span></label>
+          <input type="range" id="east" min="-400" max="400" step="5" value="200">
+        </div>
+        <div class="control">
+          <label><span>Circle radius \(R\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="5" max="40" step="1" value="10">
+        </div>
+        <div class="control">
+          <label><span>Initial heading from north</span> <span class="val" id="psi0-val"></span></label>
+          <input type="range" id="psi0" min="-180" max="180" step="0.5" value="60">
+        </div>
+        <div class="control">
+          <label><span>Solution</span></label>
+          <select id="solution"></select>
+        </div>
+        <div class="control"><label><span><input type="checkbox" id="others" checked> show the other solutions</span></label></div>
+        <div class="btn-row"><button class="btn secondary" id="reset-btn">Reset</button></div>
+        <p class="hint" id="status"></p>
+        <p class="hint">Flight time: <span id="time-out"></span><br>
+        Control effort \(\int u^2/2\,dt\): <span id="effort-out"></span><br>
+        Cost \(J_\alpha\): <span id="cost-out"></span><br>
+        Direction around the circle: <span id="sense-out"></span><br>
+        Shooting residual: <span id="res-out"></span></p>
+    </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">R. Pedenon-Orlanducci, A. Zaydan, S. Achiche, and D. Saussie, &ldquo;A Hybrid Optimal Path Planner for Parafoiled Systems,&rdquo; <em>AIAA SCITECH 2024 Forum</em>, AIAA 2024-2205, 2024. <a href="https://doi.org/10.2514/6.2024-2205" target="_blank" rel="noopener">doi:10.2514/6.2024-2205</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/parafoil-circle-homing.js?v=20261228a"></script>
+<script src="js/parafoil-circle-homing-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

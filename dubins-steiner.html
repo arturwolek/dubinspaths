@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curvature-constrained Steiner trees | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest planar curvature-constrained Steiner networks connecting three directed terminals, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-steiner.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Curvature-constrained Steiner trees | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest planar curvature-constrained Steiner networks connecting three directed terminals, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-steiner.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-steiner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A curvature-constrained Steiner network connecting three directed terminals through a 120-degree junction, compared with the dashed Euclidean Steiner tree and turning circles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Curvature-constrained Steiner trees | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest planar curvature-constrained Steiner networks connecting three directed terminals, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-steiner.png">
+<meta name="twitter:image:alt" content="A curvature-constrained Steiner network connecting three directed terminals through a 120-degree junction, compared with the dashed Euclidean Steiner tree and turning circles">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-steiner.html#webpage", "name": "Curvature-constrained Steiner trees", "description": "Shortest planar curvature-constrained Steiner networks connecting three directed terminals, with an interactive visualization and references.", "url": "https://dubinspaths.com/dubins-steiner.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-steiner.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Curvature-constrained Steiner trees", "item": "https://dubinspaths.com/dubins-steiner.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Curvature-constrained Steiner trees</h1>
+  <p class="lede">Shortest curvature-bounded networks that interconnect three directed terminals in the plane through a Steiner junction.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Each branch of the network obeys the Dubins curvature bound, and the branches meet at a shared junction.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider three directed terminals \(\mathbf{p}_i = (p_i, \vec{p}_i)\) for \(i = 1, 2, 3\) in the plane \(\mathbb{R}^2\), where \(p_i = (x_i, y_i)\) is the terminal position and \(\vec{p}_i = (\cos\theta_i, \sin\theta_i)\) is the prescribed unit tangent vector leaving \(p_i\) into the network. Each branch obeys the <a href="dubins-2d.html">Dubins</a> curvature constraint</p>
+  <p>$$ \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \quad \left|\frac{d\theta}{ds}\right| \le \frac{1}{r} $$</p>
+  <p>where \(s\) is the arc length and \(r > 0\) is the minimum turning radius. A network interconnecting \(\mathbf{p}_1, \mathbf{p}_2, \mathbf{p}_3\) is admissible if it is continuously differentiable everywhere except at any Steiner junction, matches \(\vec{p}_1, \vec{p}_2, \vec{p}_3\) at the three terminals, is piecewise twice differentiable, and has curvature bounded by \(1/r\) wherever defined. The objective is to minimize the total network length. An example application is designing underground mine access tunnels navigable by haul trucks with a bounded turning radius.</p>
+
+  <h2>2. Method</h2>
+  <p>In the full planar case of Kirszenblat et al. (2018), each of the three branches is a curve-straight (CS) path consisting of a radius-\(r\) circular arc on one of the two turning circles incident to \(p_i\), followed by a straight tangent segment from the tangent point \(t_i\) to the Steiner point \(s'\). By a variational argument, the gradient of each CS branch length with respect to \(s'\) equals the unit vector along its straight segment from \(t_i\) to \(s'\). Consequently, at an unweighted equilibrium, the three straight segments meet at \(s'\) at equal \(120^\circ\) angles, matching the local angle condition of the Euclidean Steiner problem.</p>
+  <p>Each directed terminal has a left (counterclockwise) and a right (clockwise) turning circle of radius \(r\), giving eight combinations \((C_1, C_2, C_3) \in \{L, R\}^3\). A pair \((C_1, C_2)\) has an odd topology when the two arcs have opposite orientations and an even topology when they share the same orientation. Following Melzak&rsquo;s construction, an equilateral triangle \(c_1 c_2 m\) is built on the circle centers with a Melzak circle centered at \(m\) (radius \(0\) in the unweighted odd case and \(2r\) in the unweighted even case), and the common tangent to that circle and \(C_3\) is intersected with a circle of radius \(r \csc(\pi/3)\) (odd) or \(r \sec(\pi/3)\) (even) around the auxiliary point \(s\). When two terminals are fixed and the third varies, \(s'\) traces out a lima&ccedil;on.</p>
+  <figure class="method-fig"><img src="img/method/dubins-steiner.svg" alt="A curvature-constrained Steiner network connecting three directed terminals through a 120-degree junction, compared with the dashed Euclidean Steiner tree and turning circles" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A three-terminal curvature-constrained Steiner network (solid orange) with radius-\(r\) turning arcs meeting at \(120^\circ\) at \(s'\), compared with the Euclidean Steiner tree (dashed gray) centered at \(s_E\).</figcaption></figure>
+  <p><strong>Terminals at different heights.</strong> Section 3 of the paper gives each edge a constant gradient, so that an edge with horizontal CS length \(L_i\) rising from height \(z_i\) to the junction height \(z_s\) has length \(\sqrt{L_i^2 + (z_s - z_i)^2}\). The algorithm starts from the horizontal solution with \(120^\circ\) angles and repeats the following steps until the total length no longer changes: each arc is unrolled onto the line of its straight segment, giving points \(p_i'\) at distance \(L_i\) from \(s'\); \(z_s\) is read from the plane through the three points \(p_i'\) at heights \(z_i\); the edge gradients \(g_i = (z_s - z_i)/L_i\) define weights \(w_i = 1/\sqrt{1+g_i^2}\); and the weighted horizontal problem is solved again with junction angles</p>
+  <p>$$ \alpha_i = \pi - \arccos \frac{w_j^2 + w_k^2 - w_i^2}{2 w_j w_k}. $$</p>
+  <p>When a circle triple admits a lifted stationary point but no horizontal \(120^\circ\) start, a damped Newton iteration on the same 3D objective initializes the weighted construction. In addition to the eight full-topology CS networks, degenerate arc-junction networks (where the Steiner junction lies on a terminal turning circle or coincides with a terminal) and the shortest two-edge Dubins spanning tree are evaluated and ranked by total length.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the three terminal markers \(p_1, p_2, p_3\) to move them, and drag the circular handle ahead of each marker to rotate its prescribed tangent vector. The solid orange curves show the selected curvature-constrained network, white-filled orange dots mark the arc-to-straight tangent points \(t_1, t_2, t_3\) and Steiner junction \(s'\), the dashed gray lines show the Euclidean Steiner tree, and the dashed blue curves show the shortest Dubins spanning tree. The canvas is a top view; the height sliders raise or lower the terminals, and all reported lengths are then three-dimensional.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Preset</label>
+          <select id="preset">
+            <option value="equilateral" selected>Equilateral</option>
+            <option value="even">Even topology</option>
+            <option value="obtuse">Obtuse triangle</option>
+            <option value="decline">Underground decline</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.2" max="2.0" step="0.05" value="1.0">
+        </div>
+        <div class="control">
+          <label><span>Height \(z_1\) of terminal \(p_1\)</span> <span class="val" id="z1-val"></span></label>
+          <input type="range" id="z1" min="-3" max="3" step="0.1" value="0">
+        </div>
+        <div class="control">
+          <label><span>Height \(z_2\) of terminal \(p_2\)</span> <span class="val" id="z2-val"></span></label>
+          <input type="range" id="z2" min="-3" max="3" step="0.1" value="0">
+        </div>
+        <div class="control">
+          <label><span>Height \(z_3\) of terminal \(p_3\)</span> <span class="val" id="z3-val"></span></label>
+          <input type="range" id="z3" min="-3" max="3" step="0.1" value="0">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-euclid" checked> Show Euclidean Steiner tree</label>
+          <label><input type="checkbox" id="show-spanning" checked> Show Dubins spanning tree</label>
+          <label><input type="checkbox" id="show-construction"> Show Melzak construction and lima&ccedil;on</label>
+          <label><input type="checkbox" id="show-others"> Show other topologies</label>
+        </div>
+        <div class="readout">
+          <div>topology: <span class="word" id="topo-out">&ndash;</span></div>
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div>Euclidean: <span id="euclid-out">&ndash;</span></div>
+          <div>spanning: <span id="span-out">&ndash;</span></div>
+          <div>angles: <span id="angles-out">&ndash;</span></div>
+          <div>max curv: <span id="curv-out">&ndash;</span></div>
+          <div>junction height: <span id="zs-out">&ndash;</span></div>
+          <div>edge gradients: <span id="grad-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate networks (select one)</label>
+          <div id="cand-list" style="max-height:185px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. Curvature is checked numerically along every sampled branch via discrete Menger curvature.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Network length against turning radius</h3>
+  <p>The plot compares the total length of the shortest curvature-constrained network (solid orange), the shortest Dubins spanning tree (dashed blue), and the Euclidean Steiner tree (dashed gray) as the minimum turning radius \(r\) varies from \(0.05\) to \(2.0\).</p>
+  <canvas id="chart" style="width:100%;height:190px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">D. Kirszenblat, K. G. Sirinanda, M. Brazil, P. A. Grossman, J. H. Rubinstein, and D. A. Thomas, &ldquo;Minimal curvature-constrained networks,&rdquo; <em>Journal of Global Optimization</em>, vol. 72, no. 1, pp. 71&ndash;87, 2018. <a href="https://doi.org/10.1007/s10898-018-0625-2">doi:10.1007/s10898-018-0625-2</a> (<a href="https://arxiv.org/abs/1606.02026">arXiv:1606.02026</a>)</div></li>
+    <li><div class="cite">Z. A. Melzak, &ldquo;On the problem of Steiner,&rdquo; <em>Canadian Mathematical Bulletin</em>, vol. 4, no. 2, pp. 143&ndash;148, 1961. <a href="https://doi.org/10.4153/CMB-1961-016-2">doi:10.4153/CMB-1961-016-2</a></div>
+    <div class="meta">Classical Euclidean ruler-and-compass construction generalized to turning circles by Kirszenblat et al. (2018).</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-steiner.js?v=20261228a"></script>
+<script src="js/dubins-steiner-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

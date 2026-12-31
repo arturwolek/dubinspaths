@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Arial, Helvetica, sans-serif">
+  <rect width="640" height="360" fill="#faf8f2"/>
+
+  <!-- Subtle background grid -->
+  <g stroke="#ece7dc" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="360"/>
+    <line x1="240" y1="0" x2="240" y2="360"/>
+    <line x1="320" y1="0" x2="320" y2="360"/>
+    <line x1="400" y1="0" x2="400" y2="360"/>
+    <line x1="480" y1="0" x2="480" y2="360"/>
+    <line x1="560" y1="0" x2="560" y2="360"/>
+    <line x1="0" y1="90" x2="640" y2="90"/>
+    <line x1="0" y1="180" x2="640" y2="180"/>
+    <line x1="0" y1="270" x2="640" y2="270"/>
+  </g>
+
+  <!-- Sensor 1 communication disk (top-left): obstacle-free straight upload chord -->
+  <g id="disk-1">
+    <circle cx="245" cy="96" r="64" fill="#167a48" fill-opacity="0.09" stroke="#167a48" stroke-opacity="0.58" stroke-width="1.6"/>
+  </g>
+
+  <!-- Sensor 2 communication disk (bottom-center-right): clipped by Obstacle 2 -->
+  <g id="disk-2">
+    <circle cx="385" cy="252" r="64" fill="#245c8f" fill-opacity="0.09" stroke="#245c8f" stroke-opacity="0.55" stroke-width="1.6"/>
+  </g>
+
+  <!-- Sensor 3 communication disk (right): circular upload loiter -->
+  <g id="disk-3">
+    <circle cx="524" cy="116" r="64" fill="#c9640c" fill-opacity="0.10" stroke="#c9640c" stroke-opacity="0.62" stroke-width="1.6"/>
+  </g>
+
+  <!-- Static circular Obstacle 1 (between Base B and Sensor 1) + safety ring -->
+  <g id="obstacle-1">
+    <circle cx="176" cy="212" r="50" fill="#a4450f" fill-opacity="0.06" stroke="#a4450f" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <circle cx="176" cy="212" r="38" fill="#3a4656" fill-opacity="0.34" stroke="#2d3748" stroke-width="2"/>
+    <text x="176" y="216" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2933">O1</text>
+  </g>
+
+  <!-- Static circular Obstacle 2 (clips upper-left edge of Sensor 2 disk D2) + safety ring -->
+  <g id="obstacle-2">
+    <circle cx="352" cy="164" r="46" fill="#a4450f" fill-opacity="0.06" stroke="#a4450f" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <circle cx="352" cy="164" r="34" fill="#3a4656" fill-opacity="0.34" stroke="#2d3748" stroke-width="2"/>
+    <text x="352" y="168" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2933">O2</text>
+  </g>
+
+  <!-- Blue obstacle-avoiding bounded-curvature transit legs -->
+  <!-- Base B (82, 260) skirting left/top of O1 to S1 chord entry (196, 62) -->
+  <path d="M 82,260 C 92,202 118,162 146,126 C 164,102 180,78 196,62" fill="none" stroke="#245c8f" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="132,146 121,151 129,158" fill="#245c8f"/>
+
+  <!-- S1 chord exit (294, 62) over O2 to S3 loiter entry (486, 84) -->
+  <path d="M 294,62 C 352,62 430,66 486,84" fill="none" stroke="#245c8f" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="396,66 384,61 385,72" fill="#245c8f"/>
+
+  <!-- S3 loiter exit (508, 160) around right of O2 to S2 chord entry (430, 286) -->
+  <path d="M 508,160 C 492,216 468,266 430,286" fill="none" stroke="#245c8f" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="480,224 489,215 478,212" fill="#245c8f"/>
+
+  <!-- S2 chord exit (334, 286) skirting below O1 back to Base B (82, 260) -->
+  <path d="M 334,286 C 266,294 148,296 82,260" fill="none" stroke="#245c8f" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="212,292 224,287 224,298" fill="#245c8f"/>
+
+  <!-- Emerald obstacle-free straight upload chord inside D1 -->
+  <line x1="196" y1="62" x2="294" y2="62" stroke="#167a48" stroke-width="4.4" stroke-linecap="round"/>
+  <polygon points="254,62 242,56 242,68" fill="#167a48"/>
+  <circle cx="196" cy="62" r="4" fill="#faf8f2" stroke="#167a48" stroke-width="2"/>
+  <circle cx="294" cy="62" r="4" fill="#faf8f2" stroke="#167a48" stroke-width="2"/>
+
+  <!-- Emerald obstacle-free straight upload chord inside lower unclipped lobe of D2 -->
+  <line x1="430" y1="286" x2="334" y2="286" stroke="#167a48" stroke-width="4.4" stroke-linecap="round"/>
+  <polygon points="376,286 388,280 388,292" fill="#167a48"/>
+  <circle cx="430" cy="286" r="4" fill="#faf8f2" stroke="#167a48" stroke-width="2"/>
+  <circle cx="334" cy="286" r="4" fill="#faf8f2" stroke="#167a48" stroke-width="2"/>
+
+  <!-- Amber circular upload loiter arc inside D3 (radius 46, CW around S3) -->
+  <path d="M 486,84 A 46,46 0 1,1 508,160" fill="none" stroke="#c9640c" stroke-width="4.4" stroke-linecap="round"/>
+  <polygon points="570,124 575,112 564,112" fill="#c9640c"/>
+  <circle cx="486" cy="84" r="4" fill="#faf8f2" stroke="#c9640c" stroke-width="2"/>
+  <circle cx="508" cy="160" r="4" fill="#faf8f2" stroke="#c9640c" stroke-width="2"/>
+
+  <!-- Wireless upload waves at S3 -->
+  <line x1="524" y1="116" x2="570" y2="116" stroke="#c9640c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M 540,108 A 18,18 0 0,1 540,124" fill="none" stroke="#c9640c" stroke-width="1.5"/>
+  <path d="M 550,103 A 28,28 0 0,1 550,129" fill="none" stroke="#c9640c" stroke-width="1.5" stroke-opacity="0.7"/>
+
+  <!-- Base station B -->
+  <g>
+    <rect x="70" y="248" width="24" height="24" rx="4" fill="#0b5394" stroke="#faf8f2" stroke-width="2"/>
+    <text x="82" y="264" font-size="13" font-weight="700" text-anchor="middle" fill="#faf8f2">B</text>
+  </g>
+
+  <!-- Sensor node centers -->
+  <g font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">
+    <circle cx="245" cy="96" r="10" fill="#1f2933" stroke="#faf8f2" stroke-width="2"/>
+    <text x="245" y="96" fill="#faf8f2">1</text>
+    <circle cx="385" cy="252" r="10" fill="#1f2933" stroke="#faf8f2" stroke-width="2"/>
+    <text x="385" y="252" fill="#faf8f2">2</text>
+    <circle cx="524" cy="116" r="10" fill="#1f2933" stroke="#faf8f2" stroke-width="2"/>
+    <text x="524" y="116" fill="#faf8f2">3</text>
+  </g>
+
+  <!-- Labels -->
+  <g font-size="12.5" fill="#1c1c1c" stroke="#faf8f2" stroke-width="4" paint-order="stroke">
+    <text x="245" y="24" text-anchor="middle" fill="#167a48" font-weight="600">in-disk upload chord</text>
+    <text x="524" y="34" text-anchor="middle" fill="#c9640c" font-weight="600">circular upload loiter</text>
+    <text x="390" y="335" text-anchor="middle" fill="#167a48" font-weight="600">clipped disk upload pass</text>
+    <text x="82" y="290" text-anchor="middle" fill="#0b5394" font-weight="600">depot B</text>
+    <text x="236" y="218" text-anchor="start" fill="#a4450f" font-size="11.5">obstacle + d_safe</text>
+    <text x="210" y="314" text-anchor="middle" fill="#245c8f" font-weight="600">obstacle-avoiding tangent transit</text>
+  </g>
+
+  <!-- Compact legend top-left -->
+  <g transform="translate(12, 12)">
+    <rect x="0" y="0" width="152" height="84" rx="3" fill="#faf8f2" fill-opacity="0.94" stroke="#c9c3b5" stroke-width="1"/>
+    <line x1="10" y1="16" x2="32" y2="16" stroke="#245c8f" stroke-width="3"/>
+    <text x="40" y="20" font-size="11.5" fill="#1c1c1c">Obstacle transit</text>
+    <line x1="10" y1="35" x2="32" y2="35" stroke="#167a48" stroke-width="4"/>
+    <text x="40" y="39" font-size="11.5" fill="#1c1c1c">In-disk upload</text>
+    <line x1="10" y1="54" x2="32" y2="54" stroke="#c9640c" stroke-width="4"/>
+    <text x="40" y="58" font-size="11.5" fill="#1c1c1c">Upload loiter</text>
+    <line x1="10" y1="72" x2="32" y2="72" stroke="#a4450f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="40" y="76" font-size="11.5" fill="#1c1c1c">Safety margin</text>
+  </g>
+</svg>

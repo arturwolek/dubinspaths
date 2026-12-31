@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounded-acceleration planar paths | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-length planar trajectories with bounded acceleration along alysoid arcs, compared with constant-speed paths in an interactive visualizer with references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/alysoid-paths.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bounded-acceleration planar paths | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-length planar trajectories with bounded acceleration along alysoid arcs, compared with constant-speed paths in an interactive visualizer with references.">
+<meta property="og:url" content="https://dubinspaths.com/alysoid-paths.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/alysoid-paths.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Left: a 44-degree heading change comparing the length-optimal alysoid, time-optimal parabola, and constant-speed Dubins arc.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bounded-acceleration planar paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-length planar trajectories with bounded acceleration along alysoid arcs, compared with constant-speed paths in an interactive visualizer with references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/alysoid-paths.png">
+<meta name="twitter:image:alt" content="Left: a 44-degree heading change comparing the length-optimal alysoid, time-optimal parabola, and constant-speed Dubins arc.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/alysoid-paths.html#webpage", "name": "Bounded-acceleration planar paths", "description": "Minimum-length planar trajectories with bounded acceleration along alysoid arcs, compared with constant-speed paths in an interactive visualizer with references.", "url": "https://dubinspaths.com/alysoid-paths.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/alysoid-paths.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Bounded-acceleration planar paths", "item": "https://dubinspaths.com/alysoid-paths.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Bounded-acceleration planar paths</h1>
+  <p class="lede">Minimum-length trajectories for a planar particle with variable speed and a bounded acceleration magnitude.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> The constant speed and turn-radius limit of the Dubins car are replaced by a variable speed and a single bound on acceleration.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a particle moving in the plane with position \(x(t) \in \mathbb{R}^2\), velocity \(v(t) \in \mathbb{R}^2\), and acceleration \(a(t) \in \mathbb{R}^2\) governed by</p>
+  <p>$$ \begin{aligned} \dot{x}(t) &= v(t), \qquad \dot{v}(t) = a(t), \\ \|a(t)\| &\le a_{\max}, \qquad t \in [0, t_f], \end{aligned} $$</p>
+  <p>where \(\|\cdot\|\) denotes the Euclidean norm and \(a_{\max} > 0\) is the acceleration bound. Unlike the constant-speed <a href="dubins-2d.html">Dubins car</a>, the speed \(\|v(t)\|\) can vary, so the available acceleration is shared between longitudinal speed changes and lateral turning. The objective is to minimize the arc length</p>
+  <p>$$ S(a) = \int_0^{t_f} \|v(\tau)\|\, d\tau. $$</p>
+  <p>The heading-change problem of Aneesh and Bhat (2006) is considered here: from a given position \(x_i\) and velocity \(v_i\), reach a velocity pointing along a given unit vector \(e_1\), with the final position and speed free. At constant speed \(v\), normal acceleration alone limits the turning radius to \(R = v^2 / a_{\max}\), whereas reducing speed during a turn permits tighter curvature and a shorter path.</p>
+
+  <h2>2. Method</h2>
+  <p>Aneesh and Bhat (2006) apply Pontryagin&rsquo;s maximum principle with position costate \(\lambda_x \equiv 0\) and show that the unit vector \(c\) along the bisector of \(v(t)\) and \(a^*(t)\) stays constant. With the reflection \(R_c = 2 c c^T - I\) and the quarter turn \(J\), the optimal acceleration and path length for a heading change \(\Delta\theta\) with \(|\Delta\theta| &lt; \pi/4\) are</p>
+  <p>$$ \begin{gathered} a^*(t) = a_{\max} \frac{R_c\, v(t)}{\|v(t)\|}, \qquad c = \tfrac{1}{\sqrt2}\Big(e_1 - \operatorname{sgn}\big[(v_i^T J e_1)(e_1^T v_i)\big] J e_1\Big), \\ S(a^*) = -\frac{v_i^T R_c\, v_i}{2 a_{\max}} = \frac{\|v_i\|^2}{2 a_{\max}} \sin(2|\Delta\theta|). \end{gathered} $$</p>
+  <p>The path is an arc of an alysoid of order 2. In the frame \((c, Jc)\), with \(\phi\) the velocity angle from \(c\), the position is</p>
+  <p>$$ \begin{pmatrix} c^T (x - x_i) \\ c^T J^T (x - x_i) \end{pmatrix} = -\frac{2 (c^T v_i)(c^T J^T v_i)}{a_{\max}} \int_{\phi_i}^{\phi} \frac{1}{\sin^2 2\psi} \begin{pmatrix} \cos\psi \\ \sin\psi \end{pmatrix} d\psi. $$</p>
+  <p>The integrals have elementary antiderivatives, which are evaluated directly. Elapsed time is obtained by Gauss quadrature.</p>
+  <p><strong>Heading changes of \(\pi/4\) or more.</strong> The paper&rsquo;s theorem has a solution only below \(\pi/4\). Beyond it, the path shown brakes to rest along \(v_i\), with length \(\|v_i\|^2/(2 a_{\max})\). This length is a limit that is approached and not attained, since the heading is undefined at rest. A short argument added for this page shows that nothing shorter exists: let \(\varphi\) be the angle from \(e_1\) to \(v\) and set \(W(v) = \|v\|^2 \sin(2|\varphi|)/(2 a_{\max})\) for \(|\varphi| &lt; \pi/4\) and \(W(v) = \|v\|^2/(2 a_{\max})\) otherwise. Then \(\|\nabla_v W\| = \|v\|/a_{\max}\) wherever the gradient exists, so \(\dot W \ge -\|v\|\) for every admissible acceleration, and integrating to the target, where \(W = 0\), gives path length at least \(W(v_i)\).</p>
+  <p><strong>Comparisons.</strong> The time-optimal path of Sec. IV applies constant acceleration perpendicular to \(e_1\) and is a parabola. For \(|\Delta\theta| \ge \pi/2\) the path shown brakes to rest instead. The constant-speed path is a circular arc of radius \(\|v_i\|^2/a_{\max}\).</p>
+  <p><strong>Check against the paper.</strong> For the example of Sec. IV (\(v_i = 10\) m/s, \(a_{\max} = 5\) m/s\(^2\), heading change \(44^\circ\)) the computed values are 9.99 m in 1.78 s (the paper quotes 10 m and 1.7 s), 11.38 m in 1.39 s for the time-optimal path (paper: 11.5 m, 1.4 s), and 15.36 m in 1.54 s at constant speed (paper: 15.4 m, 1.54 s).</p>
+  <p><strong>Not covered.</strong> Problems with a prescribed final position or velocity are not treated in the paper and are not offered here.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it, the circle at the tip of the velocity arrow to change speed and heading, and the orange handle to set the target heading. The orange curve is the length-optimal path, the blue dashed curve is the time-optimal path, the gray dashed curve is the constant-speed arc, and teal arrows show the acceleration.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Accel. bound \(a_{\max}\)</span> <span class="val" id="amax-val"></span></label>
+          <input type="range" id="amax" min="1" max="10" step="0.1" value="5">
+        </div>
+        <div id="hdg-controls">
+          <div class="control">
+            <label><span>Terminal heading \(\theta_f\)</span> <span class="val" id="theta-f-val"></span></label>
+            <input type="range" id="theta-f" min="-180" max="180" step="1" value="44">
+          </div>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-dubins" checked> Show constant-speed arc</label>
+          <label><input type="checkbox" id="show-accel" checked> Show acceleration vectors</label>
+          <label id="time-opt-wrap"><input type="checkbox" id="show-time-opt" checked> Show time-optimal parabola</label>
+        </div>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">-</span></div>
+          <div class="len">length: <span id="len-out">-</span></div>
+          <div id="spd-out" style="margin-top:4px;">-</div>
+          <div id="cmp-out" style="margin-top:4px;color:var(--ink-faint);">-</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="paper-btn">Paper example (44 deg)</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint" id="canvas-hint">Grid spacing is 2 m. Drag the start, the velocity tip or the target heading handle.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Speed and acceleration along the path</h3>
+  <p>The plot shows the speed \(\|v(s)\|\) (orange, left axis) and acceleration magnitude \(\|a(s)\|\) (blue, right axis) against arc length \(s\), together with the dashed upper bound \(a_{\max}\).</p>
+  <canvas id="chart" style="width:100%;height:190px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">V. Aneesh and S. P. Bhat, &ldquo;Planar length-optimal paths under acceleration constraints,&rdquo; <em>2006 American Control Conference</em>, Minneapolis, MN, 2006, 6 pp. <a href="https://doi.org/10.1109/ACC.2006.1657551">doi:10.1109/ACC.2006.1657551</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/alysoid-paths.js?v=20261228a"></script>
+<script src="js/alysoid-paths-app.js?v=20261229v"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

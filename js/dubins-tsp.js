@@ -1,0 +1,1148 @@
+// Heuristics for the Dubins traveling salesman problem (no DOM code).
+// Requires DubinsCore (js/dubins-core.js). A target is {x, y}, a
+// configuration is {x, y, th}, and a tour is closed.
+// Alternating Algorithm: Savla, Frazzoli, and Bullo, ACC 2005.
+// Nearest neighbor and heading discretization: Le Ny, Feron, and Frazzoli,
+// IEEE TAC 2012.
+// Steady-wind trochoid legs: R. L. McNeely, R. V. Iyer, and P. R. Chandler,
+// JGCD, vol. 30, no. 5, pp. 1299-1306, 2007 (doi:10.2514/1.26055).
+// Bidirectional angle-constrained terrain mapping: P. B. Sujit,
+// B. P. Hudzietz, and S. Saripalli, JIRS, vol. 69, no. 1-4, pp. 273-283,
+// 2013 (doi:10.1007/s10846-012-9729-y).
+
+const DubinsTSP = (() => {
+  const TAU = 2 * Math.PI;
+  const wrap = (a) => ((a % TAU) + TAU) % TAU;
+  // A turn that differs from a full circle only by round-off is zero.
+  const snap = (a) => (a > TAU - 1e-7 ? 0 : a);
+
+  // Shortest Dubins path between two configurations.
+  function path(a, b, r) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) / r;
+    const line = d > 0 ? Math.atan2(dy, dx) : 0;
+    const c = DubinsCore.candidates(wrap(a.th - line), wrap(b.th - line), d);
+    let best = null;
+    for (const word in c) {
+      const s = c[word];
+      const tpq = [snap(s[0]), word[1] === 'S' ? s[1] : snap(s[1]), snap(s[2])];
+      const length = (tpq[0] + tpq[1] + tpq[2]) * r;
+      if (!best || length < best.length) best = { word, tpq, length };
+    }
+    return best;
+  }
+
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const heading = (p, q) => Math.atan2(q.y - p.y, q.x - p.x);
+
+  function cycleLength(pts, order) {
+    let s = 0;
+    for (let i = 0; i < order.length; i++) s += dist(pts[order[i]], pts[order[(i + 1) % order.length]]);
+    return s;
+  }
+
+  // Exact Euclidean tour by the Held-Karp dynamic program.
+  function heldKarp(pts) {
+    const n = pts.length, m = n - 1, full = 1 << m;
+    const cost = new Float64Array(full * m).fill(Infinity);
+    const prev = new Int8Array(full * m).fill(-1);
+    for (let j = 0; j < m; j++) cost[(1 << j) * m + j] = dist(pts[0], pts[j + 1]);
+    for (let set = 1; set < full; set++) {
+      for (let j = 0; j < m; j++) {
+        const c = cost[set * m + j];
+        if (c === Infinity) continue;
+        for (let k = 0; k < m; k++) {
+          if (set & (1 << k)) continue;
+          const id = (set | (1 << k)) * m + k, v = c + dist(pts[j + 1], pts[k + 1]);
+          if (v < cost[id]) { cost[id] = v; prev[id] = j; }
+        }
+      }
+    }
+    let end = 0, best = Infinity;
+    for (let j = 0; j < m; j++) {
+      const v = cost[(full - 1) * m + j] + dist(pts[j + 1], pts[0]);
+      if (v < best) { best = v; end = j; }
+    }
+    const order = [];
+    for (let set = full - 1, j = end; j >= 0;) {
+      order.push(j + 1);
+      const p = prev[set * m + j];
+      set ^= 1 << j;
+      j = p;
+    }
+    order.push(0);
+    return order.reverse();
+  }
+
+  // All orders obtained by moving a segment of up to three entries (possibly
+  // reversed) or by reversing a longer segment. Entry 0 stays first.
+  function neighbors(order) {
+    const n = order.length, out = [];
+    for (let len = 1; len <= 3; len++) {
+      for (let i = 1; i + len <= n; i++) {
+        const seg = order.slice(i, i + len);
+        const rest = order.slice(0, i).concat(order.slice(i + len));
+        for (let k = 1; k <= rest.length; k++) {
+          if (k !== i) out.push(rest.slice(0, k).concat(seg, rest.slice(k)));
+          if (len > 1) out.push(rest.slice(0, k).concat(seg.slice().reverse(), rest.slice(k)));
+        }
+      }
+    }
+    for (let i = 1; i < n; i++) {
+      for (let j = i + 4; j <= n; j++) {
+        out.push(order.slice(0, i).concat(order.slice(i, j).reverse(), order.slice(j)));
+      }
+    }
+    return out;
+  }
+
+  // Exact for up to 12 targets, and a local search from several
+  // nearest-neighbor starts otherwise.
+  function etsp(pts) {
+    const n = pts.length;
+    if (n <= 12) {
+      const order = heldKarp(pts);
+      return { order, length: cycleLength(pts, order), exact: true };
+    }
+    let best = null, bestL = Infinity;
+    for (let s = 0; s < n; s += 4) {
+      const order = [s], left = new Set(pts.keys());
+      left.delete(s);
+      while (left.size) {
+        let pick = -1;
+        for (const j of left) if (pick < 0 || dist(pts[order[order.length - 1]], pts[j]) < dist(pts[order[order.length - 1]], pts[pick])) pick = j;
+        order.push(pick);
+        left.delete(pick);
+      }
+      let cur = order.slice(order.indexOf(0)).concat(order.slice(0, order.indexOf(0)));
+      let curL = cycleLength(pts, cur), improved = true;
+      while (improved) {
+        improved = false;
+        for (const cand of neighbors(cur)) {
+          const L = cycleLength(pts, cand);
+          if (L < curL - 1e-9) { cur = cand; curL = L; improved = true; break; }
+        }
+      }
+      if (curL < bestL) { best = cur; bestL = curL; }
+    }
+    return { order: best, length: bestL, exact: false };
+  }
+
+  function tourLength(configs, r) {
+    let s = 0;
+    for (let i = 0; i < configs.length; i++) s += path(configs[i], configs[(i + 1) % configs.length], r).length;
+    return s;
+  }
+
+  // Heading at each target (indexed by target) from the Alternating
+  // Algorithm: every other edge of the Euclidean tour is kept straight.
+  function alternatingHeadings(pts, order) {
+    const n = order.length, th = new Array(n);
+    for (let i = 0; i < n; i += 2) {
+      const a = order[i], b = order[(i + 1) % n];
+      th[a] = heading(pts[a], pts[b]);
+      if (i + 1 < n) th[b] = th[a];
+    }
+    return th;
+  }
+
+  function alternating(pts, order, r) {
+    const th = alternatingHeadings(pts, order);
+    const configs = order.map((i) => ({ x: pts[i].x, y: pts[i].y, th: th[i] }));
+    return { order: order.slice(), configs, length: tourLength(configs, r) };
+  }
+
+  // Visit the closest unvisited target in the Dubins metric, with the arrival
+  // heading chosen among m uniformly spaced values. The initial heading points
+  // from the first target toward its closest Euclidean neighbor.
+  function nearestNeighbor(pts, r, m = 90) {
+    let first = 1;
+    for (let j = 2; j < pts.length; j++) if (dist(pts[0], pts[j]) < dist(pts[0], pts[first])) first = j;
+    const order = [0];
+    const configs = [{ x: pts[0].x, y: pts[0].y, th: heading(pts[0], pts[first]) }];
+    const left = new Set(pts.keys());
+    left.delete(0);
+    while (left.size) {
+      const here = configs[configs.length - 1];
+      let best = Infinity, pick = null, idx = -1;
+      for (const j of left) {
+        for (let k = 0; k < m; k++) {
+          const q = { x: pts[j].x, y: pts[j].y, th: (TAU * k) / m };
+          const L = path(here, q, r).length;
+          if (L < best) { best = L; pick = q; idx = j; }
+        }
+      }
+      order.push(idx);
+      configs.push(pick);
+      left.delete(idx);
+    }
+    return { order, configs, length: tourLength(configs, r) };
+  }
+
+  // Sampled configurations for every target: k uniform headings plus the
+  // Alternating Algorithm heading, at the target and, when delta > 0, at m
+  // points on the circle of radius delta around it.
+  function samples(pts, k, extra, delta = 0, m = 8) {
+    return pts.map((p, i) => {
+      const where = [{ x: p.x, y: p.y }];
+      if (delta > 0) for (let j = 0; j < m; j++) where.push({ x: p.x + delta * Math.cos((TAU * j) / m), y: p.y + delta * Math.sin((TAU * j) / m) });
+      const ths = [];
+      for (let h = 0; h < k; h++) ths.push((TAU * h) / k);
+      if (extra) ths.push(extra[i]);
+      const set = [];
+      for (const w of where) for (const th of ths) set.push({ x: w.x, y: w.y, th });
+      return set;
+    });
+  }
+
+  // Pairwise Dubins lengths between sample sets, computed when first needed.
+  function lengthTable(sets, r) {
+    const cache = new Map(), n = sets.length;
+    return (i, j) => {
+      let d = cache.get(i * n + j);
+      if (!d) {
+        const A = sets[i], B = sets[j];
+        d = new Float64Array(A.length * B.length);
+        for (let a = 0; a < A.length; a++) for (let b = 0; b < B.length; b++) d[a * B.length + b] = path(A[a], B[b], r).length;
+        cache.set(i * n + j, d);
+      }
+      return d;
+    };
+  }
+
+  // Shortest closed tour through one sample per target in the given order
+  // (dynamic program, repeated for every sample of the first target). Returns
+  // null if no tour is shorter than bound.
+  function bestHeadings(sets, table, order, bound = Infinity) {
+    const n = order.length, S = sets[0].length;
+    let best = bound, choice = null;
+    let cost = new Float64Array(S), next = new Float64Array(S);
+    const back = [];
+    for (let i = 0; i < n; i++) back.push(new Int32Array(S));
+    for (let s = 0; s < S; s++) {
+      cost.fill(Infinity);
+      cost[s] = 0;
+      let alive = true;
+      for (let i = 1; i < n && alive; i++) {
+        const d = table(order[i - 1], order[i]);
+        next.fill(Infinity);
+        for (let a = 0; a < S; a++) {
+          const c = cost[a];
+          if (c >= best) continue;
+          for (let b = 0; b < S; b++) {
+            const v = c + d[a * S + b];
+            if (v < next[b]) { next[b] = v; back[i][b] = a; }
+          }
+        }
+        [cost, next] = [next, cost];
+        alive = cost.some((v) => v < best);
+      }
+      if (!alive) continue;
+      const d = table(order[n - 1], order[0]);
+      let end = -1;
+      for (let a = 0; a < S; a++) {
+        const v = cost[a] + d[a * S + s];
+        if (v < best - 1e-12) { best = v; end = a; }
+      }
+      if (end >= 0) {
+        choice = new Array(n);
+        for (let i = n - 1, a = end; i >= 0; a = back[i][a], i--) choice[i] = i ? a : s;
+      }
+    }
+    if (!choice) return null;
+    return { order: order.slice(), configs: order.map((t, i) => sets[t][choice[i]]), length: best };
+  }
+
+  // Local search over the visiting order, with the headings re-optimized by
+  // the dynamic program for every candidate order.
+  function searchOrder(sets, table, starts) {
+    let cur = null;
+    for (const o of starts) cur = bestHeadings(sets, table, o, cur ? cur.length : Infinity) || cur;
+    let improved = true;
+    while (improved) {
+      improved = false;
+      for (const cand of neighbors(cur.order)) {
+        const res = bestHeadings(sets, table, cand, cur.length - 1e-9);
+        if (res) { cur = res; improved = true; break; }
+      }
+    }
+    return cur;
+  }
+
+  // Polyline of a closed tour.
+  function sampleTour(configs, r, step = 0.04) {
+    let pts = [];
+    configs.forEach((c, i) => {
+      const p = path(c, configs[(i + 1) % configs.length], r);
+      pts = pts.concat(DubinsCore.samplePath(c, p.word, p.tpq, r, step));
+    });
+    return pts;
+  }
+
+  const angMod = (a) => { const v = ((a % TAU) + TAU) % TAU; return TAU - v < 1e-12 ? 0 : v; };
+
+  function evalLsrRslF(d0x, d0y, ath, bth, s1, r, wx, wy, T) {
+    const vx = d0x - wx * T, vy = d0y - wy * T;
+    const pSq = vx * vx + vy * vy - 4 * r * r;
+    if (pSq < -1e-9 * r * r) return NaN;
+    const p = Math.sqrt(Math.max(0, pSq));
+    const phi = Math.atan2(vy, vx) + s1 * Math.atan2(2 * r, p);
+    const t = angMod(s1 * (phi - ath));
+    const q = angMod(s1 * (phi - bth));
+    return r * (t + q) + p - T;
+  }
+
+  function evalLsrRslFull(d0x, d0y, ath, bth, s1, r, wx, wy, T) {
+    const vx = d0x - wx * T, vy = d0y - wy * T;
+    const pSq = vx * vx + vy * vy - 4 * r * r;
+    if (pSq < -1e-9 * r * r) return null;
+    const p = Math.sqrt(Math.max(0, pSq));
+    const phi = Math.atan2(vy, vx) + s1 * Math.atan2(2 * r, p);
+    const t = angMod(s1 * (phi - ath));
+    const q = angMod(s1 * (phi - bth));
+    return { f: r * (t + q) + p - T, tpq: [t, p / r, q] };
+  }
+
+  // Direct world-frame CCC (LRL when s1 > 0, RLR when s1 < 0) evaluation
+  // from circle-center offset d0 = c2(0) - c1: eliminates redundant trig.
+  function evalCccVecFull(d0x, d0y, ath, bth, s1, r, wx, wy, T) {
+    const vx = d0x - wx * T, vy = d0y - wy * T;
+    const v2 = vx * vx + vy * vy;
+    const tmp = 1 - v2 / (8 * r * r);
+    if (tmp < -1 - 1e-9) return null;
+    const p = snap(TAU - Math.acos(Math.max(-1, Math.min(1, tmp))));
+    const phiv = v2 > 1e-24 ? Math.atan2(vy, vx) : 0;
+    const t = angMod(s1 * (phiv - ath) + 0.5 * p);
+    const q = angMod(s1 * (bth - ath) - t + p);
+    return { f: (t + p + q) * r - T, tpq: [t, p, q] };
+  }
+
+  function evalCccVecF(d0x, d0y, ath, bth, s1, r, wx, wy, T) {
+    const vx = d0x - wx * T, vy = d0y - wy * T;
+    const v2 = vx * vx + vy * vy;
+    const tmp = 1 - v2 / (8 * r * r);
+    if (tmp < -1 - 1e-9) return NaN;
+    const p = snap(TAU - Math.acos(Math.max(-1, Math.min(1, tmp))));
+    const phiv = v2 > 1e-24 ? Math.atan2(vy, vx) : 0;
+    const t = angMod(s1 * (phiv - ath) + 0.5 * p);
+    const q = angMod(s1 * (bth - ath) - t + p);
+    return (t + p + q) * r - T;
+  }
+
+  function bisectCcc(d0x, d0y, ath, bth, s1, r, wx, wy, lo, hi, fa) {
+    let mid = hi, fm = NaN;
+    for (let it = 0; it < 42; it++) {
+      mid = 0.5 * (lo + hi);
+      fm = evalCccVecF(d0x, d0y, ath, bth, s1, r, wx, wy, mid);
+      if (isNaN(fm) || Math.abs(fm) < 1e-11 || hi - lo < 1e-12 * Math.max(1, hi)) break;
+      if ((fm > 0) === (fa > 0)) { lo = mid; fa = fm; } else { hi = mid; }
+    }
+    return (!isNaN(fm) && Math.abs(fm) < 1e-6 * Math.max(1, r)) ? mid : -1;
+  }
+
+  // Locate the smallest CCC root on [ia, ib], handling roots adjacent to
+  // 2*pi*r angle-wrap jump discontinuities so windPath and windTime agree.
+  function scanCccRoot(d0x, d0y, ath, bth, s1, r, wx, wy, ia, ib) {
+    const jumpThr = Math.PI * r;
+    const tol = 1e-7 * Math.max(1, r);
+    const steps = Math.max(10, Math.min(36, Math.ceil((ib - ia) / (0.28 * r))));
+    const dt = (ib - ia) / steps;
+    let prevT = ia, prevF = evalCccVecF(d0x, d0y, ath, bth, s1, r, wx, wy, ia);
+    if (!isNaN(prevF) && Math.abs(prevF) < tol) return ia;
+    for (let i = 1; i <= steps; i++) {
+      const curT = i === steps ? ib : ia + i * dt;
+      const curF = evalCccVecF(d0x, d0y, ath, bth, s1, r, wx, wy, curT);
+      if (!isNaN(prevF) && !isNaN(curF)) {
+        if ((prevF > 0) !== (curF > 0) || Math.abs(curF) < 1e-8 * Math.max(1, r)) {
+          const root = Math.abs(curF) < 1e-8 * Math.max(1, r)
+            ? curT
+            : bisectCcc(d0x, d0y, ath, bth, s1, r, wx, wy, prevT, curT, prevF);
+          if (root >= 0) return root;
+        } else if (curF - prevF > jumpThr) {
+          // An upward 2*pi*r wrap occurred in (prevT, curT); check both sides.
+          let jLo = prevT, jHi = curT, fLo = prevF, fHi = curF;
+          for (let it = 0; it < 26; it++) {
+            const jm = 0.5 * (jLo + jHi);
+            const fm = evalCccVecF(d0x, d0y, ath, bth, s1, r, wx, wy, jm);
+            if (isNaN(fm)) break;
+            if (fm - fLo > jumpThr) { jHi = jm; fHi = fm; }
+            else { jLo = jm; fLo = fm; }
+          }
+          if (prevF > 0 && fLo <= tol) {
+            const root = bisectCcc(d0x, d0y, ath, bth, s1, r, wx, wy, prevT, jLo, prevF);
+            if (root >= 0) return root;
+          }
+          if (fHi >= -tol && curF < 0) {
+            const root = bisectCcc(d0x, d0y, ath, bth, s1, r, wx, wy, jHi, curT, fHi);
+            if (root >= 0) return root;
+          }
+        }
+      }
+      prevT = curT; prevF = curF;
+    }
+    return -1;
+  }
+
+  // Minimum-time steady-wind trochoid leg (unit airspeed V=1, |w| < 1),
+  // solving L_word(b - w*T) = T across all six Dubins words (McNeely, Iyer,
+  // and Chandler, 2007). Uses exact quadratics for LSL/RSR, exact monotone
+  // intervals for LSR/RSL, and pruned root-finding for RLR/LRL.
+  function windPath(a, b, r, wx, wy) {
+    const W2 = wx * wx + wy * wy;
+    if (W2 < 1e-24) {
+      const p = path(a, b, r);
+      return { word: p.word, tpq: p.tpq, length: p.length, time: p.length };
+    }
+    const W = Math.sqrt(W2);
+    const distAB = Math.hypot(b.x - a.x, b.y - a.y);
+    if (distAB < 1e-12 && angMod(b.th - a.th) < 1e-7) {
+      return { word: 'LSL', tpq: [0, 0, 0], length: 0, time: 0 };
+    }
+    const sa = Math.sin(a.th), ca = Math.cos(a.th);
+    const sb = Math.sin(b.th), cb = Math.cos(b.th);
+    const c1Lx = a.x - r * sa, c1Ly = a.y + r * ca;
+    const c1Rx = a.x + r * sa, c1Ry = a.y - r * ca;
+    const c2Lx = b.x - r * sb, c2Ly = b.y + r * cb;
+    const c2Rx = b.x + r * sb, c2Ry = b.y - r * cb;
+
+    const Tlo = distAB / (1 + W);
+    let best = null;
+    let Tcap = (distAB + 6 * Math.PI * r) / (1 - W);
+
+    // 1. LSL and RSR exact quadratics.
+    for (let s1 = 1; s1 >= -1; s1 -= 2) {
+      const word = s1 > 0 ? 'LSL' : 'RSR';
+      const d0x = s1 > 0 ? c2Lx - c1Lx : c2Rx - c1Rx;
+      const d0y = s1 > 0 ? c2Ly - c1Ly : c2Ry - c1Ry;
+      const d02 = d0x * d0x + d0y * d0y;
+      const d0w = d0x * wx + d0y * wy;
+      const dTh0 = angMod(s1 * (b.th - a.th));
+      const qa = 1 - W2;
+      for (let m = 0; m <= 1; m++) {
+        const A = r * (dTh0 + m * TAU);
+        if (best && A >= best.time) break;
+        const qb = 2 * (d0w - A);
+        const qc = A * A - d02;
+        const disc = qb * qb - 4 * qa * qc;
+        if (disc < -1e-10) continue;
+        const sq = Math.sqrt(Math.max(0, disc));
+        for (let sign = -1; sign <= 1; sign += 2) {
+          const T = (-qb + sign * sq) / (2 * qa);
+          if (T < Math.max(0, A - 1e-8) || (best && T >= best.time)) continue;
+          const vx = d0x - wx * T, vy = d0y - wy * T;
+          const pLen = Math.hypot(vx, vy);
+          let t, q, Tchk;
+          if (pLen < 1e-9 * r) {
+            if (Math.abs(A - T) < 1e-6 * r) { t = dTh0 + m * TAU; q = 0; Tchk = A; } else continue;
+          } else {
+            const phi = Math.atan2(vy, vx);
+            t = angMod(s1 * (phi - a.th));
+            q = angMod(s1 * (b.th - phi));
+            Tchk = r * (t + q) + pLen;
+          }
+          if (Math.abs(Tchk - T) < 1e-6 * Math.max(1, r) && (!best || Tchk < best.time)) {
+            best = { word, tpq: [t, pLen / r, q], length: Tchk, time: Tchk };
+            if (Tchk < Tcap) Tcap = Tchk;
+          }
+        }
+      }
+    }
+
+    // 2. LSR and RSL exact piecewise-monotone sub-intervals.
+    for (let s1 = 1; s1 >= -1; s1 -= 2) {
+      const word = s1 > 0 ? 'LSR' : 'RSL';
+      const d0x = s1 > 0 ? c2Rx - c1Lx : c2Lx - c1Rx;
+      const d0y = s1 > 0 ? c2Ry - c1Ly : c2Ly - c1Ry;
+      const d02 = d0x * d0x + d0y * d0y;
+      const d0w = d0x * wx + d0y * wy;
+      const disc = d0w * d0w - W2 * (d02 - 4 * r * r);
+      const ivs = [];
+      if (disc <= 0) {
+        if (Tlo <= Tcap) ivs.push([Tlo, Tcap]);
+      } else {
+        const sq = Math.sqrt(disc);
+        const r1 = (d0w - sq) / W2, r2 = (d0w + sq) / W2;
+        if (Tlo < r1 && Tlo <= Tcap) ivs.push([Tlo, Math.min(Tcap, r1)]);
+        if (r2 < Tcap && Tlo <= Tcap) ivs.push([Math.max(Tlo, r2), Tcap]);
+      }
+      if (!ivs.length) continue;
+
+      let j0 = -1, j1 = -1;
+      for (let ti = 0; ti < 2; ti++) {
+        const ux = ti === 0 ? ca : cb, uy = ti === 0 ? sa : sb;
+        const nx = -uy, ny = ux;
+        const den = wx * nx + wy * ny;
+        if (Math.abs(den) > 1e-12) {
+          const Tj = (d0x * nx + d0y * ny + 2 * s1 * r) / den;
+          if (Tj > Tlo && Tj < Tcap && (d0x - wx * Tj) * ux + (d0y - wy * Tj) * uy >= -1e-7 * r) {
+            if (ti === 0) j0 = Tj; else j1 = Tj;
+          }
+        }
+      }
+      if (j0 > j1 && j1 >= 0) { const tmp = j0; j0 = j1; j1 = tmp; }
+
+      for (let iv = 0; iv < ivs.length; iv++) {
+        const ia = ivs[iv][0], ib = Math.min(Tcap, ivs[iv][1]);
+        if (ib <= ia) continue;
+        const pts = [ia];
+        if (j0 > ia + 1e-9 && j0 < ib - 1e-9) pts.push(j0);
+        if (j1 > ia + 1e-9 && j1 < ib - 1e-9 && (pts.length === 1 || j1 > pts[1] + 1e-9)) pts.push(j1);
+        pts.push(ib);
+        for (let seg = 0; seg < pts.length - 1; seg++) {
+          const sLo = pts[seg], sHi = pts[seg + 1];
+          if (best && sLo >= best.time) break;
+          const eps = Math.min(1e-6, 1e-4 * (sHi - sLo));
+          let lo = sLo + eps, hi = Math.min(sHi - eps, best ? best.time : sHi);
+          if (hi <= lo) continue;
+          let fa = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, lo);
+          if (!(fa >= -1e-7)) continue;
+          let fb = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, hi);
+          if (!(fb <= 1e-7)) continue;
+          let mid = lo, fm = fa;
+          if (Math.abs(fa) < 1e-9) { mid = lo; fm = fa; }
+          else if (Math.abs(fb) < 1e-9) { mid = hi; fm = fb; }
+          else {
+            for (let it = 0; it < 42; it++) {
+              if (hi - lo < 1e-12 * Math.max(1, hi)) break;
+              let cand = (it % 3 !== 2 && Math.abs(fb - fa) > 1e-14)
+                ? lo - fa * (hi - lo) / (fb - fa) : 0.5 * (lo + hi);
+              if (!(cand > lo + 0.05 * (hi - lo) && cand < hi - 0.05 * (hi - lo))) cand = 0.5 * (lo + hi);
+              mid = cand;
+              fm = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, mid);
+              if (isNaN(fm) || Math.abs(fm) < 1e-11) break;
+              if (fm > 0) { lo = mid; fa = fm; } else { hi = mid; fb = fm; }
+            }
+          }
+          const ef = evalLsrRslFull(d0x, d0y, a.th, b.th, s1, r, wx, wy, mid);
+          if (ef && Math.abs(ef.f) < 1e-6 * Math.max(1, r)) {
+            const Tsol = (ef.tpq[0] + ef.tpq[1] + ef.tpq[2]) * r;
+            if (!best || Tsol < best.time) {
+              best = { word, tpq: ef.tpq, length: Tsol, time: Tsol };
+              Tcap = Tsol;
+            }
+          }
+        }
+      }
+    }
+
+    // 3. RLR and LRL pruned to ||c2(T) - c1|| <= 4r and T >= pi*r.
+    const minCcc = Math.PI * r;
+    if (!best || best.time > minCcc) {
+      for (let s1 = 1; s1 >= -1; s1 -= 2) {
+        const word = s1 > 0 ? 'LRL' : 'RLR';
+        const d0x = s1 > 0 ? c2Lx - c1Lx : c2Rx - c1Rx;
+        const d0y = s1 > 0 ? c2Ly - c1Ly : c2Ry - c1Ry;
+        const d02 = d0x * d0x + d0y * d0y;
+        const d0w = d0x * wx + d0y * wy;
+        const disc = d0w * d0w - W2 * (d02 - 16 * r * r);
+        if (disc < 0) continue;
+        const sq = Math.sqrt(disc);
+        const ia = Math.max(Tlo, minCcc, (d0w - sq) / W2);
+        const ib = Math.min(Tcap, (d0w + sq) / W2);
+        if (ib <= ia) continue;
+        const root = scanCccRoot(d0x, d0y, a.th, b.th, s1, r, wx, wy, ia, ib);
+        if (root >= 0) {
+          const em = evalCccVecFull(d0x, d0y, a.th, b.th, s1, r, wx, wy, root);
+          if (em && Math.abs(em.f) < 1e-6 * Math.max(1, r)) {
+            const Tsol = (em.tpq[0] + em.tpq[1] + em.tpq[2]) * r;
+            if (!best || Tsol < best.time) {
+              best = { word, tpq: em.tpq, length: Tsol, time: Tsol };
+              Tcap = Tsol;
+            }
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  // Scalar travel time of the optimal steady-wind trochoid leg.
+  function windTime(a, b, r, wx, wy) {
+    const W2 = wx * wx + wy * wy;
+    if (W2 < 1e-24) return path(a, b, r).length;
+    const W = Math.sqrt(W2);
+    const distAB = Math.hypot(b.x - a.x, b.y - a.y);
+    if (distAB < 1e-12 && angMod(b.th - a.th) < 1e-7) return 0;
+    const sa = Math.sin(a.th), ca = Math.cos(a.th);
+    const sb = Math.sin(b.th), cb = Math.cos(b.th);
+    const c1Lx = a.x - r * sa, c1Ly = a.y + r * ca;
+    const c1Rx = a.x + r * sa, c1Ry = a.y - r * ca;
+    const c2Lx = b.x - r * sb, c2Ly = b.y + r * cb;
+    const c2Rx = b.x + r * sb, c2Ry = b.y - r * cb;
+    const Tlo = distAB / (1 + W);
+    let best = Infinity, Tcap = (distAB + 6 * Math.PI * r) / (1 - W);
+
+    for (let s1 = 1; s1 >= -1; s1 -= 2) {
+      const d0x = s1 > 0 ? c2Lx - c1Lx : c2Rx - c1Rx;
+      const d0y = s1 > 0 ? c2Ly - c1Ly : c2Ry - c1Ry;
+      const d02 = d0x * d0x + d0y * d0y, d0w = d0x * wx + d0y * wy;
+      const dTh0 = angMod(s1 * (b.th - a.th)), qa = 1 - W2;
+      for (let m = 0; m <= 1; m++) {
+        const A = r * (dTh0 + m * TAU);
+        if (A >= best) break;
+        const qb = 2 * (d0w - A), qc = A * A - d02;
+        const disc = qb * qb - 4 * qa * qc;
+        if (disc < -1e-10) continue;
+        const sq = Math.sqrt(Math.max(0, disc));
+        for (let sign = -1; sign <= 1; sign += 2) {
+          const T = (-qb + sign * sq) / (2 * qa);
+          if (T < Math.max(0, A - 1e-8) || T >= best) continue;
+          const vx = d0x - wx * T, vy = d0y - wy * T, pLen = Math.hypot(vx, vy);
+          let Tchk;
+          if (pLen < 1e-9 * r) {
+            if (Math.abs(A - T) < 1e-6 * r) Tchk = A; else continue;
+          } else {
+            const phi = Math.atan2(vy, vx);
+            Tchk = r * (angMod(s1 * (phi - a.th)) + angMod(s1 * (b.th - phi))) + pLen;
+          }
+          if (Math.abs(Tchk - T) < 1e-6 * Math.max(1, r) && Tchk < best) { best = Tchk; Tcap = Tchk; }
+        }
+      }
+    }
+
+    for (let s1 = 1; s1 >= -1; s1 -= 2) {
+      const d0x = s1 > 0 ? c2Rx - c1Lx : c2Lx - c1Rx;
+      const d0y = s1 > 0 ? c2Ry - c1Ly : c2Ly - c1Ry;
+      const d02 = d0x * d0x + d0y * d0y, d0w = d0x * wx + d0y * wy;
+      const disc = d0w * d0w - W2 * (d02 - 4 * r * r);
+      let nIv = 0, iv0a = 0, iv0b = 0, iv1a = 0, iv1b = 0;
+      if (disc <= 0) {
+        if (Tlo <= Tcap) { iv0a = Tlo; iv0b = Tcap; nIv = 1; }
+      } else {
+        const sq = Math.sqrt(disc), r1 = (d0w - sq) / W2, r2 = (d0w + sq) / W2;
+        if (Tlo < r1 && Tlo <= Tcap) { iv0a = Tlo; iv0b = Math.min(Tcap, r1); nIv = 1; }
+        if (r2 < Tcap && Tlo <= Tcap) {
+          if (nIv === 0) { iv0a = Math.max(Tlo, r2); iv0b = Tcap; nIv = 1; }
+          else { iv1a = Math.max(Tlo, r2); iv1b = Tcap; nIv = 2; }
+        }
+      }
+      if (!nIv) continue;
+      let j0 = -1, j1 = -1;
+      for (let ti = 0; ti < 2; ti++) {
+        const ux = ti === 0 ? ca : cb, uy = ti === 0 ? sa : sb;
+        const nx = -uy, ny = ux, den = wx * nx + wy * ny;
+        if (Math.abs(den) > 1e-12) {
+          const Tj = (d0x * nx + d0y * ny + 2 * s1 * r) / den;
+          if (Tj > Tlo && Tj < Tcap && (d0x - wx * Tj) * ux + (d0y - wy * Tj) * uy >= -1e-7 * r) {
+            if (ti === 0) j0 = Tj; else j1 = Tj;
+          }
+        }
+      }
+      if (j0 > j1 && j1 >= 0) { const tmp = j0; j0 = j1; j1 = tmp; }
+      for (let iv = 0; iv < nIv; iv++) {
+        const ia = iv === 0 ? iv0a : iv1a, ib = Math.min(best, iv === 0 ? iv0b : iv1b);
+        if (ib <= ia) continue;
+        let p0 = ia, p1 = ib, p2 = -1, p3 = -1, nPts = 2;
+        if (j0 > ia + 1e-9 && j0 < ib - 1e-9) { p1 = j0; p2 = ib; nPts = 3; }
+        if (j1 > ia + 1e-9 && j1 < ib - 1e-9) {
+          if (nPts === 2) { p1 = j1; p2 = ib; nPts = 3; }
+          else if (j1 > p1 + 1e-9) { p2 = j1; p3 = ib; nPts = 4; }
+        }
+        for (let seg = 0; seg < nPts - 1; seg++) {
+          const sLo = seg === 0 ? p0 : (seg === 1 ? p1 : p2);
+          const sHi = seg === 0 ? p1 : (seg === 1 ? p2 : p3);
+          if (sLo >= best) break;
+          const eps = Math.min(1e-6, 1e-4 * (sHi - sLo));
+          let lo = sLo + eps, hi = Math.min(sHi - eps, best);
+          if (hi <= lo) continue;
+          let fa = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, lo);
+          if (!(fa >= -1e-7)) continue;
+          let fb = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, hi);
+          if (!(fb <= 1e-7)) continue;
+          if (Math.abs(fa) < 1e-9) { if (lo < best) { best = lo; Tcap = lo; } break; }
+          if (Math.abs(fb) < 1e-9) { if (hi < best) { best = hi; Tcap = hi; } break; }
+          let mid = lo, fm = fa;
+          for (let it = 0; it < 36; it++) {
+            if (hi - lo < 1e-10 * Math.max(1, hi)) break;
+            let cand = (it % 3 !== 2 && Math.abs(fb - fa) > 1e-14)
+              ? lo - fa * (hi - lo) / (fb - fa) : 0.5 * (lo + hi);
+            if (!(cand > lo + 0.05 * (hi - lo) && cand < hi - 0.05 * (hi - lo))) cand = 0.5 * (lo + hi);
+            mid = cand;
+            fm = evalLsrRslF(d0x, d0y, a.th, b.th, s1, r, wx, wy, mid);
+            if (isNaN(fm) || Math.abs(fm) < 1e-10) break;
+            if (fm > 0) { lo = mid; fa = fm; } else { hi = mid; fb = fm; }
+          }
+          if (Math.abs(fm) < 1e-6 * Math.max(1, r) && mid < best) { best = mid; Tcap = mid; }
+        }
+      }
+    }
+
+    const minCcc = Math.PI * r;
+    if (best > minCcc) {
+      for (let s1 = 1; s1 >= -1; s1 -= 2) {
+        const d0x = s1 > 0 ? c2Lx - c1Lx : c2Rx - c1Rx;
+        const d0y = s1 > 0 ? c2Ly - c1Ly : c2Ry - c1Ry;
+        const d02 = d0x * d0x + d0y * d0y, d0w = d0x * wx + d0y * wy;
+        const disc = d0w * d0w - W2 * (d02 - 16 * r * r);
+        if (disc < 0) continue;
+        const sq = Math.sqrt(disc);
+        const ia = Math.max(Tlo, minCcc, (d0w - sq) / W2), ib = Math.min(Tcap, (d0w + sq) / W2);
+        if (ib <= ia) continue;
+        const root = scanCccRoot(d0x, d0y, a.th, b.th, s1, r, wx, wy, ia, ib);
+        if (root >= 0 && root < best) { best = root; Tcap = root; }
+      }
+    }
+    return best;
+  }
+
+  function windTourTime(configs, r, wx, wy) {
+    let s = 0;
+    for (let i = 0; i < configs.length; i++) s += windTime(configs[i], configs[(i + 1) % configs.length], r, wx, wy);
+    return s;
+  }
+
+  // Wind-corrected Alternating Algorithm headings (McNeely et al., 2007, Eq. 7)
+  // so odd Euclidean edges are tracked straight over the ground.
+  function windAlternatingHeadings(pts, order, wx, wy) {
+    const W = Math.hypot(wx, wy);
+    if (W < 1e-12) return alternatingHeadings(pts, order);
+    const psiW = Math.atan2(wy, wx);
+    const n = order.length, th = new Array(n);
+    for (let i = 0; i < n; i += 2) {
+      const a = order[i], b = order[(i + 1) % n];
+      const track = heading(pts[a], pts[b]);
+      const air = track + Math.asin(Math.max(-1, Math.min(1, W * Math.sin(track - psiW))));
+      th[a] = air;
+      if (i + 1 < n) th[b] = air;
+    }
+    return th;
+  }
+
+  function windAlternating(pts, order, r, wx, wy) {
+    if (Math.hypot(wx, wy) < 1e-12) return alternating(pts, order, r);
+    const th = windAlternatingHeadings(pts, order, wx, wy);
+    const configs = order.map((i) => ({ x: pts[i].x, y: pts[i].y, th: th[i] }));
+    const T = windTourTime(configs, r, wx, wy);
+    return { order: order.slice(), configs, length: T, time: T };
+  }
+
+  function windNearestNeighbor(pts, r, wx, wy, m = 36) {
+    if (Math.hypot(wx, wy) < 1e-12) return nearestNeighbor(pts, r);
+    const W = Math.hypot(wx, wy), psiW = Math.atan2(wy, wx);
+    let first = 1;
+    for (let j = 2; j < pts.length; j++) if (dist(pts[0], pts[j]) < dist(pts[0], pts[first])) first = j;
+    const track0 = heading(pts[0], pts[first]);
+    const th0 = track0 + Math.asin(Math.max(-1, Math.min(1, W * Math.sin(track0 - psiW))));
+    const order = [0];
+    const configs = [{ x: pts[0].x, y: pts[0].y, th: th0 }];
+    const left = new Set(pts.keys());
+    left.delete(0);
+    while (left.size) {
+      const here = configs[configs.length - 1];
+      let best = Infinity, pick = null, idx = -1;
+      for (const j of left) {
+        for (let k = 0; k < m; k++) {
+          const q = { x: pts[j].x, y: pts[j].y, th: (TAU * k) / m };
+          const T = windTime(here, q, r, wx, wy);
+          if (T < best) { best = T; pick = q; idx = j; }
+        }
+      }
+      order.push(idx);
+      configs.push(pick);
+      left.delete(idx);
+    }
+    const T = windTourTime(configs, r, wx, wy);
+    return { order, configs, length: T, time: T };
+  }
+
+  function windLengthTable(sets, r, wx, wy) {
+    if (Math.hypot(wx, wy) < 1e-12) return lengthTable(sets, r);
+    const cache = new Map(), n = sets.length;
+    return (i, j) => {
+      let d = cache.get(i * n + j);
+      if (!d) {
+        const A = sets[i], B = sets[j];
+        d = new Float64Array(A.length * B.length);
+        for (let a = 0; a < A.length; a++) {
+          for (let b = 0; b < B.length; b++) {
+            d[a * B.length + b] = windTime(A[a], B[b], r, wx, wy);
+          }
+        }
+        cache.set(i * n + j, d);
+      }
+      return d;
+    };
+  }
+
+  // Exact closed-form ground-frame trochoid sampling along one leg.
+  function sampleWindLeg(a, word, tpq, r, wx, wy, step = 0.04, t0 = 0) {
+    const types = { L: 1, S: 0, R: -1 };
+    let x = a.x, y = a.y, th = a.th, t = t0;
+    const pts = [{ x, y, th, t }];
+    for (let i = 0; i < 3; i++) {
+      const letter = word[i];
+      const segT = tpq[i] * r;
+      if (segT <= 1e-12) continue;
+      const n = Math.max(1, Math.ceil(segT / step));
+      const dt = segT / n;
+      const sgn = types[letter];
+      for (let k = 0; k < n; k++) {
+        if (letter === 'S') {
+          x += (Math.cos(th) + wx) * dt;
+          y += (Math.sin(th) + wy) * dt;
+        } else {
+          const dth = (sgn / r) * dt;
+          x += sgn * r * (Math.sin(th + dth) - Math.sin(th)) + wx * dt;
+          y += sgn * r * (-Math.cos(th + dth) + Math.cos(th)) + wy * dt;
+          th += dth;
+        }
+        t += dt;
+        pts.push({ x, y, th, t });
+      }
+    }
+    return pts;
+  }
+
+  function sampleWindTour(configs, r, wx, wy, step = 0.04) {
+    let pts = [], tCur = 0;
+    configs.forEach((c, i) => {
+      const p = windPath(c, configs[(i + 1) % configs.length], r, wx, wy);
+      const legPts = sampleWindLeg(c, p.word, p.tpq, r, wx, wy, step, tCur);
+      tCur += p.time;
+      pts = pts.concat(legPts);
+    });
+    return pts;
+  }
+
+  // Bidirectional angle-constrained Dubins TSP (Sujit, Hudzietz, and
+  // Saripalli, JIRS 2013). Each target i carries a viewing axis angles[i] and
+  // must be traversed at heading psi_i in {angles[i], angles[i] + pi}.
+  // Supports both still-air Dubins legs and steady-wind trochoid legs.
+  function makeBiCost(points, angles, r, windOpts) {
+    const n = points.length;
+    const wx = (windOpts && windOpts.wx) || 0;
+    const wy = (windOpts && windOpts.wy) || 0;
+    const activeWind = Math.hypot(wx, wy) > 1e-12;
+    const cfgs = new Array(2 * n);
+    for (let i = 0; i < n; i++) {
+      const th0 = wrap(angles && angles[i] != null ? angles[i] : 0);
+      const th1 = wrap(th0 + Math.PI);
+      cfgs[2 * i] = { x: points[i].x, y: points[i].y, th: th0 };
+      cfgs[2 * i + 1] = { x: points[i].x, y: points[i].y, th: th1 };
+    }
+    const table = new Float64Array(4 * n * n);
+    const ready = new Uint8Array(n * n);
+    function pairBase(i, j) {
+      const idx = i * n + j;
+      const base = idx * 4;
+      if (!ready[idx]) {
+        ready[idx] = 1;
+        const a0 = cfgs[2 * i], a1 = cfgs[2 * i + 1];
+        const b0 = cfgs[2 * j], b1 = cfgs[2 * j + 1];
+        if (activeWind) {
+          table[base] = windTime(a0, b0, r, wx, wy);
+          table[base + 1] = windTime(a0, b1, r, wx, wy);
+          table[base + 2] = windTime(a1, b0, r, wx, wy);
+          table[base + 3] = windTime(a1, b1, r, wx, wy);
+        } else {
+          table[base] = path(a0, b0, r).length;
+          table[base + 1] = path(a0, b1, r).length;
+          table[base + 2] = path(a1, b0, r).length;
+          table[base + 3] = path(a1, b1, r).length;
+        }
+      }
+      return base;
+    }
+    return { n, cfgs, table, pairBase, activeWind };
+  }
+
+  // Exact cyclic binary DP cost for a fixed order (zero heap allocations).
+  function biDpCost(bi, order, bound = Infinity) {
+    const n = order.length;
+    if (n <= 1) return 0;
+    const tbl = bi.table;
+    let best = bound;
+    for (let s0 = 0; s0 < 2; s0++) {
+      let c0 = s0 === 0 ? 0 : Infinity;
+      let c1 = s0 === 1 ? 0 : Infinity;
+      let alive = true;
+      for (let k = 1; k < n; k++) {
+        const base = bi.pairBase(order[k - 1], order[k]);
+        const v00 = c0 + tbl[base], v10 = c1 + tbl[base + 2];
+        const n0 = v00 <= v10 ? v00 : v10;
+        const v01 = c0 + tbl[base + 1], v11 = c1 + tbl[base + 3];
+        const n1 = v01 <= v11 ? v01 : v11;
+        c0 = n0; c1 = n1;
+        if (c0 >= best && c1 >= best) { alive = false; break; }
+      }
+      if (!alive) continue;
+      const base = bi.pairBase(order[n - 1], order[0]);
+      const close0 = c0 + tbl[base + s0];
+      const close1 = c1 + tbl[base + 2 + s0];
+      const tot = close0 <= close1 ? close0 : close1;
+      if (tot < best) best = tot;
+    }
+    return best;
+  }
+
+  // Exact cyclic binary DP returning optimal heading indices and configs.
+  function biDpSolve(bi, order) {
+    const n = order.length;
+    if (n === 0) return { order: [], configs: [], dirs: [], length: 0, time: 0 };
+    if (n === 1) {
+      const t = order[0];
+      return { order: [t], configs: [bi.cfgs[2 * t]], dirs: [0], length: 0, time: 0 };
+    }
+    const tbl = bi.table;
+    const b0 = new Int8Array(n), b1 = new Int8Array(n);
+    let best = Infinity, bestDirs = null;
+    for (let s0 = 0; s0 < 2; s0++) {
+      let c0 = s0 === 0 ? 0 : Infinity;
+      let c1 = s0 === 1 ? 0 : Infinity;
+      for (let k = 1; k < n; k++) {
+        const base = bi.pairBase(order[k - 1], order[k]);
+        const v00 = c0 + tbl[base], v10 = c1 + tbl[base + 2];
+        let n0, n1;
+        if (v00 <= v10) { n0 = v00; b0[k] = 0; } else { n0 = v10; b0[k] = 1; }
+        const v01 = c0 + tbl[base + 1], v11 = c1 + tbl[base + 3];
+        if (v01 <= v11) { n1 = v01; b1[k] = 0; } else { n1 = v11; b1[k] = 1; }
+        c0 = n0; c1 = n1;
+      }
+      const base = bi.pairBase(order[n - 1], order[0]);
+      const close0 = c0 + tbl[base + s0];
+      const close1 = c1 + tbl[base + 2 + s0];
+      const tot = close0 <= close1 ? close0 : close1;
+      if (tot < best - 1e-13) {
+        best = tot;
+        const dirs = new Array(n);
+        let cur = close0 <= close1 ? 0 : 1;
+        for (let k = n - 1; k >= 1; k--) {
+          dirs[k] = cur;
+          cur = cur === 0 ? b0[k] : b1[k];
+        }
+        dirs[0] = s0;
+        bestDirs = dirs;
+      }
+    }
+    const ordCopy = Array.from(order);
+    const configs = ordCopy.map((t, k) => bi.cfgs[2 * t + bestDirs[k]]);
+    return { order: ordCopy, configs, dirs: bestDirs, length: best, time: best };
+  }
+
+  function canonicalOrder(order) {
+    const idx = order.indexOf(0);
+    if (idx <= 0) return order.slice();
+    return order.slice(idx).concat(order.slice(0, idx));
+  }
+
+  // Multi-neighbor 2-step lookahead greedy tour construction (Sujit et al.,
+  // 2013, Algorithm 2), tested across every start target and initial sign.
+  function biMnmla(bi, kNeighbors = 3) {
+    const n = bi.n;
+    const tbl = bi.table;
+    if (n <= 2) {
+      const ord = n === 2 ? [0, 1] : (n === 1 ? [0] : []);
+      return biDpSolve(bi, ord);
+    }
+    let bestCost = Infinity, bestOrder = null;
+    const used = new Uint8Array(n);
+    const rem = new Int32Array(n);
+    const topV = new Int32Array(kNeighbors);
+    const topC = new Float64Array(kNeighbors);
+    const seq = new Array(n);
+
+    for (let start = 0; start < n; start++) {
+      for (let s0 = 0; s0 < 2; s0++) {
+        used.fill(0);
+        used[start] = 1;
+        seq[0] = start;
+        let u = start, su = s0;
+        for (let step = 1; step < n; step++) {
+          let remLen = 0;
+          for (let v = 0; v < n; v++) if (!used[v]) rem[remLen++] = v;
+          if (remLen === 1) {
+            const v = rem[0];
+            const b1 = bi.pairBase(u, v), b2 = bi.pairBase(v, start);
+            const c0 = tbl[b1 + su * 2] + tbl[b2 + s0];
+            const c1 = tbl[b1 + su * 2 + 1] + tbl[b2 + 2 + s0];
+            seq[step] = v;
+            used[v] = 1;
+            u = v;
+            su = c0 <= c1 ? 0 : 1;
+            continue;
+          }
+          const kNb = remLen < kNeighbors ? remLen : kNeighbors;
+          for (let t = 0; t < kNb; t++) { topV[t] = -1; topC[t] = Infinity; }
+          for (let rIdx = 0; rIdx < remLen; rIdx++) {
+            const v = rem[rIdx];
+            const b1 = bi.pairBase(u, v);
+            const c0 = tbl[b1 + su * 2], c1 = tbl[b1 + su * 2 + 1];
+            const cv = c0 <= c1 ? c0 : c1;
+            if (cv < topC[kNb - 1]) {
+              let pos = kNb - 1;
+              while (pos > 0 && cv < topC[pos - 1]) {
+                topC[pos] = topC[pos - 1];
+                topV[pos] = topV[pos - 1];
+                pos--;
+              }
+              topC[pos] = cv;
+              topV[pos] = v;
+            }
+          }
+          let pickV = topV[0], pickS = 0, pickScore = Infinity;
+          for (let t = 0; t < kNb; t++) {
+            const v = topV[t];
+            const b1 = bi.pairBase(u, v);
+            for (let sv = 0; sv < 2; sv++) {
+              const c1 = tbl[b1 + su * 2 + sv];
+              if (c1 >= pickScore) continue;
+              let minNext = Infinity;
+              for (let rIdx = 0; rIdx < remLen; rIdx++) {
+                const w = rem[rIdx];
+                if (w === v) continue;
+                const b2 = bi.pairBase(v, w);
+                let cw0 = tbl[b2 + sv * 2];
+                let cw1 = tbl[b2 + sv * 2 + 1];
+                if (remLen === 2) {
+                  const b3 = bi.pairBase(w, start);
+                  cw0 += tbl[b3 + s0];
+                  cw1 += tbl[b3 + 2 + s0];
+                }
+                const cw = cw0 <= cw1 ? cw0 : cw1;
+                if (cw < minNext) minNext = cw;
+              }
+              const score = c1 + minNext;
+              if (score < pickScore) {
+                pickScore = score;
+                pickV = v;
+                pickS = sv;
+              }
+            }
+          }
+          seq[step] = pickV;
+          used[pickV] = 1;
+          u = pickV;
+          su = pickS;
+        }
+        const canon = canonicalOrder(seq);
+        const cost = biDpCost(bi, canon, bestCost);
+        if (cost < bestCost - 1e-12) {
+          bestCost = cost;
+          bestOrder = canon;
+        }
+      }
+    }
+    return biDpSolve(bi, bestOrder);
+  }
+
+  // 2-opt reversals and Or-opt segment relocations evaluated with exact
+  // cyclic binary DP.
+  function biLocalSearch(bi, startOrder) {
+    const n = startOrder.length;
+    const cur = Int32Array.from(startOrder);
+    let curCost = biDpCost(bi, cur);
+    if (n <= 3) return biDpSolve(bi, cur);
+    const cand = new Int32Array(n);
+    let improved = true, passes = 0;
+    while (improved && passes < 40) {
+      improved = false;
+      passes++;
+      for (let i = 1; i < n - 1 && !improved; i++) {
+        for (let j = i + 2; j <= n && !improved; j++) {
+          for (let k = 0; k < i; k++) cand[k] = cur[k];
+          for (let k = 0; k < j - i; k++) cand[i + k] = cur[j - 1 - k];
+          for (let k = j; k < n; k++) cand[k] = cur[k];
+          const cost = biDpCost(bi, cand, curCost - 1e-9);
+          if (cost < curCost - 1e-9) {
+            cur.set(cand);
+            curCost = cost;
+            improved = true;
+          }
+        }
+      }
+      if (improved) continue;
+      for (let len = 1; len <= 3 && !improved; len++) {
+        for (let i = 1; i + len <= n && !improved; i++) {
+          const restLen = n - len;
+          for (let k = 1; k <= restLen && !improved; k++) {
+            if (k === i) continue;
+            for (let rev = 0; rev < (len > 1 ? 2 : 1) && !improved; rev++) {
+              let p = 0;
+              for (let rIdx = 0; rIdx < k; rIdx++) {
+                cand[p++] = cur[rIdx < i ? rIdx : rIdx + len];
+              }
+              if (rev === 0) {
+                for (let s = 0; s < len; s++) cand[p++] = cur[i + s];
+              } else {
+                for (let s = len - 1; s >= 0; s--) cand[p++] = cur[i + s];
+              }
+              for (let rIdx = k; rIdx < restLen; rIdx++) {
+                cand[p++] = cur[rIdx < i ? rIdx : rIdx + len];
+              }
+              const cost = biDpCost(bi, cand, curCost - 1e-9);
+              if (cost < curCost - 1e-9) {
+                cur.set(cand);
+                curCost = cost;
+                improved = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    return biDpSolve(bi, cur);
+  }
+
+  function bidirectionalDP(points, angles, order, r, windOpts) {
+    const bi = makeBiCost(points, angles, r, windOpts);
+    return biDpSolve(bi, order);
+  }
+
+  function solveBidirectional(points, angles, r, windOpts) {
+    const n = points.length;
+    if (n === 0) {
+      return {
+        order: [], configs: [], dirs: [], length: 0, time: 0,
+        etsp: { order: [], length: 0, exact: true },
+        etspDp: { order: [], configs: [], dirs: [], length: 0, time: 0 },
+        mnmla: { order: [], configs: [], dirs: [], length: 0, time: 0 },
+      };
+    }
+    const bi = makeBiCost(points, angles, r, windOpts);
+    if (n === 1) {
+      const single = biDpSolve(bi, [0]);
+      return {
+        order: single.order, configs: single.configs, dirs: single.dirs,
+        length: 0, time: 0,
+        etsp: { order: [0], length: 0, exact: true },
+        etspDp: single, mnmla: single,
+      };
+    }
+    const E = n === 2
+      ? { order: [0, 1], length: 2 * dist(points[0], points[1]), exact: true }
+      : etsp(points);
+    let etspDp = biDpSolve(bi, E.order);
+    if (n >= 3) {
+      const revOrder = [E.order[0]].concat(E.order.slice(1).reverse());
+      const etspRev = biDpSolve(bi, revOrder);
+      if (etspRev.length < etspDp.length - 1e-12) etspDp = etspRev;
+    }
+    const mnmla = biMnmla(bi, 3);
+    let best = biLocalSearch(bi, etspDp.order);
+    if (mnmla.order.join(',') !== etspDp.order.join(',')) {
+      const cand = biLocalSearch(bi, mnmla.order);
+      if (cand.length < best.length - 1e-12) best = cand;
+    }
+    if (etspDp.length < best.length - 1e-12) best = etspDp;
+    if (mnmla.length < best.length - 1e-12) best = mnmla;
+    return {
+      order: best.order,
+      configs: best.configs,
+      dirs: best.dirs,
+      length: best.length,
+      time: best.time,
+      etsp: E,
+      etspDp,
+      mnmla,
+    };
+  }
+
+  return {
+    path, etsp, heldKarp, cycleLength, neighbors, tourLength,
+    alternatingHeadings, alternating, nearestNeighbor, samples, lengthTable,
+    bestHeadings, searchOrder, sampleTour,
+    windPath, windTime, windTourTime, windAlternatingHeadings, windAlternating,
+    windNearestNeighbor, windLengthTable, sampleWindLeg, sampleWindTour,
+    bidirectionalDP, solveBidirectional,
+  };
+})();

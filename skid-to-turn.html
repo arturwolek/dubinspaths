@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skid-to-turn minimum-time paths in wind | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time planar paths in steady uniform wind for a skid-to-turn vehicle with bounded side-force control and sideslip, with interactive demo and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/skid-to-turn.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skid-to-turn minimum-time paths in wind | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time planar paths in steady uniform wind for a skid-to-turn vehicle with bounded side-force control and sideslip, with interactive demo and references.">
+<meta property="og:url" content="https://dubinspaths.com/skid-to-turn.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/skid-to-turn.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Skid-to-turn ground path with velocity kinks compared against the bank-to-turn baseline and the air-relative path to the displaced virtual goal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skid-to-turn minimum-time paths in wind | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time planar paths in steady uniform wind for a skid-to-turn vehicle with bounded side-force control and sideslip, with interactive demo and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/skid-to-turn.png">
+<meta name="twitter:image:alt" content="Skid-to-turn ground path with velocity kinks compared against the bank-to-turn baseline and the air-relative path to the displaced virtual goal">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/skid-to-turn.html#webpage", "name": "Skid-to-turn minimum-time paths in wind", "description": "Minimum-time planar paths in steady uniform wind for a skid-to-turn vehicle with bounded side-force control and sideslip, with interactive demo and references.", "url": "https://dubinspaths.com/skid-to-turn.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/skid-to-turn.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Skid-to-turn minimum-time paths in wind", "item": "https://dubinspaths.com/skid-to-turn.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Skid-to-turn minimum-time paths in wind</h1>
+  <p class="lede">Planar paths in steady uniform wind for a wings-level aircraft that turns by generating side force and sideslip.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This compares with Dubins paths in wind for an aircraft that turns by sideslip instead of banking.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a small uncrewed aircraft that flies wings-level at constant airspeed \(V\) in a steady, uniform wind \((w_x, w_y)\) satisfying \(\sqrt{w_x^2 + w_y^2} < V\). Rather than banking to turn, the aircraft deflects a side-force control surface by angle \(\delta_r\), which simultaneously induces a yaw rate \(\dot\psi = a_\psi \delta_r\) and a sideslip angle \(\beta = a_\beta \delta_r\). In the horizontal plane, the kinematics derived by Yokoyama and Ochi (2009) are</p>
+  <p>$$ \begin{aligned} \frac{dx}{dt} &= V \cos(\psi + a_\beta \delta_r) + w_x, \\ \frac{dy}{dt} &= V \sin(\psi + a_\beta \delta_r) + w_y, \\ \frac{d\psi}{dt} &= a_\psi \delta_r, \quad |\delta_r| \le \delta_{r,\max} \end{aligned} $$</p>
+  <p>where \((x, y)\) is the ground-frame position, \(\psi\) is the fuselage heading measured counterclockwise from the positive \(x\) axis, \(a_\psi > 0\) is the yaw-rate effectiveness, \(a_\beta \le 0\) is the sideslip effectiveness, and \(\delta_{r,\max} > 0\) is the deflection limit. Introducing the minimum air-relative turning radius \(\rho = V / (a_\psi \delta_{r,\max})\), the maximum sideslip magnitude \(\hat\beta = -a_\beta \delta_{r,\max} \ge 0\), and the normalized control input \(u = \delta_r / \delta_{r,\max} \in [-1, 1]\) gives</p>
+  <p>$$ \begin{aligned} \frac{dx}{dt} &= V \cos(\psi - \hat\beta u) + w_x, \\ \frac{dy}{dt} &= V \sin(\psi - \hat\beta u) + w_y, \\ \frac{d\psi}{dt} &= \frac{V}{\rho}\, u, \quad |u| \le 1 \end{aligned} $$</p>
+  <p>Because \(u\) enters the velocity angle directly, stepping \(u\) changes the velocity direction instantaneously while \(\psi\) remains continuous, producing kinks along the horizontal path. Setting \(\hat\beta = 0\) eliminates these kinks and recovers the bank-to-turn <a href="dubins-wind.html">convected Dubins</a> model.</p>
+
+  <h2>2. Method</h2>
+  <p>Yokoyama and Ochi (2009) analyze both an offline Euler-Lagrange shooting method (which permits continuous unsaturated control arcs) and a fast airborne planner based on bang-off-bang controls \(u \in \{-1, 0, +1\}\). In the air-mass frame moving with the wind, reaching \((x_f, y_f, \psi_f)\) in time \(T\) is equivalent to intercepting a virtual goal at</p>
+  <p>$$ \begin{aligned} \tilde x_e(T) &= x_f - w_x T, \\ \tilde y_e(T) &= y_f - w_y T, \\ \psi_e &= \psi_f \end{aligned} $$</p>
+  <p>using circular arcs of radius \(\rho\) and straight segments. When \(u\) switches between \(\pm 1\) and \(0\), the air-relative velocity jumps by \(\hat\beta\); when \(u\) reverses between \(+1\) and \(-1\), it jumps by \(2\hat\beta\). Consequently, opposite-sense tangent circles have center spacing \(2\rho\cos\hat\beta\) instead of \(2\rho\), and three-arc paths exist when start and goal circles lie within \(4\rho\cos\hat\beta\).</p>
+  <p>To obtain a quasi-optimal solution for all boundary poses with \(\sqrt{w_x^2 + w_y^2} < V\), the fast bang-off-bang planner evaluates eight candidate families: \(LSL\), \(RSR\), \(LSR\), \(RSL\), \(LR_\gamma L\), \(LR_\alpha L\), \(RL_\gamma R\), and \(RL_\alpha R\), where \(\gamma \in [\pi, 2\pi]\) and \(\alpha \in [0, \pi]\) denote the long and short middle-arc turn angles. In Yokoyama and Ochi (2009), each family is solved by finding the root of the travel-time equation via Brent&rsquo;s method. The visualization on this page uses only the fast bang-off-bang planner, solving \(T_p(T) - T = 0\) in closed form for \(LSL\) and \(RSR\) and, for the other six families, as the zeros of a smooth function of one turn angle bracketed with a bound on its derivative. Adding \((w_x t, w_y t)\) to the fastest air-mass path yields the ground trajectory.</p>
+  <figure class="method-fig"><img src="img/method/skid-to-turn.svg" alt="Skid-to-turn ground path with velocity kinks compared against the bank-to-turn baseline and the air-relative path to the displaced virtual goal" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Skid-to-turn ground path (solid orange) with velocity kinks at control switches, bank-to-turn baseline (dashed gray), and air-relative path (dashed blue) to the virtual goal displaced against the wind.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the circular handle ahead of each marker to change its fuselage heading \(\psi\). The solid orange curve is the skid-to-turn ground path with white-filled switch dots at velocity kinks, the dashed gray curve is the bank-to-turn convected Dubins baseline (\(\hat\beta = 0\)), and the dashed blue curve is the air-relative path ending at the virtual goal.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Airspeed \(V = 1\), turning radius \(\rho = 1.35\), maximum sideslip \(\hat\beta = 16^\circ\), wind speed \(0.32\), and wind direction \(-90^\circ\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site (presets also include a scaled crosswind loop and headwind cruise modeled on the benchmark cases of Yokoyama and Ochi, 2009).</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Preset</label>
+          <select id="preset">
+            <option value="crosswind-loop">Crosswind loop</option>
+            <option value="crosswind-sturn" selected>Crosswind S-turn</option>
+            <option value="headwind-cruise">Headwind cruise</option>
+            <option value="windless-sturn">Windless S-turn</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Turning radius \(\rho\)</span> <span class="val" id="radius-val">1.35</span></label>
+          <input type="range" id="radius" min="0.4" max="2.5" step="0.05" value="1.35">
+        </div>
+        <div class="control">
+          <label><span>Max sideslip \(\hat\beta\)</span> <span class="val" id="beta-val">16.0 deg</span></label>
+          <input type="range" id="beta" min="0" max="30" step="0.5" value="16">
+        </div>
+        <div class="control">
+          <label>Wind speed / airspeed <span class="val" id="wind-speed-val">0.32</span></label>
+          <input type="range" id="wind-speed" min="0" max="0.8" step="0.01" value="0.32">
+        </div>
+        <div class="control">
+          <label>Wind direction <span class="val" id="wind-dir-val">-90 deg</span></label>
+          <input type="range" id="wind-dir" min="-180" max="180" step="1" value="-90">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-btt" checked> Show bank-to-turn baseline</label>
+          <label><input type="checkbox" id="show-air" checked> Show air-relative path</label>
+          <label><input type="checkbox" id="show-field" checked> Show wind field</label>
+          <label><input type="checkbox" id="show-circles"> Show turning circles</label>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">travel time: <span id="time-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:4px;color:var(--ink-faint);">kinks: <span id="kink-out">&ndash;</span></div>
+          <div style="margin-top:4px;color:var(--ink-faint);">RK4 check: <span id="rk4-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units with \(V = 1\). Wind direction is measured counterclockwise from the positive \(x\) axis. The RK4 check integrates the differential equations directly to verify terminal closure and control bounds.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Heading, air-relative course, and sideslip profiles</h3>
+  <p>The top panel compares the continuous fuselage heading \(\psi(t)\) (blue) against the air-relative velocity angle \(\psi(t) + \beta(t)\) (orange), which steps at each control switch. The bottom panel shows the sideslip angle \(\beta(t) = -\hat\beta u(t)\) against the \(\pm\hat\beta\) limits (dotted) and the zero-sideslip bank-to-turn reference (dashed).</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);display:block;"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">N. Yokoyama and Y. Ochi, &ldquo;Path Planning Algorithms for Skid-to-Turn Unmanned Aerial Vehicles,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 32, no. 5, pp. 1531&ndash;1543, Sept.&ndash;Oct. 2009. <a href="https://doi.org/10.2514/1.41822">doi:10.2514/1.41822</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/skid-to-turn.js?v=20261228a"></script>
+<script src="js/skid-to-turn-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

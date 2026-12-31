@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Left panel compares a smooth second-order-heading minimum-control-effort parafoil trajectory joining a loiter circle tangentially with continuous turn rate against a dashed first-order Dubins path to a circle. Right panel plots continuous turn rate omega(t) versus Dubins step jumps and bounded yaw acceleration control u(t).">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0b5394"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2e6b30"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a4450f"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="640" height="360" fill="#faf8f2"/>
+
+  <!-- Left panel: 2D tangential circle homing -->
+  <rect x="14" y="14" width="322" height="332" fill="#faf8f2" stroke="#c9c3b5" stroke-width="1.2"/>
+  <text x="26" y="34" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#1c1c1c">Planar tangential circle homing</text>
+
+  <!-- Subtle grid inside left panel -->
+  <g stroke="#ebe7dc" stroke-width="1">
+    <line x1="68" y1="44" x2="68" y2="334"/>
+    <line x1="128" y1="44" x2="128" y2="334"/>
+    <line x1="188" y1="44" x2="188" y2="334"/>
+    <line x1="248" y1="44" x2="248" y2="334"/>
+    <line x1="308" y1="44" x2="308" y2="334"/>
+    <line x1="24" y1="90" x2="326" y2="90"/>
+    <line x1="24" y1="150" x2="326" y2="150"/>
+    <line x1="24" y1="210" x2="326" y2="210"/>
+    <line x1="24" y1="270" x2="326" y2="270"/>
+  </g>
+
+  <!-- Target loiter circle C(c, R_circ) -->
+  <circle cx="238" cy="176" r="64" fill="rgba(46,107,48,0.07)" stroke="#2e6b30" stroke-width="2.4"/>
+  <!-- CCW orbit direction arrows on circle -->
+  <path d="M 301.5 170 A 64 64 0 0 0 296 146" fill="none" stroke="#2e6b30" stroke-width="2.0" marker-end="url(#arr-green)"/>
+  <path d="M 174.5 182 A 64 64 0 0 0 180 206" fill="none" stroke="#2e6b30" stroke-width="2.0" marker-end="url(#arr-green)"/>
+
+  <!-- Radius annotation -->
+  <line x1="238" y1="176" x2="285" y2="132" stroke="#2e6b30" stroke-width="1.3" stroke-dasharray="3,3"/>
+  <text x="256" y="148" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#2e6b30">R</text>
+  <text x="265" y="151" font-family="Georgia, serif" font-size="9" fill="#2e6b30">circ</text>
+
+  <!-- Circle center C -->
+  <circle cx="238" cy="176" r="8" fill="#2e6b30" stroke="#faf8f2" stroke-width="1.8"/>
+  <text x="238" y="180" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffffff">C</text>
+
+  <!-- Dashed blue Dubins baseline (tight initial arc + straight + sharp join) -->
+  <path d="M 74 218 C 44 222, 44 268, 86 268 L 222 254 C 248 250, 266 238, 278 225" fill="none" stroke="#0b5394" stroke-width="2.1" stroke-dasharray="6,4"/>
+
+  <!-- Smooth second-order-heading minimum-effort homing trajectory -->
+  <path d="M 74 218 C 36 226, 40 294, 128 288 C 194 284, 224 252, 238 240" fill="none" stroke="#a4450f" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Join point J at bottom of circle (238, 240) where tangent is +x (CCW) -->
+  <line x1="238" y1="240" x2="278" y2="240" stroke="#a4450f" stroke-width="1.8" marker-end="url(#arr-orange)"/>
+  <circle cx="238" cy="240" r="5.2" fill="#faf8f2" stroke="#a4450f" stroke-width="2.4"/>
+  <text x="246" y="258" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#a4450f">J (tf)</text>
+  <text x="174" y="314" font-family="Georgia, serif" font-size="11.5" fill="#444444">omega(tf) = va / Rcirc</text>
+
+  <!-- Start pose S with opposite initial heading -->
+  <line x1="74" y1="218" x2="40" y2="215" stroke="#0b5394" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <circle cx="74" cy="218" r="8.5" fill="#0b5394" stroke="#faf8f2" stroke-width="1.8"/>
+  <text x="74" y="222" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffffff">S</text>
+  <text x="48" y="201" font-family="Georgia, serif" font-size="11" fill="#0b5394">(x0, y0, psi0, omega0)</text>
+
+  <!-- Legend inside left panel -->
+  <rect x="24" y="46" width="166" height="58" fill="#faf8f2" stroke="#c9c3b5" stroke-width="1"/>
+  <line x1="32" y1="60" x2="54" y2="60" stroke="#a4450f" stroke-width="2.8"/>
+  <text x="60" y="64" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="#1c1c1c">2nd-order optimal</text>
+  <line x1="32" y1="76" x2="54" y2="76" stroke="#0b5394" stroke-width="2.0" stroke-dasharray="5,3"/>
+  <text x="60" y="80" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="#1c1c1c">Dubins baseline</text>
+  <line x1="32" y1="92" x2="54" y2="92" stroke="#2e6b30" stroke-width="2.2"/>
+  <text x="60" y="96" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="#1c1c1c">Loiter circle C</text>
+
+  <!-- Right top panel: Turn rate omega(t) -->
+  <rect x="348" y="14" width="278" height="160" fill="#faf8f2" stroke="#c9c3b5" stroke-width="1.2"/>
+  <text x="360" y="33" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1c1c1c">Turn rate omega(t) [rad/s]</text>
+
+  <!-- Plot axes for omega(t) -->
+  <rect x="390" y="44" width="222" height="104" fill="#ffffff" stroke="#d3cdc0" stroke-width="1"/>
+  <line x1="390" y1="96" x2="612" y2="96" stroke="#c9c3b5" stroke-width="1"/>
+  <line x1="390" y1="56" x2="612" y2="56" stroke="rgba(164,69,15,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="390" y1="136" x2="612" y2="136" stroke="rgba(164,69,15,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Vertical join line tf -->
+  <line x1="552" y1="44" x2="552" y2="148" stroke="#2e6b30" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+  <!-- Dubins step-jump omega(t) -->
+  <polyline points="390,56 446,56 446,96 516,96 516,74" fill="none" stroke="#0b5394" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <!-- Smooth second-order omega(t) -->
+  <path d="M 390 112 C 414 110, 428 62, 468 62 C 504 62, 524 74, 552 74" fill="none" stroke="#a4450f" stroke-width="2.6"/>
+  <!-- Continuous loiter hold -->
+  <line x1="552" y1="74" x2="612" y2="74" stroke="#2e6b30" stroke-width="2.4"/>
+  <circle cx="552" cy="74" r="3.5" fill="#faf8f2" stroke="#a4450f" stroke-width="2"/>
+
+  <!-- Axis labels for omega(t) -->
+  <text x="385" y="60" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">+wmax</text>
+  <text x="385" y="99" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">0</text>
+  <text x="385" y="139" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">-wmax</text>
+  <text x="394" y="162" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">0</text>
+  <text x="552" y="162" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#2e6b30">tf</text>
+  <text x="612" y="162" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">time t</text>
+
+  <!-- Right bottom panel: Yaw acceleration u(t) -->
+  <rect x="348" y="186" width="278" height="160" fill="#faf8f2" stroke="#c9c3b5" stroke-width="1.2"/>
+  <text x="360" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1c1c1c">Yaw accel u(t) = d(omega)/dt</text>
+
+  <!-- Plot axes for u(t) -->
+  <rect x="390" y="216" width="222" height="104" fill="#ffffff" stroke="#d3cdc0" stroke-width="1"/>
+  <line x1="390" y1="268" x2="612" y2="268" stroke="#c9c3b5" stroke-width="1"/>
+  <line x1="390" y1="228" x2="612" y2="228" stroke="rgba(164,69,15,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="390" y1="308" x2="612" y2="308" stroke="rgba(164,69,15,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="552" y1="216" x2="552" y2="320" stroke="#2e6b30" stroke-width="1.1" stroke-dasharray="3,3"/>
+
+  <!-- Shaded area under u(t) -->
+  <path d="M 390 268 L 390 236 C 424 236, 444 268, 468 278 C 498 290, 526 274, 552 268 L 552 268 Z" fill="rgba(164,69,15,0.14)"/>
+  <!-- Smooth control u(t) -->
+  <path d="M 390 236 C 424 236, 444 268, 468 278 C 498 290, 526 274, 552 268" fill="none" stroke="#a4450f" stroke-width="2.6"/>
+  <line x1="552" y1="268" x2="612" y2="268" stroke="#2e6b30" stroke-width="2.0"/>
+
+  <!-- Axis labels for u(t) -->
+  <text x="385" y="232" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">+umax</text>
+  <text x="385" y="271" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">0</text>
+  <text x="385" y="311" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">-umax</text>
+  <text x="394" y="334" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">0</text>
+  <text x="552" y="334" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#2e6b30">tf</text>
+  <text x="612" y="334" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" fill="#444444">time t</text>
+</svg>

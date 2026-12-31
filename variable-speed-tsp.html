@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variable-speed Dubins TSP | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time closed tour through multiple targets for a curvature-constrained vehicle that varies its speed and turning radius with bounded acceleration.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/variable-speed-tsp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Variable-speed Dubins TSP | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time closed tour through multiple targets for a curvature-constrained vehicle that varies its speed and turning radius with bounded acceleration.">
+<meta property="og:url" content="https://dubinspaths.com/variable-speed-tsp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/variable-speed-tsp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A closed tour through four targets showing slow tight orange turns, fast blue straight legs, and a wider dashed constant-maximum-speed baseline.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Variable-speed Dubins TSP | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time closed tour through multiple targets for a curvature-constrained vehicle that varies its speed and turning radius with bounded acceleration.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/variable-speed-tsp.png">
+<meta name="twitter:image:alt" content="A closed tour through four targets showing slow tight orange turns, fast blue straight legs, and a wider dashed constant-maximum-speed baseline.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/variable-speed-tsp.html#webpage", "name": "Variable-speed Dubins TSP", "description": "Minimum-time closed tour through multiple targets for a curvature-constrained vehicle that varies its speed and turning radius with bounded acceleration.", "url": "https://dubinspaths.com/variable-speed-tsp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/variable-speed-tsp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Variable-speed Dubins TSP", "item": "https://dubinspaths.com/variable-speed-tsp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Variable-speed Dubins TSP</h1>
+  <p class="lede">Minimum-time closed tours for a fixed-wing aircraft that decelerates for tight turns and accelerates along wider arcs and straight segments.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is a Dubins traveling salesman problem in which the speed, and therefore the turn radius, can change.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a fixed-wing aircraft visiting \(n\) planar targets \(P = \{p_1, \dots, p_n\}\) in a closed tour with state \(q = (x, y, \theta, v) \in \mathrm{SE}(2) \times \mathbb{R}\), bounded forward speed \(v \in [v_{\min}, v_{\max}]\), bounded longitudinal acceleration \(a \in [a_{\min}, a_{\max}]\) (with \(a_{\min} &lt; 0 &lt; a_{\max}\)), and curvature \(\kappa\) limited by the maximum bank angle \(\phi_{\max}\) (Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl, 2021):</p>
+  <p>$$ \begin{gathered} \dot{x} = v\cos\theta, \quad \dot{y} = v\sin\theta, \quad \dot{\theta} = v\kappa, \quad \dot{v} = a, \\ v \le \sqrt{\frac{K_v}{|\kappa|}}, \qquad K_v = g\tan\phi_{\max}. \end{gathered} $$</p>
+  <p>In a level coordinated turn at speed \(v\), the minimum turning radius grows quadratically with speed as \(r(v) = v^2 / K_v\), spanning \(r_{\min} = v_{\min}^2 / K_v\) to \(r_{\max} = v_{\max}^2 / K_v\). Unlike the constant-speed <a href="dubins-tsp.html">Dubins TSP</a> or the point-to-point <a href="variable-speed.html">variable-speed Dubins car</a> (which allows instantaneous speed switches), the Variable-Speed Traveling Salesman Problem (VS-TSP) minimizes total flight time \(T = \sum_{i=1}^n T_i\) across the visit order \(\Sigma\), target headings \(\theta_i\), and target speeds \(v_i\) under finite acceleration limits.</p>
+
+  <h2>2. Method</h2>
+  <p>Following Algorithm 1 of Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl (2021), each target \(p_i\) is discretized into \(k\) uniform headings \(\theta_i^a \in [0, 2\pi)\) and \(l\) speeds \(v_i^b \in [v_{\min}, v_{\max}]\) (always including \(v_{\min}\) and \(v_{\max}\) for \(l \ge 2\)). Each sampled speed directly sets the turning radius at that endpoint, \(r_1 = v_I^2 / K_v\) and \(r_2 = v_F^2 / K_v\). Between any pair of target states, the four multi-radius \(\mathrm{CSC}\) maneuvers (\(\mathrm{LSL}\), \(\mathrm{RSR}\), \(\mathrm{LSR}\), \(\mathrm{RSL}\)) of Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl (2020) are computed in closed form, and the exact continuous-time minimum-time bang-cruise-bang speed profile along the three segments is evaluated subject to \(a \in [a_{\min}, a_{\max}]\) and the per-segment speed caps \((v_I, v_{\max}, v_F)\).</p>
+  <figure class="method-fig"><img src="img/method/variable-speed-tsp.svg" alt="A closed tour through four targets showing slow tight orange turns, fast blue straight legs, and a wider dashed constant-maximum-speed baseline." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Decelerating reduces the turning radius at sharp turns (orange), while accelerating along straight segments (blue) reduces total flight time compared with a single-radius tour (dashed).</figcaption></figure>
+  <p>For any fixed visit sequence \(\Sigma\), the optimal closed-loop assignment of discrete headings and speeds is found exactly by dynamic programming in \(O(n k^3 l^3)\) time. Starting from best-insertion and Held&ndash;Karp Euclidean seeds (or exhaustive enumeration for \(n \le 5\)), Randomized Variable Neighborhood Search (VNS) alternates shaking moves (path move and path exchange) with randomized local search (one-point move, one-point exchange, and segment reversal). Candidate sequences are screened by the sliding-window Fast Sequence Rejection scheme of Faigl, V&aacute;&#328;a, and Drchal (2020) over window sizes \(W = \{1, 2, 4\}\), computing memoized open-loop subtour lower bounds \(L_w(\Sigma) \le T(\Sigma)\) in \(O(w k^2 l^2)\) time before invoking the full closed-loop dynamic program. Top candidate sequences then undergo multi-scale continuous refinement of the target headings \(\theta_i\) and speeds \(v_i\) (from both discrete dynamic-programming assignments and geometric chord-bisector starts) to remove discretization gaps.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the numbered targets to reposition them on the plane, or choose a preset layout. The variable-speed tour is colored from orange (minimum speed \(v_{\min}\)) to blue (maximum speed \(v_{\max}\)), and the lower plot shows the resulting speed profile over time with dashed vertical ticks at target visits.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile" style="width:100%;height:110px;display:block;margin-top:8px" aria-label="Speed profile over time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset"><span>Target layout</span></label>
+          <select id="preset">
+            <option value="eight">8 targets (mixed spacing)</option>
+            <option value="dense" selected>10 targets (dense cluster)</option>
+            <option value="five">5 targets (wide spacing)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="baseline"><span>Baseline comparison</span></label>
+          <select id="baseline">
+            <option value="const_min">Constant min speed (no straight accel.)</option>
+            <option value="fixed_max">Fixed max speed (widest turn radius)</option>
+            <option value="fixed_min">Min-speed turns (accel. on straights)</option>
+            <option value="none" selected>None</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="k-samples"><span>Heading samples \(k\)</span></label>
+          <select id="k-samples">
+            <option value="6">6</option>
+            <option value="8" selected>8</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="l-samples"><span>Speed samples \(l\)</span></label>
+          <select id="l-samples">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Min speed \(v_{\min}\)</span> <span class="val" id="vmin-val"></span></label>
+          <input type="range" id="vmin" min="20" max="45" step="1" value="30">
+        </div>
+        <div class="control">
+          <label><span>Max speed \(v_{\max}\)</span> <span class="val" id="vmax-val"></span></label>
+          <input type="range" id="vmax" min="50" max="85" step="1" value="67">
+        </div>
+        <div class="control">
+          <label><span>Max acceleration \(a_{\max}\)</span> <span class="val" id="amax-val"></span></label>
+          <input type="range" id="amax" min="1" max="5" step="0.5" value="2">
+        </div>
+        <div class="control">
+          <label><span>Max bank angle \(\phi_{\max}\)</span> <span class="val" id="phimax-val"></span></label>
+          <input type="range" id="phimax" min="35" max="65" step="5" value="60">
+        </div>
+        <div class="readout">
+          <div class="len">VS-TSP: <span id="var-out">&ndash;</span></div>
+          <div>\(v_{\min}\) turns: <span id="min-out">&ndash;</span></div>
+          <div>fixed \(v_{\max}\): <span id="max-out">&ndash;</span></div>
+          <div>savings: <span id="gain-out">&ndash;</span></div>
+          <div>turn radii: <span id="radii-out">&ndash;</span></div>
+          <div>VNS screening: <span id="vns-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <div style="overflow-x:auto;max-width:100%;">
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Speed bounds \([v_{\min}, v_{\max}]\)</td><td>\([30, 67]\,\mathrm{m/s}\) by default</td><td>Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl (2021), Cessna 172</td></tr>
+    <tr><td>Acceleration \([a_{\min}, a_{\max}]\)</td><td>\([-3, 2]\,\mathrm{m/s^2}\) by default</td><td>Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl (2021), Cessna 172</td></tr>
+    <tr><td>Turn radius law \(r(v)\)</td><td>\(v^2 / (g\tan\phi_{\max})\) with \(\phi_{\max} = 60^\circ\) (\(r_{\min}=53.0\,\mathrm{m}\), \(r_{\max}=264.3\,\mathrm{m}\))</td><td>Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl (2021), Eqs. (5)&ndash;(6)</td></tr>
+    <tr><td>State discretization</td><td>\(k \in \{6, 8, 10\}\) headings, \(l \in \{3, 5\}\) speeds</td><td>chosen for interactive speed (Ku&ccaron;erov&aacute;, V&aacute;&#328;a, and Faigl, 2021, Sec. V, use \(k = 10\) by default and \(l \in \{3, 5, 10\}\))</td></tr>
+  </table>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; multi-radius trajectory library: <a href="https://github.com/comrob/AcceleratedDubins.jl">github.com/comrob/AcceleratedDubins.jl</a> (Julia, BSD-2-Clause). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. Faigl, P. V&aacute;&#328;a, and J. Drchal, &ldquo;Fast Sequence Rejection for Multi-Goal Planning with Dubins Vehicle,&rdquo; <em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</em>, pp. 6773&ndash;6780, 2020. <a href="https://doi.org/10.1109/IROS45743.2020.9340644" target="_blank" rel="noopener">doi:10.1109/IROS45743.2020.9340644</a></div></li>
+    <li><div class="cite">K. Ku&ccaron;erov&aacute;, P. V&aacute;&#328;a, and J. Faigl, &ldquo;On Finding Time-Efficient Trajectories for Fixed-Wing Aircraft Using Dubins Paths with Multiple Radii,&rdquo; <em>Proceedings of the 35th Annual ACM Symposium on Applied Computing (SAC)</em>, pp. 829&ndash;831, 2020. <a href="https://doi.org/10.1145/3341105.3374112" target="_blank" rel="noopener">doi:10.1145/3341105.3374112</a></div></li>
+    <li><div class="cite">K. Ku&ccaron;erov&aacute;, P. V&aacute;&#328;a, and J. Faigl, &ldquo;Variable-Speed Traveling Salesman Problem for Vehicles with Curvature Constrained Trajectories,&rdquo; <em>IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</em>, pp. 4714&ndash;4719, 2021. <a href="https://doi.org/10.1109/IROS51168.2021.9636762" target="_blank" rel="noopener">doi:10.1109/IROS51168.2021.9636762</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/variable-speed-tsp.js?v=20261228r2"></script>
+<script src="js/variable-speed-tsp-app.js?v=20261229v"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

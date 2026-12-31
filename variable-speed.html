@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variable-Speed Dubins Car | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time paths for a Dubins car with variable speed, with cornering turns at minimum speed, an interactive visualization and the reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/variable-speed.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Variable-Speed Dubins Car | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time paths for a Dubins car with variable speed, with cornering turns at minimum speed, an interactive visualization and the reference.">
+<meta property="og:url" content="https://dubinspaths.com/variable-speed.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/variable-speed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A turn with a slow, tight middle part compared with a longer path at full speed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Variable-Speed Dubins Car | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time paths for a Dubins car with variable speed, with cornering turns at minimum speed, an interactive visualization and the reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/variable-speed.png">
+<meta name="twitter:image:alt" content="A turn with a slow, tight middle part compared with a longer path at full speed">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/variable-speed.html#webpage", "name": "Variable-speed Dubins car", "description": "Minimum-time paths for a Dubins car with variable speed, with cornering turns at minimum speed, an interactive visualization and the reference.", "url": "https://dubinspaths.com/variable-speed.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/variable-speed.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Variable-speed Dubins car", "item": "https://dubinspaths.com/variable-speed.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Variable-speed Dubins car</h1>
+  <p class="lede">Minimum-time paths for a planar vehicle with a bounded turn rate and a speed between a positive lower limit and a maximum.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with a speed that can vary between two limits.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>$$\begin{gathered} dx/dt = v \cos\psi, \quad dy/dt = v \sin\psi, \\ d\psi/dt = u \end{gathered}$$</p>
+  <p>$$v_{\min} \le v \le 1, \quad |u| \le u_{\max}, \quad v_{\min} &gt; 0$$</p>
+  <p>where \((x, y)\) is the position, \(\psi\) is the heading, \(v\) is the speed (in units such that the maximum speed is one), and \(u\) is the turn rate. The turning radius is \(R = 1/u_{\max}\) at maximum speed and \(r = v_{\min}/u_{\max}\) at minimum speed. The problem is to steer the vehicle from one position and heading to another in minimum time. Since the radius decreases with the speed, the minimum-time path is not, in general, a Dubins path at maximum speed.</p>
+
+  <h2>2. Extremal controls and candidate paths</h2>
+  <p>The minimum principle yields three extremal segments: straight (<strong>S</strong>) and radius-\(R\) turns (<strong>B</strong>) at maximum speed, and radius-\(r\) cornering turns (<strong>C</strong>) at minimum speed, with same-sense turns of the form \(\mathrm{B}_\alpha \mathrm{C}_\beta \mathrm{B}_\gamma\). Wolek, Cliff, and Woolsey (2016) derived 84 sufficient candidates (8 Dubins-like BSB/BBB/CCC paths and 76 four-parameter paths), all evaluated here.</p>
+  <figure class="method-fig"><img src="img/method/variable-speed.svg" alt="A turn with a slow, tight middle part compared with a longer path at full speed" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The vehicle can slow down during part of a turn to reduce its turning radius. In this example the path takes about half the time of the shortest Dubins path at full speed.</figcaption></figure>
+  <p>The boundary conditions leave one free parameter in each four-parameter candidate, and the paper solves each constrained problem with IPOPT. Here each candidate is instead solved by damped Newton iterations from several starting points, followed by a descent in travel time along the curve of solutions, without wind. For the example of Sec. VIII of the paper (\(R = 1\), \(v_{\min} = 0.3\), goal \((0, 2, 2\pi/3)\)), the travel times of the 16 candidates listed in Table 3 of the paper are reproduced to within \(10^{-3}\), with the minimum \(2.875\) for CBSB LSR. Like the paper's method, the search is local and does not certify global optimality. In a check on 300 random goals, using 120 instead of 6 starting points per candidate changed the minimum time by less than \(10^{-6}\).</p>
+
+  <h3>Energy along a given path</h3>
+  <p>Tokekar, Karnad, and Isler (2014) consider a car driven by a DC motor with \(v(0) = v(t_f) = 0\), \(\dot x = v\), and \(\dot v = a\), and minimize the energy, with free final time,</p>
+  <p>$$\begin{gathered} E = \int_0^{t_f} \left(c_1 a^2 + c_2 v^2 + c_3 v + c_4\right) dt, \\ 0 \le v(t) \le v_m(r) = \sqrt{a_{\text{lat}}\, r} \end{gathered}$$</p>
+  <p>where \(a_{\text{lat}} = F_{\max}/m\) limits the lateral acceleration on a turn of radius \(r\). For a given path made of arcs and straight segments, their method gives the optimal speed profile of each segment in closed form, with exponential ramps of rate \(k = \sqrt{c_2/c_1}\) toward \(v_c = \sqrt{c_4/c_2}\), and finds the speeds at the segment junctions by dynamic programming. This method is applied here to the shortest Dubins path with an adjustable turn radius \(r \ge r_{\min}\), so that the effect of a wider turn on the energy can be seen. The junction speeds are computed on a grid of 41 values and then refined, and \(c_2 = c_3 = c_4 = 1\).</p>
+  <p><strong>Differences from the paper:</strong> the paper also searches for the energy-optimal path itself, using a graph over discretized positions, headings, and speeds (the Energy Roadmap). That search is not implemented, so the path shown is not claimed to be energy-optimal.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the gray handles to change the headings. The checked path with the lowest travel time is colored by speed (blue for maximum speed and thicker orange for minimum speed), with open circles at the switching points. Selecting <strong>Motor energy (Tokekar et al., 2014)</strong> switches to the energy model of Tokekar et al. (2014), with sliders for the path turn radius, the lateral-acceleration limit \(a_{\text{lat}}\), and the acceleration weight \(c_1\), shading the path from orange (slow) to blue (cruise speed).</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>\(v_{\max} = 1\), \(R = 1\), and \(v_{\min}/v_{\max} = 0.3\) (turn radius \(0.3\) at minimum speed).</li>
+      <li>Goal \((0, 2, 2\pi/3)\) relative to the start.</li>
+    </ul>
+    <div><strong>Source:</strong> Wolek, Cliff, and Woolsey (2016), Sec. VIII, p. 2382.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas"></canvas>
+        <canvas id="profile" style="width:100%;height:110px;display:block;margin-top:8px" aria-label="Speed of the selected path as a function of time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span><span id="radius-label-time">Turning radius \(R\)</span><span id="radius-label-energy" hidden>Min. radius \(r_{\min}\)</span></span> <span class="val" id="radius-val">1.00</span></label>
+          <input type="range" id="radius" min="0.3" max="3" step="0.01" value="1">
+        </div>
+        <div class="control" id="ratio-control">
+          <label><span>Speed ratio \(v_{\min}/v_{\max}\)</span> <span class="val" id="ratio-val">0.30</span></label>
+          <input type="range" id="ratio" min="0.05" max="0.95" step="0.01" value="0.3">
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="energy-mode"> Motor energy (Tokekar et al., 2014)</span></label>
+        </div>
+        <div id="energy-controls" style="display:flex;flex-direction:column;gap:16px" hidden>
+          <div class="control">
+            <label><span>Path turn radius \(/\, r_{\min}\)</span> <span class="val" id="path-radius-val">1.00</span></label>
+            <input type="range" id="path-radius" min="1" max="6" step="0.05" value="1">
+          </div>
+          <div class="control">
+            <label><span>Lateral limit \(a_{\text{lat}}\)</span> <span class="val" id="alat-val">0.05</span></label>
+            <input type="range" id="alat" min="0.02" max="0.80" step="0.01" value="0.05">
+          </div>
+          <div class="control">
+            <label><span>Accel. weight \(c_1\)</span> <span class="val" id="c1-val">1.0</span></label>
+            <input type="range" id="c1-weight" min="0.1" max="10" step="0.1" value="1">
+          </div>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-dubins" checked><span id="show-dubins-text"> Max-speed Dubins path (dashed)</span></span></label>
+        </div>
+        <div class="control" id="show-others-label">
+          <label><span><input type="checkbox" id="show-others"> Other checked paths (gray)</span></label>
+        </div>
+        <div class="readout" id="time-readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">travel time: <span id="len-out">&ndash;</span></div>
+          <div>max-speed Dubins: <span id="full-out">&ndash;</span></div>
+        </div>
+        <div class="readout" id="energy-readout" hidden>
+          <div>path: <span class="word" id="e-word-out">&ndash;</span></div>
+          <div class="len">energy, selected path: <span id="e-opt-out">&ndash;</span></div>
+          <div>at radius \(r_{\min}\): <span id="e-dub-out">&ndash;</span></div>
+          <div>time: <span id="e-time-out">&ndash;</span></div>
+          <div>length: <span id="e-len-out">&ndash;</span></div>
+          <div>radii: <span id="e-rad-out">&ndash;</span></div>
+          <div>\(v_m(r_{\min})\): <span id="e-vm-out">&ndash;</span></div>
+        </div>
+        <div class="readout" id="solutions" style="max-height:260px;overflow:auto"></div>
+        <div class="btn-row">
+          <button class="btn" id="all-on">Check all</button>
+          <button class="btn" id="only-best">Lowest only</button>
+          <button class="btn" id="example">Paper example</button>
+          <button class="btn" id="energy-example" hidden>Tokekar Fig. 13(c) poses</button>
+        </div>
+        <p class="hint" id="time-hint">Each path is named by its segments followed by the turn directions (e.g., CBSB LSR). Consecutive segments of the same type and direction are merged, and segments of zero length are omitted. The list shows the lowest-cost paths found (up to 16) and the best Dubins path at maximum speed.</p>
+        <p class="hint" id="energy-hint" hidden>The selected path is shaded from orange (slow) to blue (cruise speed \(v_c = 1\)), with open circles at segment junctions. The dashed curve shows the shortest Dubins path at \(r_{\min}\) with its own optimal speed profile.</p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <h2>4. Reference code</h2>
+  <p>The time-optimal mode is adapted unofficially from <a href="https://github.com/robotics-uncc/VariableSpeedDubins">VariableSpeedDubins</a> (MIT). The energy mode (speed profile only) is implemented based on the paper by Tokekar, Karnad, and Isler, listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">P. Tokekar, N. Karnad, and V. Isler, &ldquo;Energy-optimal trajectory planning for car-like robots,&rdquo; <em>Autonomous Robots</em>, vol. 37, no. 3, pp. 279&ndash;300, 2014. <a href="https://doi.org/10.1007/s10514-014-9390-3">doi:10.1007/s10514-014-9390-3</a></div></li>
+    <li><div class="cite">A. Wolek, E. M. Cliff, and C. A. Woolsey, &ldquo;Time-Optimal Path Planning for a Kinematic Car with Variable Speed,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 39, no. 10, pp. 2374&ndash;2390, 2016. <a href="https://doi.org/10.2514/1.G001317">doi:10.2514/1.G001317</a></div>
+    <div class="meta">Author&rsquo;s C++ library (MIT License): <a href="https://github.com/robotics-uncc/VariableSpeedDubins" target="_blank" rel="noopener">github.com/robotics-uncc/VariableSpeedDubins</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/variable-speed.js?v=20261228a"></script>
+<script src="js/variable-speed-app.js?v=20261229x"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

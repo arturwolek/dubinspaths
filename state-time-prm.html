@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State-time PRM with moving obstacles | Dubins Paths Explorer</title>
+<meta name="description" content="Control-driven randomized motion planning in state-time space for a car-like robot among moving obstacles (Hsu, Kindel, Latombe, and Rock, 2002), with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/state-time-prm.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="State-time PRM with moving obstacles | Dubins Paths Explorer">
+<meta property="og:description" content="Control-driven randomized motion planning in state-time space for a car-like robot among moving obstacles (Hsu, Kindel, Latombe, and Rock, 2002), with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/state-time-prm.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/state-time-prm.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Control-driven state-time roadmap tree and solution trajectory for a car-like robot among moving obstacles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="State-time PRM with moving obstacles | Dubins Paths Explorer">
+<meta name="twitter:description" content="Control-driven randomized motion planning in state-time space for a car-like robot among moving obstacles (Hsu, Kindel, Latombe, and Rock, 2002), with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/state-time-prm.png">
+<meta name="twitter:image:alt" content="Control-driven state-time roadmap tree and solution trajectory for a car-like robot among moving obstacles">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/state-time-prm.html#webpage", "name": "State-time PRM with moving obstacles", "description": "Control-driven randomized motion planning in state-time space for a car-like robot among moving obstacles (Hsu, Kindel, Latombe, and Rock, 2002), with an interactive visualization.", "url": "https://dubinspaths.com/state-time-prm.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/state-time-prm.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "State-time PRM with moving obstacles", "item": "https://dubinspaths.com/state-time-prm.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>State-time PRM with moving obstacles</h1>
+  <p class="lede">Control-driven randomized tree expansion in state-time space for a car-like robot navigating among obstacles with known trajectories.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Dubins paths connect the tree to the goal while obstacles move.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a car-like robot moving in a planar workspace \(\mathcal{W} = [-6, 6] \times [-6, 6]\) among circular obstacles \(\mathcal{O}_i(t)\) whose positions are known functions of time. Following Hsu, Kindel, Latombe, and Rock (2002), let \((x, y)\) be the midpoint of the rear axle, \(\theta \in [-\pi, \pi)\) the vehicle heading, and \(L > 0\) the wheelbase. The robot state is \(s = (x, y, \theta) \in \mathcal{S}\), and its motion satisfies</p>
+  <p>$$ \begin{gathered} \dot{x} = v\cos\theta, \quad \dot{y} = v\sin\theta, \quad \dot{\theta} = \frac{v}{L}\tan\phi, \\ v \in [v_{\min}, v_{\max}], \quad |\phi| \le \phi_{\max} \end{gathered} $$</p>
+  <p>where \(v\) is the signed longitudinal speed (allowing forward motion, waiting at \(v = 0\), and reverse motion) and \(\phi\) is the steering angle. The steering limit \(\phi_{\max}\) sets the minimum turning radius \(r = L / \tan\phi_{\max}\), equivalently bounding the signed path curvature by \(|\kappa| = |\tan\phi| / L \le 1/r\).</p>
+  <p>To represent time-varying obstacles, the state space is augmented by time to form the state-time space \(\mathcal{S}\mathcal{T} = \mathcal{S} \times [0, T_{\max}]\). A point \((s, t)\) belongs to the collision-free subset \(\mathcal{F} \subset \mathcal{S}\mathcal{T}\) when the robot footprint stays inside \(\mathcal{W}\) and remains clear of every obstacle \(\mathcal{O}_i(t)\). Given an initial state-time point \(m_b = (s_b, 0)\) and a goal pose \(s_g = (x_g, y_g, \theta_g)\), the planner seeks a piecewise-constant control \(u(t) = (v(t), \phi(t))\) whose induced trajectory lies in \(\mathcal{F}\) and reaches \(s_g\) at some arrival time \(t_g \le T_{\max}\).</p>
+
+  <h2>2. Method</h2>
+  <p>Hsu, Kindel, Latombe, and Rock (2002) solve single-query kinodynamic planning with moving obstacles by building a tree-shaped probabilistic roadmap \(T\) rooted at \(m_b = (s_b, 0)\) and oriented forward in time (Algorithm 1 in the paper). Rather than sampling states directly and solving a boundary-value problem between every pair, the algorithm samples admissible controls and integrates the equations of motion forward so that all tree edges satisfy the nonholonomic constraints by construction.</p>
+  <p>At each iteration, an existing milestone \(m \in T\) is chosen with probability \(\pi_T(m) \propto 1 / w(m)\), where \(w(m)\) measures the local density of milestones around \(m\). Weighting inversely by density spreads milestones across the reachable free space instead of clustering near the start. Adapting the configuration-time binning of Section 6.2.1 to a position-time projection, this demo partitions \((x, y, t)\) into uniform bins, chooses an occupied bin uniformly at random, and then picks a milestone uniformly from that bin. A constant control \((v, \phi)\) and duration \(\delta \in (0, \delta_{\max}]\) are sampled, integrated forward from \(m\), and checked for collision along the state-time segment. If the segment is collision-free, its endpoint \(m'\) is inserted into \(T\).</p>
+  <p>Because random forward rollouts do not hit a point goal \(s_g\) exactly, the search connects milestones into an endgame region (Section 3.2.3 of the paper). Each new milestone is tested for a collision-free canonical Dubins connection (forward, or reverse when close to the goal) reaching \(s_g\) exactly; wait-in-place-then-Dubins connections are also tested from the start and during post-search shortcutting. Hsu et al. (2002) show that when the reachable free state-time space is \((\alpha, \beta)\)-expansive, the probability that an idealized version of the planner fails to reach the endgame region decreases exponentially with the number of milestones. Following the anytime refinement idea of Section 7.2.4 (where the paper optimizes fuel and execution time), the planner on this page continues expanding for a refinement budget and adds ancestor shortcutting to keep the earliest-arrival trajectory.</p>
+  <figure class="method-fig"><img src="img/method/state-time-prm.svg" alt="Left: a car-like robot workspace showing moving obstacles at earlier and later positions, a blue sampled tree, a green endgame circle, and an orange solution path. Right: a state-time projection showing tilted obstacle tubes, tree edges rising monotonically in time, and a solution trajectory passing through the free gap." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Control-driven expansion in the workspace (left) and in the state-time projection \((x, t)\) (right). Moving obstacles sweep tilted tubes in state-time space, and the tree grows forward in time through free gaps into the endgame region.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> or <strong>goal</strong> marker to move it, and drag the small handle to change its heading. Select <strong>Play</strong> or move the time slider (or drag on the clearance plot) to animate the car and moving obstacles over time. Orange curves show forward segments (\(v &gt; 0\)), dashed blue curves show reverse segments (\(v &lt; 0\)), green dots mark waiting in place (\(v = 0\)), and thin blue branches show the explored state-time tree. Select <strong>Resample</strong> to run the randomized expansion with a new seed.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile-canvas" style="display:block;width:100%;height:136px;margin-top:10px;border:1px solid var(--panel-border);border-radius:2px;touch-action:none;cursor:ew-resize;" aria-label="Obstacle clearance over time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Scenario</label>
+          <select id="preset">
+            <option value="converging">Converging corridor</option>
+            <option value="crossing" selected>Crossing traffic</option>
+            <option value="slalom">Slalom gates</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><span>Min turn radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.6" max="2.4" step="0.1" value="1.2">
+        </div>
+        <div class="control">
+          <label><span>Obstacle speed scale</span> <span class="val" id="obs-speed-val"></span></label>
+          <input type="range" id="obs-speed" min="0.5" max="1.5" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-tree" checked> <span>Show state-time tree</span></label>
+        </div>
+        <div class="control">
+          <label><span>Time \(t\)</span> <span class="val" id="time-val"></span></label>
+          <input type="range" id="time-slider" min="0" max="12" step="0.01" value="0">
+        </div>
+        <div class="readout">
+          <div class="len" id="status-out">&ndash;</div>
+          <div>path length: <span id="len-out">&ndash;</span></div>
+          <div>min clearance: <span id="clr-out">&ndash;</span></div>
+          <div>milestones: <span id="nodes-out">&ndash;</span></div>
+          <div>solve: <span id="solve-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Play</button>
+          <button class="btn secondary" id="resample-btn" type="button">Resample</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset configuration</button>
+        </div>
+        <p class="hint">The workspace spans \(\pm 6\text{ m}\) (grid spacing \(2\text{ m}\)) with wheelbase \(L = 0.5\text{ m}\) and robot bounding radius \(R_{\mathrm{robot}} = 0.40\text{ m}\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <table class="words" style="position:relative">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Workspace \(\mathcal{W}\)</td><td>\([-6, 6] \times [-6, 6]\text{ m}\)</td><td>chosen for this page</td></tr>
+    <tr><td>Wheelbase \(L\) and robot radius \(R_{\mathrm{robot}}\)</td><td>\(L = 0.5\text{ m}\), \(R_{\mathrm{robot}} = 0.40\text{ m}\)</td><td>adapted from Hsu et al. (2002), Sec. 5.3 (0.8 m cart circumcircle)</td></tr>
+    <tr><td>Speed bounds \([v_{\min}, v_{\max}]\)</td><td>\([-0.7, 1.2]\text{ m/s}\) (with wait \(v = 0\))</td><td>chosen for interactive scale</td></tr>
+    <tr><td>Min turning radius \(r\)</td><td>\(1.2\text{ m}\) by default (\(r \in [0.6, 2.4]\text{ m}\))</td><td>\(\phi_{\max} = \arctan(L / r)\)</td></tr>
+    <tr><td>Position-time density bins</td><td>\(10 \times 10 \times 10\) in \((x, y, t)\)</td><td>adapted from Sec. 6.2.1 (\(8 \times 11 \times 10\) configuration-time bins)</td></tr>
+    <tr><td>Horizon \(T_{\max}\) and milestone budget</td><td>\(T_{\max} = 24\text{ s}\), up to \(2200\) milestones</td><td>chosen for interactive speed</td></tr>
+  </table>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">D. Hsu, R. Kindel, J.-C. Latombe, and S. Rock, &ldquo;Randomized Kinodynamic Motion Planning with Moving Obstacles,&rdquo; <em>The International Journal of Robotics Research</em>, vol. 21, no. 3, pp. 233&ndash;255, 2002. <a href="https://doi.org/10.1177/027836402320556421" target="_blank" rel="noopener">doi:10.1177/027836402320556421</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/state-time-prm.js?v=20261227a"></script>
+<script src="js/state-time-prm-app.js?v=20261227a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

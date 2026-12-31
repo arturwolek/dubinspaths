@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous-curvature (clothoid) paths | Dubins Paths Explorer</title>
+<meta name="description" content="Continuous-curvature paths with clothoid transitions and bounded curvature rate, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/clothoid.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Continuous-curvature (clothoid) paths | Dubins Paths Explorer">
+<meta property="og:description" content="Continuous-curvature paths with clothoid transitions and bounded curvature rate, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/clothoid.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/clothoid.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A continuous-curvature path with clothoid segments, and a plot of its curvature against distance.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Continuous-curvature (clothoid) paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Continuous-curvature paths with clothoid transitions and bounded curvature rate, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/clothoid.png">
+<meta name="twitter:image:alt" content="A continuous-curvature path with clothoid segments, and a plot of its curvature against distance.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/clothoid.html#webpage", "name": "Continuous-curvature paths", "description": "Continuous-curvature paths with clothoid transitions and bounded curvature rate, with an interactive visualization and references.", "url": "https://dubinspaths.com/clothoid.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/clothoid.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Continuous-curvature paths", "item": "https://dubinspaths.com/clothoid.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Continuous-curvature paths</h1>
+  <p class="lede">Dubins paths in which clothoid arcs replace the jumps in curvature, so that the curvature and its rate are both bounded.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This adds a limit on the rate of change of curvature to the Dubins problem, so that arcs are entered and left gradually.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>A Dubins path switches between zero curvature and the maximum curvature instantaneously, which a vehicle with a finite steering rate cannot follow exactly. Consider instead a forward-moving vehicle with unit speed whose curvature \(\kappa\) is a state,</p>
+  <p>$$\begin{gathered} dx/ds = \cos\theta, \quad dy/ds = \sin\theta, \\ d\theta/ds = \kappa, \quad d\kappa/ds = \sigma, \\ |\kappa| \le \kappa_{\max}, \quad |\sigma| \le \sigma_{\max} \end{gathered}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(\sigma\) is the sharpness (the rate of change of curvature). A segment with constant nonzero \(\sigma\) is a clothoid.</p>
+
+  <h2>2. Method</h2>
+  <p>Fraichard and Scheuer construct continuous-curvature (CC) paths from Reeds-Shepp families (with reversals) and topological paths by replacing each circular arc with a <em>CC turn</em>: a clothoid from zero curvature to \(\pm\kappa_{\max}\), a circular arc, and a clothoid back to zero. For a given turn direction, all forward CC turns starting at a given pose end on one circle of radius \(r\), and the heading there makes a fixed angle \(\mu\) with the circle. Adapting this construction to forward-only Dubins motion builds the six Dubins words (LSL, RSR, LSR, RSL, RLR, and LRL) from \(\mu\)-tangency conditions between these circles. For small changes of heading, the CC turn is replaced by two symmetric clothoids with a sharpness less than \(\sigma_{\max}\), if that path is feasible.</p>
+  <figure class="method-fig"><img src="img/method/clothoid.svg" alt="A continuous-curvature path with clothoid segments, and a plot of its curvature against distance." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A continuous-curvature path (top) and its curvature (bottom). The curvature changes linearly along each clothoid and has no jumps.</figcaption></figure>
+  <p>The shortest candidate is selected, and the curvature is zero at the start and at the goal. These paths are not the shortest paths of the model above. Optimal forward paths that include a line segment contain infinitely many clothoid arcs (Fraichard and Scheuer). Reversals and obstacles are not considered here.</p>
+  <p>For comparison, the single clothoid that matches both positions and headings is also computed (the \(G^1\) fit of Bertolazzi and Frego). Its curvature varies linearly from start to goal, and neither \(\kappa_{\max}\) nor \(\sigma_{\max}\) is enforced.</p>
+  <p>An optional mode implements the Turning Dubins Vehicle (TDV) smooth-transition planner of Choi and Atkins for cases without straight flight. The turning radius stays in \([r_m, r_M]\) with \(r_m = 1/\kappa_{\max}\) and a fixed turn direction \(\operatorname{sgn}\dot\psi \in \{+1, -1\}\). Each sequence links arcs of radii \(r_1 = r_M\) and \(r_2 = r_m\) through linear radius transitions \(dr/ds = \pm M_{T21}\), keeping \(\kappa(s) = \operatorname{sgn}(\dot\psi)/r(s)\) continuous and non-zero. The initial and final circles of radius \(r_1\) are joined along a reference circle \(O_r\) solved from the horizontal feasibility condition with the minimum feasible sequence count, checking both turn directions and both dual reference circles at constant altitude; candidates violating \(M_{T21} \ge 2\ln(r_1/r_2)/|\psi_{T21}-\psi_1|\) are omitted.</p>
+  <p>A second optional mode computes continuous-curvature four-parameter logistic (4PL) paths following Upadhyay and Ratnoo. In a local frame aligned with the initial waypoint \((x_1, y_1)\) and its heading, a 4PL curve has the explicit form</p>
+  <p>$$\begin{gathered} y(x) = \frac{y_1 - y_2}{1 + ((x - x_1)/C)^B} + y_2, \\ x \ge x_1, \quad B &gt; 2, \quad C &gt; 0, \end{gathered}$$</p>
+  <p>with continuous analytic curvature \(\kappa(x) = y''(x) / (1 + (y'(x))^2)^{3/2}\) and exact zero curvature at \(x = x_1\) and at the point of inflection \(x_{\text{poi}} = x_1 + C((B-1)/(B+1))^{1/B}\). Full S-shaped curves (equal end headings) lie inside their bounding rectangle \(R_{cs}\) and approach the goal heading and zero curvature asymptotically within the truncation band \(\epsilon = 0.01\), while half-S segments terminating at \(x_{\text{poi}}\) lie inside the triangle \(R_{hs}\) with exact zero curvature at both ends, enabling exact \(C^2\) chaining of consecutive segments. In Upadhyay and Ratnoo (2017), feasible \((B, C)\) pairs between given waypoints are intersected analytically with a conservative curvature bound and convex polygonal obstacle-avoidance regions inside a bounded polygonal airspace. In the obstacle-free demo below, direct S and half-S segments are used when reachable under the exact peak curvature bound \(|\kappa(x)| \le \kappa_{\max}\), chains of half-S and straight segments serve other headings, and the path is checked against a straight corridor of half-width \(w\).</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. The selected continuous-curvature path is orange, the Dubins path with the same maximum curvature is dashed gray, and the single clothoid is green. Selecting <strong>Turning Dubins Vehicle transitions</strong> switches to the no-straight-flight transitions of Choi and Atkins (2010), replacing the sharpness slider with maximum radius ratio and transition rate controls and drawing the reference circle in dashed teal. Selecting <strong>Four-parameter logistic (4PL) path</strong> switches to the 4PL mode based on Upadhyay and Ratnoo (2017), replacing the sharpness slider with slope parameter \(B\) and a diagnostic corridor half-width control while shading the reference corridor and per-segment \(R_{cs}\) or \(R_{hs}\) regions.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Minimum turn radius \(1\) and maximum rate of change of curvature \(1\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(1/\kappa_{\max}\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><span>Maximum sharpness \(\sigma_{\max}\)</span> <span class="val" id="sharp-val"></span></label>
+          <input type="range" id="sharp" data-key="smax" min="0.1" max="5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-dubins" checked> Show Dubins path</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-g1" checked> Show single clothoid</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show all candidates</label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="tdv-mode"> Turning Dubins Vehicle transitions (Choi and Atkins, 2010)</span></label>
+        </div>
+        <div id="tdv-controls" hidden>
+          <div class="control">
+            <label><span>Maximum radius ratio \(r_M / r_m\)</span> <span class="val" id="tdv-ratio-val"></span></label>
+            <input type="range" id="tdv-ratio" data-key="tdvRatio" min="1.2" max="4.0" step="0.05" value="2.5">
+          </div>
+          <div class="control">
+            <label><span>Transition rate \(M_{T21}\)</span> <span class="val" id="tdv-rate-val"></span></label>
+            <input type="range" id="tdv-rate" data-key="tdvRate" min="0.5" max="8.0" step="0.05" value="1.5">
+          </div>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="fpl-mode"> Four-parameter logistic (4PL) path (Upadhyay and Ratnoo, 2017)</span></label>
+        </div>
+        <div id="fpl-controls" hidden>
+          <div class="control">
+            <label><span>4PL slope parameter \(B\)</span> <span class="val" id="fpl-b-val"></span></label>
+            <input type="range" id="fpl-b" data-key="fplB" min="2.5" max="12.0" step="0.1" value="5.0">
+          </div>
+          <div class="control">
+            <label><span>Airspace corridor half-width \(w\)</span> <span class="val" id="fpl-corridor-val"></span></label>
+            <input type="range" id="fpl-corridor" data-key="fplCorridor" min="0.5" max="4.5" step="0.05" value="3.2">
+          </div>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;">Dubins: <span id="dubins-out">&ndash;</span></div>
+          <div>single clothoid: <span id="g1-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Curvature</h3>
+  <p>The plot shows the curvature of each path as a function of arc length. The dotted lines mark \(\pm\kappa_{\max}\), and values beyond \(\pm 2\kappa_{\max}\) are clipped. In Turning Dubins Vehicle mode, the dashed teal circle on the canvas is the reference circle \(O_r\) and the inner dotted lines on the curvature plot mark \(\pm 1/r_M\). In four-parameter logistic mode, the orange curve shows the continuous analytic curvature \(\kappa(s)\) bounded by \(\pm\kappa_{\max}\) with zero curvature at each segment join.</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code (for \(G^1\) clothoid fitting): <a href="https://github.com/ebertolazzi/Clothoids">ebertolazzi/Clothoids</a> (BSD-2-Clause). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">E. Bertolazzi and M. Frego, &ldquo;\(G^1\) fitting with clothoids,&rdquo; <em>Mathematical Methods in the Applied Sciences</em>, vol. 38, no. 5, pp. 881&ndash;897, 2015. <a href="https://doi.org/10.1002/mma.3114">doi:10.1002/mma.3114</a></div></li>
+    <li><div class="cite">H. Choi and E. M. Atkins, &ldquo;Smooth transitions for a turning Dubins vehicle,&rdquo; <em>AIAA Guidance, Navigation, and Control Conference</em>, 2010. <a href="https://doi.org/10.2514/6.2010-7551">doi:10.2514/6.2010-7551</a></div></li>
+    <li><div class="cite">T. Fraichard and A. Scheuer, &ldquo;From Reeds and Shepp&rsquo;s to continuous-curvature paths,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 20, no. 6, pp. 1025&ndash;1035, 2004. <a href="https://doi.org/10.1109/TRO.2004.833789">doi:10.1109/TRO.2004.833789</a> (<a href="https://inria.hal.science/inria-00000009">open-access copy</a>)</div></li>
+    <li><div class="cite">S. Upadhyay and A. Ratnoo, &ldquo;Smooth path planning for unmanned aerial vehicles with airspace restrictions,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 40, no. 7, pp. 1596&ndash;1612, 2017. <a href="https://doi.org/10.2514/1.G002400">doi:10.2514/1.G002400</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/clothoid.js?v=20261226w"></script>
+<script src="js/clothoid-app.js?v=20261226w"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D curvature and pitch | Dubins Paths Explorer</title>
+<meta name="description" content="3D Dubins paths with bounded curvature and pitch angle (Vana et al., ICRA 2020), with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-3d-curvature.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D curvature and pitch | Dubins Paths Explorer">
+<meta property="og:description" content="3D Dubins paths with bounded curvature and pitch angle (Vana et al., ICRA 2020), with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-3d-curvature.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-3d-curvature.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A top view of a horizontal Dubins path and a side view of altitude against distance along that path">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D curvature and pitch | Dubins Paths Explorer">
+<meta name="twitter:description" content="3D Dubins paths with bounded curvature and pitch angle (Vana et al., ICRA 2020), with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-3d-curvature.png">
+<meta name="twitter:image:alt" content="A top view of a horizontal Dubins path and a side view of altitude against distance along that path">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-3d-curvature.html#webpage", "name": "3D paths with bounded curvature and pitch angle", "description": "3D Dubins paths with bounded curvature and pitch angle (Vana et al., ICRA 2020), with an interactive visualization and references.", "url": "https://dubinspaths.com/dubins-3d-curvature.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-3d-curvature.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "3D paths with bounded curvature and pitch angle", "item": "https://dubinspaths.com/dubins-3d-curvature.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>3D paths with bounded curvature and pitch angle</h1>
+  <p class="lede">Paths between two 3D positions with prescribed heading and pitch angles, subject to a maximum curvature of the 3D path and limits on the pitch angle.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Two planar Dubins paths are combined to connect poses in three dimensions under limits on curvature and pitch.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle with position \((x, y, z)\), heading \(\psi\), and pitch angle \(\gamma\), parameterized by the path length \(\ell\):</p>
+  <p>$$\begin{gathered} dx/d\ell = \cos\gamma \cos\psi, \\ dy/d\ell = \cos\gamma \sin\psi, \\ dz/d\ell = \sin\gamma \end{gathered}$$</p>
+  <p>$$\begin{gathered} \kappa \le 1/r_{\min}, \quad \gamma_{\min} \le \gamma \le \gamma_{\max}, \\ \gamma_{\min} \lt 0 \lt \gamma_{\max} \end{gathered}$$</p>
+  <p>where \(\kappa\) is the curvature of the 3D path and \(r_{\min}\) is the minimum turning radius. Unlike the <a href="dubins-airplane.html">Dubins airplane</a> model on this site, the pitch angle is continuous and is prescribed at both ends.</p>
+
+  <h2>2. Method</h2>
+  <p>The problem is decoupled into two planar Dubins paths (V&aacute;&#328;a et al., 2020). The horizontal path connects the two positions and headings with radius \(r_h = m\,r_{\min}\), \(m \gt 1\). The vertical path connects \((0, z, \gamma)\) at the start to \((L_h, z, \gamma)\) at the goal, where \(L_h\) is the horizontal path length, with radius</p>
+  <p>$$r_v = \left(r_{\min}^{-2} - r_h^{-2}\right)^{-1/2}$$</p>
+  <p>The curvature of the combined path satisfies \(\kappa^2 = r_v^{-2} + \cos^4\gamma\; r_h^{-2}\) on arcs, which does not exceed \(r_{\min}^{-2}\). Vertical paths with three arcs, or with a pitch angle outside the limits, are rejected, and the multiplier \(m\) is optimized numerically to shorten the path.</p>
+  <figure class="method-fig"><img src="img/method/dubins-3d-curvature.svg" alt="A top view of a horizontal Dubins path and a side view of altitude against distance along that path" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The horizontal path is computed first, and its length sets the horizontal distance of the vertical path. The altitude scale of the side view is stretched.</figcaption></figure>
+
+  <h3>3D elementary clothoid (continuous curvature)</h3>
+  <p>To avoid jumps in curvature, Armesto, Vanegas, and Girb&eacute;s-Juan (2022) define the elementary clothoid-based 3D curve (ECb3D). It combines a clothoid-based 3D curve of length \(\tilde{s}\), whose pitch and yaw angles come from two Fresnel clothoids, with a copy of it rotated by \(\pi\) about the tangent at the midpoint. The total length is \(2\tilde{s}\), and the curvature is zero at both ends.</p>
+  <p>The paper bounds the curvature sharpness \(|\mu| \le \sigma_{\max}\) and the torsion sharpness \(|\rho| \le \sigma_{\max}\), and takes the half-length as the smallest that satisfies both. For a change of heading \(\Psi\) and altitude \(z\) from level flight to level flight, Sec. V.C joins two such curves at heading \(\Psi/2\) and at the pitch limit. If \(|z|\) exceeds the altitude change of this pair, both curves are scaled up (Lemma III.2). Otherwise, the pitch angle at the junction is reduced until the altitude is met.</p>
+  <p><strong>Clothoid mode:</strong> This two-curve maneuver is constructed here. The horizontal end position is a result of the construction and cannot be chosen, so the goal \(x\) and \(y\), the pitch angles at the ends, and the turning radius are not used. The paper does not connect two arbitrary poses. Fresnel integrals are evaluated with 16-point Gauss&ndash;Legendre quadrature.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the view to rotate it, and scroll to zoom. The candidates are the best path found for each horizontal word. Clear the box "Optimize \(m\)" to set the radius multiplier by hand and observe the trade-off between turning and climbing. Select <strong>3D elementary clothoid (Armesto et al., 2022)</strong> to build the two-curve maneuver for the chosen heading change and altitude change, and to inspect its curvature along the path.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Minimum turn radius \(1\) and pitch angle limits \([-15^\circ, 20^\circ]\).</li>
+      <li>Start heading \(0^\circ\), goal \((4, 2, 3)\), heading \(90^\circ\), and zero start and goal pitch angles.</li>
+    </ul>
+    <div><strong>Source:</strong> The pitch limits are those of V&aacute;&#328;a et al. (2020), Sec. V (p. 5 of the authors&rsquo; PDF, where the minimum radius is 40 m). The radius, start, and goal were chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 20 / 11;"></canvas>
+        <canvas id="curvature-plot" style="width:100%; aspect-ratio: 20 / 6;" hidden></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d">3D</button>
+          <button class="btn secondary" id="view-top">Top</button>
+          <button class="btn secondary" id="view-side">Side</button>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="clothoid-3d-mode" data-key="clothoidMode"> 3D elementary clothoid (Armesto et al., 2022)</span></label>
+        </div>
+        <div id="clothoid-controls" hidden>
+          <div class="control">
+            <label><span>Max sharpness \(\sigma_{\max}\)</span> <span class="val" id="sigma-max-val"></span></label>
+            <input type="range" id="sigma-max" data-key="sigmaMax" data-unit="" min="0.2" max="4.0" step="0.05" value="1.2">
+          </div>
+        </div>
+        <div class="control">
+          <label for="solution">Candidate solution</label>
+          <select id="solution" style="width:100%; font-family:inherit;"></select>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-all"> Show all candidates</span></label>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line;"></div>
+        <div class="hint" id="message"></div>
+        <div class="control">
+          <label><span>Goal \(x\)</span> <span class="val" id="x-val"></span></label>
+          <input type="range" id="x" data-key="x" data-unit="" min="-8" max="8" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label><span>Goal \(y\)</span> <span class="val" id="y-val"></span></label>
+          <input type="range" id="y" data-key="y" data-unit="" min="-8" max="8" step="0.1" value="2">
+        </div>
+        <div class="control">
+          <label><span>Goal altitude</span> <span class="val" id="z-val"></span></label>
+          <input type="range" id="z" data-key="z" data-unit="" min="-8" max="8" step="0.1" value="3">
+        </div>
+        <div class="control">
+          <label><span>Start heading</span> <span class="val" id="th0-val"></span></label>
+          <input type="range" id="th0" data-key="th0" data-unit=" deg" min="-180" max="180" step="5" value="0">
+        </div>
+        <div class="control">
+          <label><span>Goal heading</span> <span class="val" id="th1-val"></span></label>
+          <input type="range" id="th1" data-key="th1" data-unit=" deg" min="-180" max="180" step="5" value="90">
+        </div>
+        <div class="control">
+          <label><span>Start pitch angle</span> <span class="val" id="g0-val"></span></label>
+          <input type="range" id="g0" data-key="g0" data-unit=" deg" min="-30" max="30" step="1" value="0">
+        </div>
+        <div class="control">
+          <label><span>Goal pitch angle</span> <span class="val" id="g1-val"></span></label>
+          <input type="range" id="g1" data-key="g1" data-unit=" deg" min="-30" max="30" step="1" value="0">
+        </div>
+        <div class="control">
+          <label><span>Minimum turning radius</span> <span class="val" id="r-val"></span></label>
+          <input type="range" id="r" data-key="r" data-unit="" min="0.3" max="3" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Minimum pitch angle</span> <span class="val" id="gmin-val"></span></label>
+          <input type="range" id="gmin" data-key="gmin" data-unit=" deg" min="-45" max="-3" step="1" value="-15">
+        </div>
+        <div class="control">
+          <label><span>Maximum pitch angle</span> <span class="val" id="gmax-val"></span></label>
+          <input type="range" id="gmax" data-key="gmax" data-unit=" deg" min="3" max="45" step="1" value="20">
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="optimize" data-key="optimize" checked> Optimize \(m\)</span></label>
+        </div>
+        <div class="control">
+          <label><span>Radius multiplier \(m\)</span> <span class="val" id="multiplier-val"></span></label>
+          <input type="range" id="multiplier" data-key="multiplier" data-unit="" min="1.01" max="8" step="0.01" value="2">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The start position is fixed at the origin of the coordinate frame. Lengths and positions share one arbitrary length unit, and the three axes have equal scale.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Adapted unofficially from <a href="https://github.com/comrob/Dubins3D.jl">Dubins3D.jl</a> (BSD 2-Clause). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">L. Armesto, G. Vanegas, and V. Girb&eacute;s-Juan, &ldquo;Elementary clothoid-based three-dimensional curve for unmanned aerial vehicles,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 45, no. 12, pp. 2421&ndash;2431, 2022. <a href="https://doi.org/10.2514/1.G006935">doi:10.2514/1.G006935</a></div></li>
+    <li><div class="cite">P. V&aacute;&#328;a, A. Alves Neto, J. Faigl, and D. G. Macharet, &ldquo;Minimal 3D Dubins path with bounded curvature and pitch angle,&rdquo; in <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, 2020, pp. 8497&ndash;8503. <a href="https://doi.org/10.1109/ICRA40945.2020.9197084">doi:10.1109/ICRA40945.2020.9197084</a></div>
+    <div class="meta">Code: <a href="https://github.com/comrob/Dubins3D.jl">comrob/Dubins3D.jl</a> (authors&rsquo; code, Julia, BSD 2-Clause)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-airplane.js?v=20261226v"></script>
+<script src="js/dubins-3d-curvature.js?v=20261228a"></script>
+<script src="js/dubins3d-view.js?v=20261227r3"></script>
+<script src="js/dubins-3d-curvature-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

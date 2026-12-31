@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Euler elastica paths | Dubins Paths Explorer</title>
+<meta name="description" content="Planar Euler-Mumford elastica paths minimizing squared curvature, by fast marching and shooting, with interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/elastica.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Euler elastica paths | Dubins Paths Explorer">
+<meta property="og:description" content="Planar Euler-Mumford elastica paths minimizing squared curvature, by fast marching and shooting, with interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/elastica.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/elastica.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two Euler elastica paths between the same start and goal poses for larger and smaller bend penalties, and their smooth curvature profiles.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Euler elastica paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Planar Euler-Mumford elastica paths minimizing squared curvature, by fast marching and shooting, with interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/elastica.png">
+<meta name="twitter:image:alt" content="Two Euler elastica paths between the same start and goal poses for larger and smaller bend penalties, and their smooth curvature profiles.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/elastica.html#webpage", "name": "Euler elastica paths", "description": "Planar Euler-Mumford elastica paths minimizing squared curvature, by fast marching and shooting, with interactive visualization and references.", "url": "https://dubinspaths.com/elastica.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/elastica.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Euler elastica paths", "item": "https://dubinspaths.com/elastica.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Euler elastica paths</h1>
+  <p class="lede">Smooth forward paths that balance arc length against squared curvature, computed on the space of positions and headings by Jean-Marie Mirebeau&rsquo;s Fast-Marching method and then solved to high accuracy by shooting.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A penalty on curvature replaces the hard curvature bound of the Dubins car.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>The Dubins vehicle model imposes a hard bound on curvature, so its shortest paths switch discontinuously between zero and maximum curvature. In the Euler&ndash;Mumford elastica model, this hard bound is replaced by a quadratic penalty on curvature corresponding to the bending energy of an elastic rod. Consider a smooth planar path \(x(s)\) in \(\mathbb{R}^2\), parametrized by arc length \(s \in [0, T]\) at unit speed, with heading \(\theta(s)\) and signed curvature \(\kappa(s) = d\theta/ds\):</p>
+  <p>$$ \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \quad \frac{d\theta}{ds} = \kappa. $$</p>
+  <p>With prescribed start and goal poses and free total length \(T\), the Euler&ndash;Mumford elastica cost in Mirebeau&rsquo;s formulation is</p>
+  <p>$$ \begin{gathered} J(x) = \int_0^T \alpha\bigl(x(s), \dot{x}(s)\bigr) \\ \times \bigl(1 + (\xi \kappa(s))^2\bigr)\, ds, \end{gathered} $$</p>
+  <p>where \(\alpha : \mathbb{R}^2 \times \mathbb{S}^1 \to (0, \infty)\) is a positive local cost weight (equal to \(1\) in free space and infinite inside obstacles) and \(\xi &gt; 0\) is a characteristic radius of curvature (with units of length). Decreasing \(\xi\) reduces the curvature penalty and produces shorter paths with tighter bends, whereas increasing \(\xi\) produces wider, gentler turns.</p>
+  <p>In the three-dimensional configuration space \(M = \mathbb{R}^2 \times \mathbb{S}^1\) of poses \(p = (x, \theta)\), with tangent vector \(\dot{p} = (\dot{x}, \dot{\theta})\) and unit heading vector \(n(\theta) = (\cos\theta, \sin\theta)\), the homogenized local metric is</p>
+  <p>$$ \begin{gathered} F_p^{\mathrm{EM}}(\dot{p}) = \\ \begin{cases} \|\dot{x}\| + \dfrac{|\xi \dot{\theta}|^2}{\|\dot{x}\|}, &amp; \dot{x} = \|\dot{x}\| n(\theta), \\ +\infty, &amp; \text{otherwise.} \end{cases} \end{gathered} $$</p>
+  <p>The minimal cost \(u(q)\) from the start pose to any pose \(q \in \Omega \subset M\) is the viscosity solution of the static Hamilton&ndash;Jacobi&ndash;Bellman (generalized eikonal) equation \(H_p^{\mathrm{EM}}(du(p)) = \frac{1}{2}\alpha(p)^2\), whose Hamiltonian for a co-vector \(\hat{p} = (\hat{x}, \hat{\theta})\) is</p>
+  <p>$$ \begin{gathered} 2 H_p^{\mathrm{EM}}(\hat{p}) = \frac{1}{4} \Bigl( \langle \hat{x}, n(\theta) \rangle \\ + \sqrt{\langle \hat{x}, n(\theta) \rangle^2 + |\hat{\theta}/\xi|^2} \Bigr)^2. \end{gathered} $$</p>
+
+  <h2>2. Method</h2>
+  <p>To compute globally minimal elastica paths in a single Fast-Marching pass, Mirebeau rewrites the Euler&ndash;Mumford Hamiltonian in an integral form over \(\phi \in [-\pi/2, \pi/2]\),</p>
+  <p>$$ \begin{gathered} 2 H_p^{\mathrm{EM}}(\hat{p}) = \frac{3}{4} \int_{-\pi/2}^{\pi/2} \\ \bigl\langle \hat{p},\, (n(\theta)\cos\phi,\, \xi^{-1}\sin\phi) \bigr\rangle_+^2 \\ \times \cos\phi\, d\phi, \end{gathered} $$</p>
+  <p>where \(a_+ = \max(0, a)\). Approximating this integral with a positive-weight \(K\)-point quadrature rule \((\alpha_k, \phi_k)\) gives a weighted sum of squared positive linear forms. Each direction is then discretized on the Cartesian grid in \(\mathbb{R}^2 \times \mathbb{S}^1\) using Voronoi&rsquo;s first reduction of quadratic forms (implemented via Selling&rsquo;s algorithm in three dimensions) with a small relaxation parameter \(\varepsilon &gt; 0\). This discretization yields sparse, orientation-dependent finite-difference stencils that are monotone and causal.</p>
+  <p>Because the discrete scheme is causal, the value function \(U\) on the entire grid is solved in one pass with the Fast-Marching algorithm (dynamic programming with a binary heap), where each local node update consists of solving a piecewise-quadratic equation. Once \(U\) is computed from the start pose, the optimal elastica to any goal pose is extracted by integrating the upwind geodesic flow \(\dot{\gamma} = dH_\gamma(du(\gamma))\) backward in time with a second-order Euler (Heun) scheme.</p>
+
+  <figure class="method-fig"><img src="img/method/elastica.svg" alt="Two Euler elastica paths between the same start and goal poses for larger and smaller bend penalties, and their smooth curvature profiles." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Two Euler elastica paths between the same poses (top) and their curvature profiles (bottom). Increasing the bend penalty lowers the peak curvature and widens the turn while keeping the curvature smooth.</figcaption></figure>
+
+  <h3>High-accuracy solution by shooting</h3>
+  <p>Mirebeau (2018, Sec. 5.1) checks the discretization against geodesic shooting on Hamilton&rsquo;s equations, and the equivalent arc-length Pontryagin equations are used here to obtain an accurate path. For \(\alpha \equiv 1\) the position costate \((a, b)\) is constant, and a free final length gives</p>
+  <p>$$ \begin{gathered} \xi^2 \kappa^2 + a \cos\theta + b \sin\theta = 1, \\ \frac{d\kappa}{ds} = \frac{a \sin\theta - b \cos\theta}{2 \xi^2}. \end{gathered} $$</p>
+  <p>A damped Newton iteration (fourth-order Runge&ndash;Kutta, multiple and single shooting) solves for \((\kappa(0), a, b, T)\) so that the path ends at the goal pose. It starts from the fast-marching path, from a table of extremals, and from Dubins and B&eacute;zier curves, and the cheapest converged solution is kept.</p>
+
+  <p><strong>With obstacles:</strong> If the free-space path avoids every obstacle, it is also optimal in the obstacle environment and is returned directly. Otherwise the fast-marching path is refined by minimizing the elastica cost over a discretized heading profile subject to the endpoint and obstacle clearance constraints using an augmented Lagrangian method.</p>
+
+  <h3>Bicycle tracks and Euler soliton</h3>
+  <p>Ardentov, Bor, Le Donne, Montgomery, and Sachkov (2021) study a kinematic bicycle of wheelbase \(\ell\) with front wheel \(f(t)\), rear wheel \(b(t)\), and frame heading \(\theta(t)\) satisfying \(f = b + \ell(\cos\theta, \sin\theta)\) and the rear-wheel no-skid constraint \(\dot{b} \parallel (\cos\theta, \sin\theta)\), equivalently \(\dot{b} \times (f - b) = 0\). Minimizing front-wheel arc length equips the configuration space \(Q \simeq \mathrm{SE}(2)\) with a contact sub-Riemannian metric whose geodesics satisfy (in dimensionless arc length \(\tau = t/\ell\) and scaled curvature \(\hat{\kappa} = \ell\kappa\))</p>
+  <p>$$ \begin{gathered} \frac{d\hat{x}}{d\tau} = a - \hat{\kappa}\sin\theta, \quad \frac{d\hat{y}}{d\tau} = \hat{\kappa}\cos\theta, \\ \frac{d\theta}{d\tau} = \hat{\kappa} - a\sin\theta, \quad \frac{d\hat{\kappa}}{d\tau} = a\hat{\kappa}\cos\theta, \end{gathered} $$</p>
+  <p>with parameter \(a \ge 0\) and unit-speed constraint \((d\theta/d\tau)^2 + a^2\cos^2\theta = 1\). Every non-linear geodesic front track is a non-inflectional Euler elastica: a circle (width \(2\ell\)) at \(a = 0\), wide (width \(2\ell\)) for \(0 &lt; a &lt; 1\), narrow (width \(2\ell/a\)) for \(a &gt; 1\), and the globally minimizing <em>Euler soliton</em> (syntractrix, width \(2\ell\)) at \(a = 1\) (which also admits straight lines), where the rear wheel traces a tractrix \(b(t) = (t - \ell\tanh(t/\ell),\; \ell\operatorname{sech}(t/\ell))\), the front wheel traces \(f(t) = (t - 2\ell\tanh(t/\ell),\; 2\ell\operatorname{sech}(t/\ell))\) with curvature \(\kappa(t) = (2/\ell)\operatorname{sech}(t/\ell)\), and the \(180^\circ\) flip isometry \(\Phi(b, f) = (b, 2b - f)\) maps the soliton to a straight line.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> (blue) and <strong>goal</strong> (orange) markers to move them, and drag the circular handle ahead of each marker to rotate its heading. Moving or rotating the goal reuses the solved value field \(U\) and extracts a new path without re-solving the PDE. Blue contour lines show level sets of \(\min_\theta U(x, y, \theta)\). Selecting <strong>Bicycle tracks and Euler soliton</strong> switches to the sub-Riemannian bicycle correspondence of Ardentov et al. (2021), displaying the front elastica track, rear track, flipped front track \(\Phi\), wheelbase frame, and steering angle.</p>
+
+  <h3>Parameters</h3>
+  <table class="words">
+    <thead>
+      <tr><th>Parameter</th><th>Default</th><th>Role and source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Characteristic radius \(\xi\)</td><td>\(1.20\)</td><td>Weights squared curvature \((\xi\kappa)^2\) against arc length (scaled to the \(\pm 6\) canvas).</td></tr>
+      <tr><td>Quadrature points \(K\)</td><td>\(5\)</td><td>Cosine-weighted Gauss&ndash;Legendre quadrature on \([-\pi/2, \pi/2]\) (this site; \(K = 5\) as in Mirebeau, 2018, Figs. 4 and 8, where Sec. 2.2 notes Clenshaw&ndash;Curtis or Fej&eacute;r rules).</td></tr>
+      <tr><td>Stencil relaxation \(\varepsilon\)</td><td>\(0.10\)</td><td>Anisotropy tolerance in Selling&rsquo;s 3D decomposition (Mirebeau, 2018, Secs. 2 and 5.2).</td></tr>
+      <tr><td>Grid resolution</td><td>\(45 \times 45 \times 36\)</td><td>Cartesian grid on \([-6, 6]^2 \times \mathbb{S}^1\) (chosen for interactive browser speed).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Preset configuration</label>
+          <select id="preset" style="width:100%;max-width:100%"></select>
+        </div>
+        <div class="control">
+          <label><span>Curvature penalty \(\xi\)</span> <span class="val" id="xi-val"></span></label>
+          <input type="range" id="xi" min="0.4" max="2.5" step="0.05" value="1.2">
+        </div>
+        <div class="control">
+          <label for="grid-res">Grid resolution</label>
+          <select id="grid-res" style="width:100%;max-width:100%">
+            <option value="coarse">31 x 31 x 30 (coarse)</option>
+            <option value="medium" selected>45 x 45 x 36 (medium)</option>
+            <option value="fine">61 x 61 x 48 (fine)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="show-field" checked> Show cost level sets</label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="bicycle-soliton"> <span>Bicycle tracks and Euler soliton (Ardentov et al., 2021)</span></label>
+        </div>
+        <div id="bicycle-controls" hidden>
+          <div class="control">
+            <label><span>Wheelbase \(\ell\)</span> <span class="val" id="bike-ell-val">1.50</span></label>
+            <input type="range" id="bike-ell" min="0.6" max="2.4" step="0.05" value="1.5">
+          </div>
+          <div class="control">
+            <label><span>Geodesic parameter \(a\) (\(1\) = soliton)</span> <span class="val" id="bike-a-val">1.00</span></label>
+            <input type="range" id="bike-a" min="0.4" max="2.2" step="0.05" value="1.0">
+          </div>
+          <div class="control">
+            <label><span>Bicycle pose \(s\)</span> <span class="val" id="bike-s-val"></span></label>
+            <input type="range" id="bike-s" min="-1" max="1" step="0.01" value="-0.18">
+          </div>
+          <div class="control">
+            <label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="bike-flip" checked> Show flipped front track \(\Phi\)</label>
+          </div>
+          <div class="control">
+            <label style="justify-content:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" id="bike-animate"> Animate bicycle</label>
+          </div>
+        </div>
+        <div class="readout" id="default-readout">
+          <div class="len">elastica cost: <span class="word" id="cost-out">&ndash;</span></div>
+          <div>arc length: <span id="len-out">&ndash;</span></div>
+          <div>bending term: <span id="bend-out">&ndash;</span></div>
+          <div>peak curvature: <span id="kmax-out">&ndash;</span></div>
+          <div>PDE value \(U\): <span id="pde-out">&ndash;</span></div>
+          <div>method: <span id="method-out">&ndash;</span></div>
+          <div style="margin-top:6px;color:var(--ink-faint);">grid: <span id="grid-out">&ndash;</span></div>
+        </div>
+        <div class="readout" id="bicycle-readout" hidden>
+          <div class="len">regime: <span class="word" id="bike-regime-out">&ndash;</span></div>
+          <div>front / rear length: <span id="bike-len-out">&ndash;</span></div>
+          <div>bending \(\int\kappa^2 ds\): <span id="bike-bend-out">&ndash;</span></div>
+          <div>elastica cost: <span id="bike-cost-out">&ndash;</span></div>
+          <div>steering angle \(\phi\): <span id="bike-steer-out">&ndash;</span></div>
+          <div>curvature \(\kappa(s)\): <span id="bike-kappa-out">&ndash;</span></div>
+          <div style="margin-top:6px;color:var(--ink-faint);">wheelbase / width: <span id="bike-geom-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. Cost is \(\int (1 + \xi^2 \kappa^2)\,ds\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Curvature</h3>
+  <p>The plot shows the signed curvature \(\kappa(s)\) along the extracted elastica path as a function of arc length \(s\). Dotted horizontal lines mark \(\pm 1/\xi\).</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/Mirebeau/HamiltonFastMarching">HamiltonFastMarching</a> (GPL-3.0), <a href="https://github.com/Mirebeau/AdaptiveGridDiscretizations">AdaptiveGridDiscretizations</a> (GPL-3.0). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">A. Ardentov, G. Bor, E. Le Donne, R. Montgomery, and Y. Sachkov, &ldquo;Bicycle paths, elasticae and sub-Riemannian geometry,&rdquo; <em>Nonlinearity</em>, vol. 34, no. 7, pp. 4661&ndash;4683, 2021. <a href="https://doi.org/10.1088/1361-6544/abf5bf">doi:10.1088/1361-6544/abf5bf</a> (<a href="https://arxiv.org/abs/2010.04201">preprint</a>)</div></li>
+    <li><div class="cite">J.-M. Mirebeau, &ldquo;Fast-Marching Methods for Curvature Penalized Shortest Paths,&rdquo; <em>Journal of Mathematical Imaging and Vision</em>, vol. 60, no. 6, pp. 784&ndash;815, 2018. <a href="https://doi.org/10.1007/s10851-017-0778-5">doi:10.1007/s10851-017-0778-5</a> (<a href="https://hal.science/hal-01538482">open-access preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/elastica.js?v=20261228a"></script>
+<script src="js/elastica-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

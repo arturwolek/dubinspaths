@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <pattern id="wasteHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#d66630" fill-opacity="0.20"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#b84b18" stroke-opacity="0.45" stroke-width="1.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="360" fill="#faf8f2"/>
+
+  <!-- Left panel: Sharp-corner L-pocket P, Q(P,R), I(P,R), rolling disk -->
+  <text x="172" y="24" font-size="14" font-weight="bold" text-anchor="middle" fill="#1c1c1c">Maximum subset Q(P, R) in an L-pocket</text>
+
+  <!-- Outer L-pocket P (120x250 + 270x110): vertices (44,50) to (164,50) to (164,190) to (314,190) to (314,300) to (44,300) -->
+  <!-- Wait: screen y goes down! Top-left=(44,52), top-right=(164,52), reflex=(164,190), mid-right=(314,190), bot-right=(314,300), bot-left=(44,300) -->
+  <path d="M44,52 L164,52 L164,190 L314,190 L314,300 L44,300 Z" fill="url(#wasteHatch)" stroke="#444" stroke-width="1.6"/>
+
+  <!-- Q(P, R) with fillet radius R = 36 at all 5 convex corners, sharp at reflex (164,190) -->
+  <path d="M80,52 L128,52 A36,36 0 0,1 164,88 L164,190 L278,190 A36,36 0 0,1 314,226 L314,264 A36,36 0 0,1 278,300 L80,300 A36,36 0 0,1 44,264 L44,88 A36,36 0 0,1 80,52 Z" fill="#cde3e6" stroke="none"/>
+
+  <!-- Straight boundary segments of dQ (blue) -->
+  <g stroke="#0b5394" stroke-width="3" stroke-linecap="round" fill="none">
+    <line x1="80" y1="52" x2="128" y2="52"/>
+    <line x1="164" y1="88" x2="164" y2="190"/>
+    <line x1="164" y1="190" x2="278" y2="190"/>
+    <line x1="314" y1="226" x2="314" y2="264"/>
+    <line x1="278" y1="300" x2="80" y2="300"/>
+    <line x1="44" y1="264" x2="44" y2="88"/>
+  </g>
+
+  <!-- Convex radius-R fillet arcs of dQ (orange) -->
+  <g stroke="#c84b11" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M128,52 A36,36 0 0,1 164,88"/>
+    <path d="M278,190 A36,36 0 0,1 314,226"/>
+    <path d="M314,264 A36,36 0 0,1 278,300"/>
+    <path d="M80,300 A36,36 0 0,1 44,264"/>
+    <path d="M44,88 A36,36 0 0,1 80,52"/>
+  </g>
+
+  <!-- Inner disk-center locus I(P, R) (dashed green): offset inward by 36, with radius-36 arc around reflex (164,190) -->
+  <path d="M80,88 L128,88 L128,190 A36,36 0 0,0 164,226 L278,226 L278,264 L80,264 Z" fill="none" stroke="#266d32" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- Rolling disk of radius R = 36 centered at bottom-right fillet center (278, 264) -->
+  <circle cx="278" cy="264" r="36" fill="#c84b11" fill-opacity="0.14" stroke="#a4450f" stroke-width="1.8"/>
+  <line x1="278" y1="264" x2="303.5" y2="289.5" stroke="#a4450f" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="278" cy="264" r="3.8" fill="#266d32" stroke="#faf8f2" stroke-width="1.4"/>
+  <text x="275" y="254" font-size="12" font-weight="bold" fill="#a4450f">R</text>
+
+  <!-- Sharp reflex vertex marker -->
+  <circle cx="164" cy="190" r="4.8" fill="#9c5a00" stroke="#faf8f2" stroke-width="1.5"/>
+
+  <!-- Callouts on left panel -->
+  <text x="176" y="178" font-size="12" fill="#9c5a00" font-weight="bold">sharp reflex corner</text>
+  <text x="176" y="164" font-size="11" fill="#555">(unbounded concave turn)</text>
+  <text x="104" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b5394">Q(P, R)</text>
+  <text x="104" y="251" font-size="12" font-weight="bold" text-anchor="middle" fill="#266d32">I(P, R)</text>
+  <text x="34" y="44" font-size="11" fill="#a4450f">uncovered P \ Q</text>
+
+  <!-- Divider -->
+  <line x1="344" y1="22" x2="344" y2="338" stroke="#c9c3b5" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- Right panel: Narrow reflex neck comparison (Q vs double-offset heuristic) -->
+  <text x="492" y="24" font-size="14" font-weight="bold" text-anchor="middle" fill="#1c1c1c">Narrow reflex neck (width &lt; 2R)</text>
+
+  <!-- Straight-neck dumbbell: left chamber [366..454, 70..220], neck [454..530, 128..162] (width 34 < 2*28=56), right chamber [530..618, 70..220] -->
+  <!-- Full Q(P, R) bridges the neck! (fillet R = 26 on outer 4 corners) -->
+  <path d="M366,70 L454,70 L454,128 L530,128 L530,70 L618,70 L618,220 L530,220 L530,162 L454,162 L454,220 L366,220 Z" fill="url(#wasteHatch)" stroke="#444" stroke-width="1.5"/>
+
+  <!-- Exact Q(P, R): stays connected through the neck! -->
+  <path d="M392,70 L428,70 A26,26 0 0,1 454,96 L454,128 L530,128 L530,96 A26,26 0 0,1 556,70 L592,70 A26,26 0 0,1 618,96 L618,194 A26,26 0 0,1 592,220 L556,220 A26,26 0 0,1 530,194 L530,162 L454,162 L454,194 A26,26 0 0,1 428,220 L392,220 A26,26 0 0,1 366,194 L366,96 A26,26 0 0,1 392,70 Z" fill="#cde3e6" stroke="#0b5394" stroke-width="2.4"/>
+
+  <!-- Fillet arcs highlighted in orange -->
+  <g stroke="#c84b11" stroke-width="2.8" fill="none">
+    <path d="M366,96 A26,26 0 0,1 392,70"/>
+    <path d="M428,70 A26,26 0 0,1 454,96"/>
+    <path d="M530,96 A26,26 0 0,1 556,70"/>
+    <path d="M592,70 A26,26 0 0,1 618,96"/>
+    <path d="M618,194 A26,26 0 0,1 592,220"/>
+    <path d="M556,220 A26,26 0 0,1 530,194"/>
+    <path d="M454,194 A26,26 0 0,1 428,220"/>
+    <path d="M392,220 A26,26 0 0,1 366,194"/>
+  </g>
+
+  <!-- Disconnected inner disk-center locus I(P, R) in two chambers (dashed green) -->
+  <rect x="392" y="96" width="36" height="98" fill="none" stroke="#266d32" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <rect x="556" y="96" width="36" height="98" fill="none" stroke="#266d32" stroke-width="1.8" stroke-dasharray="5 3"/>
+
+  <!-- Two extreme disks of double-offset that cannot cross the neck (dotted) -->
+  <circle cx="428" cy="145" r="26" fill="none" stroke="#266d32" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <circle cx="556" cy="145" r="26" fill="none" stroke="#266d32" stroke-width="1.5" stroke-dasharray="2 3"/>
+
+  <!-- Reflex vertices at the neck -->
+  <circle cx="454" cy="128" r="3.8" fill="#9c5a00" stroke="#faf8f2" stroke-width="1.2"/>
+  <circle cx="530" cy="128" r="3.8" fill="#9c5a00" stroke="#faf8f2" stroke-width="1.2"/>
+  <circle cx="454" cy="162" r="3.8" fill="#9c5a00" stroke="#faf8f2" stroke-width="1.2"/>
+  <circle cx="530" cy="162" r="3.8" fill="#9c5a00" stroke="#faf8f2" stroke-width="1.2"/>
+
+  <text x="410" y="149" font-size="11" font-weight="bold" text-anchor="middle" fill="#266d32">I1</text>
+  <text x="574" y="149" font-size="11" font-weight="bold" text-anchor="middle" fill="#266d32">I2</text>
+  <text x="492" y="149" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b5394">Q bridges</text>
+
+  <text x="492" y="250" font-size="12" text-anchor="middle" fill="#1c1c1c">I(P, R) splits into I1 and I2,</text>
+  <text x="492" y="266" font-size="12" text-anchor="middle" fill="#1c1c1c">so double-offset misses the neck.</text>
+  <text x="492" y="284" font-size="12" text-anchor="middle" fill="#0b5394">Exact Q(P, R) stays connected</text>
+  <text x="492" y="300" font-size="12" text-anchor="middle" fill="#0b5394">via straight walls and reflex turns.</text>
+
+  <!-- Legend bar at bottom-left -->
+  <g font-size="11" fill="#333">
+    <line x1="44" y1="334" x2="66" y2="334" stroke="#c84b11" stroke-width="3.2"/>
+    <text x="72" y="338">fillet arc (radius R)</text>
+    <line x1="184" y1="334" x2="206" y2="334" stroke="#0b5394" stroke-width="2.8"/>
+    <text x="212" y="338">straight on dP</text>
+    <line x1="296" y1="334" x2="318" y2="334" stroke="#266d32" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="324" y="338">I(P, R)</text>
+  </g>
+</svg>

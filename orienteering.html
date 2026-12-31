@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins orienteering | Dubins Paths Explorer</title>
+<meta name="description" content="Dubins orienteering problem (DOP), sensing-radius DOPN, and multi-vehicle team orienteering (DTOP) under a length budget, with interactive demo and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/orienteering.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins orienteering | Dubins Paths Explorer">
+<meta property="og:description" content="Dubins orienteering problem (DOP), sensing-radius DOPN, and multi-vehicle team orienteering (DTOP) under a length budget, with interactive demo and references.">
+<meta property="og:url" content="https://dubinspaths.com/orienteering.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/orienteering.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A closed tour from a depot that visits three high-scoring targets and skips three others.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins orienteering | Dubins Paths Explorer">
+<meta name="twitter:description" content="Dubins orienteering problem (DOP), sensing-radius DOPN, and multi-vehicle team orienteering (DTOP) under a length budget, with interactive demo and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/orienteering.png">
+<meta name="twitter:image:alt" content="A closed tour from a depot that visits three high-scoring targets and skips three others.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/orienteering.html#webpage", "name": "Dubins orienteering", "description": "Dubins orienteering problem (DOP), sensing-radius DOPN, and multi-vehicle team orienteering (DTOP) under a length budget, with interactive demo and references.", "url": "https://dubinspaths.com/orienteering.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/orienteering.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins orienteering", "item": "https://dubinspaths.com/orienteering.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins orienteering</h1>
+  <p class="lede">A tour of bounded curvature that collects the largest score within a length budget.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car chooses which targets to visit within a length budget.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>Consider a Dubins car with minimum turning radius \(r\), a depot, and a set of targets, each with a score. The car starts and ends at the depot with a fixed heading, and the tour length may not exceed a budget. The goal is to choose the targets, their order, and the headings that maximize the total score. An example is an aircraft with limited endurance that cannot visit every site.</p>
+
+  <h2>2. Method</h2>
+  <p>Following the heading-discretized Dubins Orienteering Problem (DOP) formulation of P&#283;ni&#269;ka, Faigl, V&aacute;&#328;a, and Saska (2017), each target is assigned 24 uniformly spaced candidate headings in the six-target visualizer (16 in the paper). A subset dynamic program over all visited target subsets and candidate headings finds the highest-scoring subsets, and continuous coordinate optimization refines the arrival headings to shorten the closed tour within the budget.</p>
+  <figure class="method-fig"><img src="img/method/orienteering.svg" alt="A closed tour from a depot that visits three high-scoring targets and skips three others." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The tour length is limited, and only some targets can be visited. The tour shown has the largest total score within the budget.</figcaption></figure>
+  <p>An optional non-zero sensing radius mode models the Dubins Orienteering Problem with Neighborhoods (DOPN) of P&#283;ni&#269;ka, Faigl, Saska, and V&aacute;&#328;a (2019), where a target&rsquo;s score is collected whenever the path passes through a disk of radius \(\rho\) centered at that target. A subset dynamic program over sampled disk boundary and center poses selects candidate subsets, followed by continuous Local Iterative Optimization (LIO) of each waypoint position inside its sensing disk and its heading.</p>
+  <p>An optional multi-vehicle mode models the Dubins Team Orienteering Problem (DTOP) of Sundar, Sanjeevi, and Montez (2022), where \(m\) identical fixed-wing vehicles share a per-vehicle length budget \(B\) and a common set of scored targets, and each target&rsquo;s score is collected by at most one vehicle. Feasible single-vehicle routes are generated by subset dynamic programming with continuous heading refinement and packed across the \(m\) vehicles by exact set-packing dynamic programming.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a target to move it. The number beside each target is its score. The tour is recomputed when a target or a slider is released. Selecting <strong>Non-zero sensing radius</strong> adds circular sensing neighborhoods of radius \(\rho\) around each target. Selecting <strong>Multiple vehicles (team orienteering)</strong> assigns \(m \in \{2, 3, 4\}\) vehicles sharing the targets under the same per-vehicle length budget, with each route drawn in a distinct color and directional markers along its legs.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+<div class="control">
+<label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+<input type="range" id="radius" min="0.3" max="2" step="0.05" value="1">
+</div>
+<div class="control">
+<label><span>Length budget</span> <span class="val" id="budget-val"></span></label>
+<input type="range" id="budget" min="6" max="45" step="0.5" value="18">
+</div>
+<div class="control">
+<label><span><input type="checkbox" id="sensing-mode"> Non-zero sensing radius (P&#283;ni&#269;ka et al., 2019)</span></label>
+</div>
+<div id="sensing-controls" hidden>
+<div class="control">
+<label><span>Sensing radius \(\rho\)</span> <span class="val" id="rho-val">0.80</span></label>
+<input type="range" id="rho" min="0" max="2" step="0.05" value="0.8">
+</div>
+</div>
+<div class="control">
+<label><span><input type="checkbox" id="team-mode"> Multiple vehicles (team orienteering) (Sundar, Sanjeevi, and Montez, 2022)</span></label>
+</div>
+<div id="team-controls" hidden>
+<div class="control">
+<label><span>Vehicles \(m\)</span> <span class="val" id="team-count-val">2</span></label>
+<input type="range" id="team-count" min="2" max="4" step="1" value="2">
+</div>
+</div>
+<div class="readout">
+<div>score: <span class="word" id="score-out">&ndash;</span></div>
+<div class="len"><span id="len-label">tour length</span>: <span id="len-out">&ndash;</span></div>
+<div id="sensing-readout" hidden>visited: <span id="visited-out">&ndash;</span></div>
+<div id="team-readout" hidden>
+<div>1-veh: <span id="team-base-out">&ndash;</span></div>
+<div id="team-routes-out"></div>
+</div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="reset-btn">Reset targets</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code for the team orienteering branch-and-price solver: <a href="https://github.com/sujeevraja/fixed-wing-drone-orienteering">fixed-wing-drone-orienteering</a> (MIT). The browser visualizer was implemented from the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">R. P&#283;ni&#269;ka, J. Faigl, P. V&aacute;&#328;a, and M. Saska, &ldquo;Dubins orienteering problem,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 2, no. 2, pp. 1210&ndash;1217, 2017. <a href="https://doi.org/10.1109/LRA.2017.2666261">doi:10.1109/LRA.2017.2666261</a></div></li>
+    <li><div class="cite">R. P&#283;ni&#269;ka, J. Faigl, M. Saska, and P. V&aacute;&#328;a, &ldquo;Data collection planning with non-zero sensing distance for a budget and curvature constrained unmanned aerial vehicle,&rdquo; <em>Autonomous Robots</em>, vol. 43, no. 8, pp. 1937&ndash;1956, 2019. <a href="https://doi.org/10.1007/s10514-019-09844-5">doi:10.1007/s10514-019-09844-5</a></div></li>
+    <li><div class="cite">K. Sundar, S. Sanjeevi, and C. Montez, &ldquo;A branch-and-price algorithm for a team orienteering problem with fixed-wing drones,&rdquo; <em>EURO Journal on Transportation and Logistics</em>, vol. 11, 100070, 2022. <a href="https://doi.org/10.1016/j.ejtl.2021.100070">doi:10.1016/j.ejtl.2021.100070</a> (<a href="https://arxiv.org/abs/1912.04353">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/path-to-circle.js?v=20261225q"></script>
+<script src="js/dtspn.js?v=20261226v"></script>
+<script src="js/orienteering.js?v=20261228a"></script>
+<script src="js/orienteering-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

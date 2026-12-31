@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time-optimal bang-bang synthesis on SO(3) | Dubins Paths Explorer</title>
+<meta name="description" content="Time-optimal multi-switch bang-bang and bang-singular-bang trajectories for left-invariant drift-plus-control systems on SO(3), with exact switching-function verification and interactive 3D visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+.to-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.to-charts canvas {
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  display: block;
+  cursor: pointer;
+}
+.controls .to-group {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+</style>
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/so3-time-optimal.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Time-optimal bang-bang synthesis on SO(3) | Dubins Paths Explorer">
+<meta property="og:description" content="Time-optimal multi-switch bang-bang and bang-singular-bang trajectories for left-invariant drift-plus-control systems on SO(3), with exact switching-function verification and interactive 3D visualization.">
+<meta property="og:url" content="https://dubinspaths.com/so3-time-optimal.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/so3-time-optimal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Low-authority multi-switch bang-bang trajectory on SO(3) with control profile u(t) and Pontryagin switching function phi_2(t)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time-optimal bang-bang synthesis on SO(3) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Time-optimal multi-switch bang-bang and bang-singular-bang trajectories for left-invariant drift-plus-control systems on SO(3), with exact switching-function verification and interactive 3D visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/so3-time-optimal.png">
+<meta name="twitter:image:alt" content="Low-authority multi-switch bang-bang trajectory on SO(3) with control profile u(t) and Pontryagin switching function phi_2(t)">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/so3-time-optimal.html#webpage", "name": "Time-optimal bang-bang synthesis on SO(3)", "description": "Time-optimal multi-switch bang-bang and bang-singular-bang trajectories for left-invariant drift-plus-control systems on SO(3), with exact switching-function verification and interactive 3D visualization.", "url": "https://dubinspaths.com/so3-time-optimal.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/so3-time-optimal.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Time-optimal bang-bang synthesis on SO(3)", "item": "https://dubinspaths.com/so3-time-optimal.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Time-optimal bang-bang synthesis on SO(3)</h1>
+  <p class="lede">Minimum-time reorientation of a 3D rigid frame under constant orthogonal drift and bounded scalar control, where low control authority forces multi-switch bang-bang concatenations beyond three arcs.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This has the same kinematics as Dubins paths on a sphere, including very wide turn radii.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a left-invariant single-input control system on the three-dimensional rotation group \(\mathrm{SO}(3)\) with constant drift \(f_1\) and orthogonal control generator \(f_2\):</p>
+  <p>$$ \dot{R}(t) = R(t)\bigl(f_1 + u(t)\, f_2\bigr), \qquad R(t) \in \mathrm{SO}(3), \qquad u(t) \in [-M, M], $$</p>
+  <p>where \(M &gt; 0\) is the control authority ratio and \(f_1, f_2 \in \mathfrak{so}(3)\) are orthogonal unit generators with respect to the bi-invariant inner product \(\langle A, B \rangle = -\frac{1}{2}\operatorname{tr}(AB)\). Taking \(f_1 = \hat{\mathbf{e}}_2\) and \(f_2 = \hat{\mathbf{e}}_3\) (with \(\hat{\mathbf{v}}\mathbf{w} = \mathbf{v} \times \mathbf{w}\)), the columns of \(R(t) = [\mathbf{t}(t),\; \mathbf{b}(t),\; \mathbf{x}(t)]\) satisfy</p>
+  <p>$$ \dot{\mathbf{x}} = \mathbf{t}, \qquad \dot{\mathbf{t}} = -\mathbf{x} + u(t)\,\mathbf{b}, \qquad \dot{\mathbf{b}} = -u(t)\,\mathbf{t}, $$</p>
+  <p>so the body axis \(\mathbf{x}(t) = R(t)\mathbf{e}_3 \in S^2\) traces a unit-speed curve on the unit sphere with geodesic curvature \(\kappa_g(t) = u(t) \in [-M, M]\). Setting \(\alpha = \arctan(M) \in (0, \pi/2)\), normalized control \(\tilde{u} = u / M \in [-1, 1]\), and rescaled time \(\tau = t\sqrt{1 + M^2} = t / \cos\alpha\) casts the dynamics in the exact normalized form studied by Boscain and Chitour (2005):</p>
+  <p>$$ \frac{dR}{d\tau} = R\bigl(f + \tilde{u}(\tau)\, g\bigr), \qquad \|f\| = \cos\alpha, \qquad \|g\| = \sin\alpha, \qquad \|f \pm g\| = 1. $$</p>
+  <p>Constant bang controls \(\tilde{u} = \pm 1\) (\(u = \pm M\)) rotate the frame about the unit axes \(\boldsymbol{\omega}_{\pm} = (0, \cos\alpha, \pm\sin\alpha)^T\) and trace small circles of radius \(r = \cos\alpha = 1/\sqrt{1 + M^2}\) on \(S^2\), whereas the zero control \(\tilde{u} = 0\) (\(u = 0\)) rotates about \(\boldsymbol{\omega}_0 = (0, 1, 0)^T\) and traces a great circle. By left-invariance, steering \(R_0\) to \(R_1\) reduces to steering \(I_3\) to \(R_{\mathrm{rel}} = R_0^T R_1\).</p>
+  <p>This problem shares the exact kinematics of <a href="dubins-sphere.html">Dubins paths on a sphere</a>, which focuses on tight-to-moderate turning radii \(r \le \sqrt{3}/2\) (\(M \ge 1/\sqrt{3}\)). Below \(M = \sqrt{3}\) (\(r &gt; 1/2\)), three-segment \(\mathrm{BSB}\) and \(\mathrm{BBB}\) paths are no longer sufficient for global optimality, and in the low-authority Theorem 1 regime \(M &lt; 1\) (\(r &gt; 1/\sqrt{2}\), or \(\alpha &lt; \pi/4\)) of Boscain and Chitour (2005), three-arc paths eventually cease to cover \(\mathrm{SO}(3)\) and the worst-case switching count grows inversely with \(\alpha\).</p>
+
+  <h2>2. Method</h2>
+  <p><strong>Pontryagin Maximum Principle and switching structure.</strong> Introducing the third Lie-bracket generator \(h = [f, g]\) and evaluating the left-invariant covector \(\lambda(\tau)\) along \((f, g, h)\) yields the switching functions \(\phi_1, \phi_2, \phi_3\) satisfying the adjoint system (Boscain and Chitour, 2005, Section 2.3):</p>
+  <p>$$ \phi_1' = -\tilde{u}\,\phi_3, \qquad \phi_2' = \phi_3, \qquad \phi_3' = \sin^2\!\alpha\,\tilde{u}\,\phi_1 - \cos^2\!\alpha\,\phi_2, $$</p>
+  <p>with conserved maximized Hamiltonian \(\phi_1 + \tilde{u}\phi_2 = \lambda_0 \in \{0, 1\}\) and Casimir invariant \(I_2 = \cos^2\!\alpha\,\phi_2^2 + \sin^2\!\alpha\,\phi_1^2 + \phi_3^2 = K^2\). In the maximized-Hamiltonian convention (opposite in sign to Boscain and Chitour&rsquo;s minimized-Hamiltonian Eqs. 16&ndash;17), \(\phi_2(\tau) &gt; 0\) forces \(\tilde{u} = +1\) (\(u = +M\)), \(\phi_2(\tau) &lt; 0\) forces \(\tilde{u} = -1\) (\(u = -M\)), and switchings occur only at isolated zeros \(\phi_2(\tau) = 0\). On every bang arc \(\tilde{u} \equiv \sigma \in \{+1, -1\}\), \(\phi_2\) satisfies the harmonic oscillator equation \(\phi_2'' + \phi_2 = \sigma \lambda_0 \sin^2\!\alpha\).</p>
+  <p>Propositions 5 through 7 of Boscain and Chitour (2005) completely classify the candidate optimal concatenations:</p>
+  <ul>
+    <li><strong>Bang-singular-bang (\(\mathrm{BSB}\)):</strong> Singular arcs (\(\phi_2 \equiv 0\)) follow the drift \(u = 0\), cannot be adjacent to a full interior bang arc, and have rotation angle \(\theta_S = t_S \le \pi\) (normalized duration \(\tau_S \le \pi / \cos\alpha\)) whenever paired with a nontrivial bang arc (or \(\theta_S &lt; 2\pi\) for a pure singular arc).</li>
+    <li><strong>Equal-interior-arc bang-bang (\(\mathrm{B}_1 \mathrm{B}_2 \cdots \mathrm{B}_k\)):</strong> Every interior bang arc shares the exact same normalized rotation duration \(T_{\mathrm{int}} \in [\pi, 2\pi)\) (drift-unit duration \(t_{\mathrm{int}} = T_{\mathrm{int}} / \sqrt{1 + M^2} \in [\pi/\sqrt{1+M^2},\, 2\pi/\sqrt{1+M^2})\)), with \(T_{\mathrm{int}} = \pi\) for abnormal extremals (\(\lambda_0 = 0\)) and \(\pi &lt; T_{\mathrm{int}} &lt; 2\pi\) for normal extremals (\(\lambda_0 = 1\)). Both outer bang arcs satisfy \(\tau_1, \tau_k \le T_{\mathrm{int}}\).</li>
+  </ul>
+  <p><strong>Switching-number bounds via Hopf projection.</strong> Projecting \(\mathrm{SO}(3)\) onto the real projective plane \(\mathbb{RP}^2\) by a Hopf fibration \(\Pi\) that annihilates the drift at \(I_3\), Boscain and Chitour (2005, Theorem 1) prove that for all \(\alpha \in (0, \pi/4)\) (\(M \in (0, 1)\)), the maximum number of switchings \(N(\alpha)\) of a time-optimal trajectory on \(\mathrm{SO}(3)\) satisfies</p>
+  <p>$$ N_S(\alpha) \le N(\alpha) \le N_S(\alpha) + 4, \qquad N_S(\alpha) = 2\left\lfloor \frac{\pi}{8\alpha} \right\rfloor - \left\lfloor 2\left\lfloor \frac{\pi}{8\alpha} \right\rfloor - \frac{\pi}{4\alpha} \right\rfloor \sim \frac{\pi}{4\alpha} \quad (\alpha \to 0). $$</p>
+  <p>Thus, as control authority \(M = \tan\alpha\) decreases toward zero, the required number of bang-bang switchings grows without bound.</p>
+  <p><strong>Exact one-dimensional Rodrigues reduction.</strong> Any \(k\)-arc candidate has the factored form \(R_1 = \exp(\tau_1 \hat{\boldsymbol{\omega}}_{\sigma_1})\, M_{k-2}(\sigma_1, T_{\mathrm{int}})\, \exp(\tau_k \hat{\boldsymbol{\omega}}_{\sigma_k})\), where \(M_{k-2}\) is the product of the \(k - 2\) interior bang rotations (or the singular rotation \(\exp(\theta_S \hat{\boldsymbol{\omega}}_0)\) for \(\mathrm{BSB}\)). Taking the inner product with \(\boldsymbol{\omega}_{\sigma_1}\) on the left and \(\boldsymbol{\omega}_{\sigma_k}\) on the right eliminates both outer durations \(\tau_1\) and \(\tau_k\) identically, yielding a closed-form cosine formula for \(\mathrm{BSB}\) and \(\mathrm{BBB}\) and a smooth scalar equation</p>
+  <p>$$ \boldsymbol{\omega}_{\sigma_1}^T M_{k-2}(\sigma_1, T_{\mathrm{int}})\,\boldsymbol{\omega}_{\sigma_k} = \boldsymbol{\omega}_{\sigma_1}^T R_1 \boldsymbol{\omega}_{\sigma_k}, \qquad T_{\mathrm{int}} \in [\pi, 2\pi) $$</p>
+  <p>for every \(k \ge 4\) up to \(k_{\max}(M) = N_S(\alpha) + 5\) (for \(M &lt; 1\)). Each root \(T_{\mathrm{int}}\) determines \((\tau_1, \tau_k)\) in closed form via two \(\operatorname{atan2}\) evaluations, after which the Casimir-normalized switching function \(\hat{\phi}_2(t)\) is evaluated analytically to confirm Pontryagin sign consistency and the shortest feasible extremal is selected.</p>
+
+  <figure class="method-fig"><img src="img/method/so3-time-optimal.svg" alt="Left panel shows a 5-arc low-authority bang-bang trajectory on the unit sphere for M = 0.45 alternating between orange B+ and teal B- small-circle arcs with switching points marked by circles. Top-right panel shows the piecewise-constant bang-bang control u(t) switching between +M and -M with equal interior durations. Bottom-right panel shows the Pontryagin switching function phi_2(t) crossing zero smoothly at every switch time." width="640" height="360" style="max-width:100%;height:auto"><figcaption>Left: low-authority 5-arc bang-bang trajectory on \(S^2\) (\(M = 0.45\), \(r = 0.912\)) alternating between \(u = +M\) (orange) and \(u = -M\) (teal). Top right: bang-bang control \(u(t)\) showing equal interior bang durations. Bottom right: exact Pontryagin switching function \(\phi_2(t)\) crossing zero at every switch time.</figcaption></figure>
+
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the sphere to rotate the 3D view. Select a preset or vary the control authority \(M \in [0.25, 2.50]\) and target orientation angles \((\beta, \lambda, \psi)\). The spherical trace \(\mathbf{x}(t) = R(t)\mathbf{e}_3\) is colored orange for \(u = +M\) (\(\mathrm{B}+\)), teal for \(u = -M\) (\(\mathrm{B}-\)), and blue for singular drift \(u = 0\) (\(\mathrm{S}\)), with open circles marking every switching point, numbers giving the order of the arcs, and a dashed slate curve showing the shortest 3-arc-only baseline when one exists and differs from the optimal trajectory. Click or drag horizontally on either diagnostic chart below to scrub the animated 3D attitude triad \((\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)\) along \(R(t)\).</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>High-authority 3-arc bang-bang path at control authority \(M = 1.60\), steering \(R_0 = I_3\) to the target pose \((\beta, \lambda, \psi) = (65^\circ, 60^\circ, 90^\circ)\).</li>
+    </ul>
+    <div><strong>Source:</strong> Left-invariant \(\mathrm{SO}(3)\) Pontryagin extremal classification and Theorem 1 switching-number bounds from Boscain and Chitour (2005), Sections 1&ndash;3.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Preset</label>
+          <select id="preset" style="width:100%;max-width:100%">
+            <option value="reorient-4arc">4-arc bang-bang reorientation (M = 0.65)</option>
+            <option value="high-auth-3arc" selected>High authority 3-arc BBB (M = 1.60)</option>
+            <option value="zigzag-5arc">Low authority 5-arc zig-zag (M = 0.45)</option>
+            <option value="singular-bsb">Singular BSB path (M = 1.00)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="authority-m"><span>Control authority \(M\)</span> <span class="val" id="authority-m-val">1.60</span></label>
+          <input type="range" id="authority-m" min="0.25" max="2.50" step="0.05" value="1.60">
+        </div>
+        <div class="to-group">
+          <div class="control">
+            <label for="goal-beta"><span>Target polar angle \(\beta\)</span> <span class="val" id="goal-beta-val">65 deg</span></label>
+            <input type="range" id="goal-beta" min="0" max="180" step="1" value="65">
+          </div>
+          <div class="control">
+            <label for="goal-lam"><span>Target azimuth \(\lambda\)</span> <span class="val" id="goal-lam-val">60 deg</span></label>
+            <input type="range" id="goal-lam" min="-180" max="180" step="1" value="60">
+          </div>
+          <div class="control">
+            <label for="goal-psi"><span>Target heading \(\psi\)</span> <span class="val" id="goal-psi-val">90 deg</span></label>
+            <input type="range" id="goal-psi" min="-180" max="180" step="1" value="90">
+          </div>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-base3" checked> <span>Compare 3-arc-only baseline</span></label>
+          <label><input type="checkbox" id="show-frame"> <span>Show 3D attitude triad</span></label>
+        </div>
+        <div class="readout">
+          <div class="word" id="word-out">&ndash;</div>
+          <div class="len">Min time \(T\): <span id="len-out">&ndash;</span></div>
+          <div>Regime: <span id="bound-out">&ndash;</span></div>
+          <div>Interior arc: <span id="int-out">&ndash;</span></div>
+          <div>3-arc baseline: <span id="base3-out">&ndash;</span></div>
+          <div style="margin-top:4px;color:var(--ink-faint);"><span id="err-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn" type="button">Pause</button>
+          <button class="btn secondary" id="reset-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Bang-bang control and Pontryagin switching function</h3>
+  <p>Left: optimal control \(u(t) \in \{-M, 0, +M\}\) versus drift-unit time \(t \in [0, T]\), showing equal interior bang durations on multi-switch trajectories and a zero plateau on singular arcs. Right: Casimir-normalized Pontryagin switching function \(\phi_2(t)\); circles mark exact zero crossings at every switching time \(t_k\), confirming \(\operatorname{sgn}(\phi_2(t)) = \operatorname{sgn}(u(t))\) on all bang arcs and \(\phi_2(t) \equiv 0\) on singular arcs.</p>
+  <div class="to-charts">
+    <canvas id="chart-control"></canvas>
+    <canvas id="chart-phi"></canvas>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">U. Boscain and Y. Chitour, &ldquo;Time-Optimal Synthesis for Left-Invariant Control Systems on SO(3),&rdquo; <em>SIAM Journal on Control and Optimization</em>, vol. 44, no. 1, pp. 111&ndash;139, 2005. <a href="https://doi.org/10.1137/S0363012904441532" target="_blank" rel="noopener">doi:10.1137/S0363012904441532</a> (<a href="https://arxiv.org/abs/math/0502483" target="_blank" rel="noopener">arXiv:math/0502483</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/so3-time-optimal.js?v=20261229v"></script>
+<script src="js/so3-time-optimal-app.js?v=20261229f"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

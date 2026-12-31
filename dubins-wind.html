@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convected Dubins (2D) | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-time Dubins paths in a steady uniform wind (trochoidal turns), with an optional continuous-curvature mode, interactive visualizer, and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script defer src="js/embed.js?v=20261226x"></script>
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-wind.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Convected Dubins (2D) | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-time Dubins paths in a steady uniform wind (trochoidal turns), with an optional continuous-curvature mode, interactive visualizer, and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-wind.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-wind.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path over the ground that ends at the goal and the corresponding path relative to the air that ends at a goal displaced against the wind">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Convected Dubins (2D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-time Dubins paths in a steady uniform wind (trochoidal turns), with an optional continuous-curvature mode, interactive visualizer, and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-wind.png">
+<meta name="twitter:image:alt" content="A path over the ground that ends at the goal and the corresponding path relative to the air that ends at a goal displaced against the wind">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-wind.html#webpage", "name": "Convected Dubins paths", "description": "Minimum-time Dubins paths in a steady uniform wind (trochoidal turns), with an optional continuous-curvature mode, interactive visualizer, and references.", "url": "https://dubinspaths.com/dubins-wind.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-wind.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Convected Dubins paths", "item": "https://dubinspaths.com/dubins-wind.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Convected Dubins paths</h1>
+  <p class="lede">Paths for a Dubins car in a steady, uniform wind (or current).</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem in a constant wind.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car with unit airspeed in a wind with components \((w_x, w_y)\) that are constant in time and space, with wind speed less than the airspeed. The ground-frame kinematics are</p>
+  <p>$$\begin{aligned} \frac{dx}{dt} &= \cos\theta + w_x, \quad \frac{dy}{dt} = \sin\theta + w_y, \\ \frac{d\theta}{dt} &= u, \quad |u| \le 1/r \end{aligned}$$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, \(u\) is the turn rate, and \(r\) is the turning radius in the air-relative frame.</p>
+
+  <h2>2. Trochoidal and moving-target formulations</h2>
+  <p>With wind vector \(\mathbf{w} = (w_x, w_y)\) and goal position \(p_1\), an equivalent view in the air-relative frame moving with the wind treats the vehicle as a unit-speed Dubins car pursuing a virtual goal at \(p_1 - \mathbf{w}T\), so each Dubins word satisfies</p>
+  <p>$$ L_{\text{word}}(p_1 - \mathbf{w}T) = T $$</p>
+  <p>The smallest root over all six words gives the minimum time, and adding \(\mathbf{w}t\) recovers the ground path. Techy and Woolsey (2009) formulate this directly in a ground-fixed trochoidal frame aligned with the wind, where constant-rate turns trace trochoids: same-sense turn-straight-turn paths (LSL and RSR) admit closed-form solutions, while opposite-sense (LSR and RSL) and three-turn (RLR and LRL) extremals reduce to transcendental root-finding equations.</p>
+  <figure class="method-fig"><img src="img/method/dubins-wind.svg" alt="A path over the ground that ends at the goal and the corresponding path relative to the air that ends at a goal displaced against the wind" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Relative to the air, the path is a Dubins path to a goal that has moved against the wind during the travel time. Adding the wind drift gives the path over the ground.</figcaption></figure>
+  <h3>Continuous curvature in steady wind</h3>
+  <p>To remove turn-rate jumps, Techy, Woolsey, and Morgansen (2010) bound bank rate under a small-bank-angle model via \(\dot\psi = \alpha\phi\), \(\dot\phi = u\) (\(\alpha = g/V_a\)). With \(\omega = \alpha\phi\), \(\sigma = \alpha u\), and \(V_a = 1\),</p>
+  <p>$$\begin{gathered} \frac{dx}{dt} = \cos\psi + w_x, \quad \frac{dy}{dt} = \sin\psi + w_y, \\ \frac{d\psi}{dt} = \omega, \quad \frac{d\omega}{dt} = \sigma, \\ |\omega| \le \frac{1}{r}, \quad |\sigma| \le \sigma_{\max} \end{gathered}$$</p>
+  <p>where \(\omega_{\max} = 1/r\). Turns start and end at \(\omega = 0\) with \(\sigma \in \{-\sigma_{\max}, 0, +\sigma_{\max}\}\): deflections above \(\Delta\psi_{\text{sat}} = \omega_{\max}^2 / \sigma_{\max}\) saturate at \(\pm\omega_{\max}\) (Case 1: clothoid, arc, clothoid), while shorter turns reverse at half duration (Case 2: two clothoids). Restricting to turn-straight-turn (CSC) paths for sufficiently separated start and goal poses, the four CSC words across Types 1&ndash;4 are solved by Gauss&ndash;Legendre quadrature and 1D root finding for aligned ground velocity from \(P_A\) to \(P_B\), minimizing total travel time (sum of the two turn durations and straight-segment duration).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Selecting <strong>Continuous curvature, bounded bank rate</strong> enforces the turn-acceleration bound \(\sigma_{\max}\), displays the turn-rate profile below the plot, and allows comparison against the discontinuous trochoid.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Airspeed \(1\), turn radius \(1.2\), wind speed \(0.4\), and wind direction \(0^\circ\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Turning radius <span class="val" id="radius-val">1.20</span></label>
+          <input type="range" id="radius" min="0.3" max="3" step="0.01" value="1.2">
+        </div>
+        <div class="control">
+          <label>Wind speed / airspeed <span class="val" id="wind-speed-val">0.40</span></label>
+          <input type="range" id="wind-speed" min="0" max="0.8" step="0.01" value="0.4">
+        </div>
+        <div class="control">
+          <label>Wind direction <span class="val" id="wind-dir-val">0 deg</span></label>
+          <input type="range" id="wind-dir" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-field" checked> Show vector field</span></label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="cc-mode"> Continuous curvature, bounded bank rate (Techy et al., 2010)</span></label>
+        </div>
+        <div id="cc-controls" hidden>
+          <div class="control">
+            <label><span>Max turn accel \(\sigma_{\max}\)</span> <span class="val" id="smax-val">1.00</span></label>
+            <input type="range" id="smax" min="0.2" max="10" step="0.05" value="1">
+          </div>
+          <div class="control" style="margin-top:12px;">
+            <label><span><input type="checkbox" id="cc-show-trochoid" checked> Show discontinuous trochoid</span></label>
+          </div>
+          <div class="control" style="margin-top:12px;">
+            <label><span><input type="checkbox" id="cc-animate"> Animate vehicle</span></label>
+          </div>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">travel time: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div id="cc-info-out" style="margin-top:6px;color:var(--ink-faint);" hidden></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The airspeed is one unit, and the canvas spans \(\pm 6\) length units. The wind direction is measured counterclockwise from the positive \(x\) axis.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-chart-wrap" hidden>
+    <h3>Turn-rate profile</h3>
+    <p>Air-relative turn rate \(\omega(t) = \dot\psi(t)\) (equal to air-relative curvature \(\kappa(t)\) at unit airspeed) over travel time \(t \in [0, T]\). Dotted lines mark \(\pm 1/r\), and the dashed gray curve shows the discontinuous trochoid turn rate for comparison.</p>
+    <canvas id="cc-chart" style="width:100%;height:200px;border:1px solid var(--panel-border);display:block;"></canvas>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Code: <a href="https://github.com/robotics-uncc/ConvectedDubins">ConvectedDubins</a> (MIT). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">L. Techy and C. A. Woolsey, &ldquo;Minimum-time path planning for unmanned aerial vehicles in steady uniform winds,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 32, no. 6, pp. 1736&ndash;1746, 2009. <a href="https://doi.org/10.2514/1.44580">doi:10.2514/1.44580</a></div>
+    <div class="meta">Code (C++, MIT): <a href="https://github.com/robotics-uncc/ConvectedDubins">github.com/robotics-uncc/ConvectedDubins</a></div></li>
+    <li><div class="cite">L. Techy, C. A. Woolsey, and K. A. Morgansen, &ldquo;Planar path planning for flight vehicles in wind with turn rate and acceleration bounds,&rdquo; <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, 2010, pp. 3240&ndash;3245. <a href="https://doi.org/10.1109/ROBOT.2010.5509862">doi:10.1109/ROBOT.2010.5509862</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-wind-app.js?v=20261228a"></script>
+<script src="js/reachable-sets.js?v=20261225a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

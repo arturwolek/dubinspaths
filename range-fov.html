@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal range and field-of-view constraints | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest Dubins path that ends with a point of interest within a range interval and a camera field of view, with an interactive animation and a reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/range-fov.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Terminal range and field-of-view constraints | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest Dubins path that ends with a point of interest within a range interval and a camera field of view, with an interactive animation and a reference.">
+<meta property="og:url" content="https://dubinspaths.com/range-fov.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/range-fov.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path that ends inside a ring around a landmark with the landmark inside the field of view of the camera">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terminal range and field-of-view constraints | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest Dubins path that ends with a point of interest within a range interval and a camera field of view, with an interactive animation and a reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/range-fov.png">
+<meta name="twitter:image:alt" content="A path that ends inside a ring around a landmark with the landmark inside the field of view of the camera">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/range-fov.html#webpage", "name": "Terminal range and field-of-view constraints", "description": "Shortest Dubins path that ends with a point of interest within a range interval and a camera field of view, with an interactive animation and a reference.", "url": "https://dubinspaths.com/range-fov.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/range-fov.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Terminal range and field-of-view constraints", "item": "https://dubinspaths.com/range-fov.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Terminal range and field-of-view constraints</h1>
+  <p class="lede">The shortest Dubins path that ends where a point of interest is within a given range interval and inside the field of view of a camera.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem in which the end pose only needs to place a point within the camera range and field of view.</p>
+</div>
+
+<main>
+
+  <h2>1. The problem</h2>
+  <p>Consider a Dubins car with minimum turning radius \(r\) that carries a camera, and a fixed point of interest \(\mathbf{p}\). Let \(\mathbf{x}\) and \(\theta\) denote the position and heading of the car at the end of the path. The camera axis is at the mounting angle \(\beta\) from the heading (counterclockwise), and the field of view has the full angle \(\phi\). The path must end with</p>
+  <p>$$d_{\min} \le \lVert \mathbf{p} - \mathbf{x} \rVert \le d_{\max}, \qquad \left| \mathrm{wrap}\big(\lambda - \theta - \beta\big) \right| \le \phi / 2,$$</p>
+  <p>where \(d_{\min}\) and \(d_{\max}\) bound the range, \(\lambda\) is the bearing from \(\mathbf{x}\) to \(\mathbf{p}\), and \(\mathrm{wrap}\) maps an angle to \((-\pi, \pi]\). The final position and heading are otherwise free. An example is a camera that must view a landmark from a distance at which the landmark fills enough of the image.</p>
+
+  <h2>2. Method</h2>
+  <p>With \(d_{\min} = 0\) and \(\beta = 0\), the problem is that of Manyam et al. (2025), who write \(\phi = 2\delta\). Their analysis leads to candidate paths with at most two segments: a single turn, a turn followed by a straight segment that points at \(\mathbf{p}\), and two turns in opposite directions that end at the range limit or on an edge of the field of view. The planner computes these candidates in closed form and returns the shortest. Two further candidate types, derived for this page, are also evaluated. The first ends at the range limit with \(\mathbf{p}\), the inflection point, and the end point on one line. The second has three segments, with a straight segment on a line through \(\mathbf{p}\). In 3,008 random instances, the returned length exceeded that of an independent numerical search by less than \(0.002\%\).</p>
+  <p>With \(d_{\min} &gt; 0\) or \(\beta \ne 0\), which are additions to that problem, two numerical searches are combined and the shorter result is returned. The first covers paths of at most two segments, and the second computes the Dubins path to sampled final poses and refines the best samples. This search is not guaranteed to find the global minimum.</p>
+  <figure class="method-fig"><img src="img/method/range-fov.svg" alt="A path that ends inside a ring around a landmark with the landmark inside the field of view of the camera" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The path ends where the landmark is within the range limits and inside the field of view. The final position and heading are otherwise free.</figcaption></figure>
+  <p><strong>Sequential targets.</strong> A second mode follows Hanson, Richardson, and Girard (2011). The \(m\) targets are visited in a given order, and each target \(\mathbf{p}_i\) must be seen along a required direction \(\psi_i\), the bearing from the vehicle to the target. A sensor is a circle sector with a range, a full angle \(\phi\), and an offset angle \(\beta\) from the heading. The success set \(S_i\) is a discretization of the vehicle states that view \(\mathbf{p}_i\) from that direction:</p>
+  <p>$$ S_i = \left\{ \left( \mathbf{p}_i - d_k \begin{bmatrix} \cos\psi_i \\ \sin\psi_i \end{bmatrix},\; \psi_i - \beta + \delta_l \right) \right\}, \qquad d_k \in [d_{\min}, d_{\max}], \quad |\delta_l| \le \phi/2, $$</p>
+  <p>taken over every sensor. The shortest path through one state of each set is found by dynamic programming over the sets, which returns the same minimum as the exhaustive search of the paper. The result is optimal for the chosen states, not for the continuous sets. The grids offered here are nested, so a finer one never lengthens the path. The uniform spacing of \(d_k\) and \(\delta_l\) is a choice of this page.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> marker to move it and drag its small handle to change the heading. Drag the <strong>point of interest</strong> (or numbered targets in multi-target mode) to move it. In multi-target mode, drag the dot behind a target to set the direction from which it must be seen. The shaded ring is the range interval, and the orange sector is the sensor footprint.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Unit speed, turn radius \(1\), range \(0\) to \(2\), field of view \(60^\circ\), and mounting angle \(0^\circ\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+<div class="control">
+<label><span>Minimum turning radius \(r\)</span> <span class="val" id="radius-val"></span></label>
+<input type="range" id="radius" data-key="r" min="0.3" max="2" step="0.01" value="1">
+</div>
+<div class="control">
+<label><span>Minimum range \(d_{\min}\)</span> <span class="val" id="dmin-val"></span></label>
+<input type="range" id="dmin" data-key="dmin" min="0" max="3" step="0.01" value="0">
+</div>
+<div class="control">
+<label><span>Maximum range \(d_{\max}\)</span> <span class="val" id="dmax-val"></span></label>
+<input type="range" id="dmax" data-key="dmax" min="0.2" max="4" step="0.01" value="2">
+</div>
+<div class="control">
+<label><span>Field of view \(\phi\) (degrees)</span> <span class="val" id="fov-val"></span></label>
+<input type="range" id="fov" data-key="fov" min="10" max="180" step="1" value="60">
+</div>
+<div class="control">
+<label><span>Camera mounting angle \(\beta\) (degrees)</span> <span class="val" id="mount-val"></span></label>
+<input type="range" id="mount" data-key="mount" min="-180" max="180" step="1" value="0">
+</div>
+<div class="control"><label><input type="checkbox" id="animate" checked> Animate</label></div>
+<div class="control"><label><span><input type="checkbox" id="multi-target-mode"> Sequential multiple targets (Hanson et al., 2011)</span></label></div>
+<div id="multi-controls" hidden>
+<div class="control">
+<label for="target-count"><span>Number of targets</span></label>
+<select id="target-count">
+  <option value="3">3 targets</option>
+  <option value="4" selected>4 targets</option>
+  <option value="5">5 targets</option>
+</select>
+</div>
+<div class="control">
+<label for="grid"><span>States per success set (ranges by headings)</span></label>
+<select id="grid">
+  <option value="3x3">3 by 3</option>
+  <option value="5x9" selected>5 by 9</option>
+  <option value="9x17">9 by 17</option>
+</select>
+</div>
+<div class="control"><label><span><input type="checkbox" id="second-sensor"> Add a second camera facing the opposite way</span></label></div>
+</div>
+<div class="readout">
+<div>path: <span class="word" id="word-out">&ndash;</span></div>
+<div class="len">path length: <span id="len-out">&ndash;</span></div>
+<div id="multi-out" hidden style="margin-top:6px;border-top:1px solid var(--panel-border);padding-top:6px;overflow-wrap:anywhere;"></div>
+</div>
+<div class="btn-row"><button class="btn secondary" id="reset-btn">Reset configuration</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">C. Hanson, J. Richardson, and A. Girard, &ldquo;Path planning of a Dubins vehicle for sequential target observation with ranged sensors,&rdquo; <em>Proceedings of the 2011 American Control Conference</em>, pp. 1698&ndash;1703, 2011. <a href="https://doi.org/10.1109/acc.2011.5990964">doi:10.1109/acc.2011.5990964</a></div></li>
+    <li><div class="cite">S. G. Manyam, D. W. Casbeer, A. Von Moll, and I. E. Weintraub, &ldquo;Dubins path with terminal range and field-of-view constraints,&rdquo; <em>IEEE Control Systems Letters</em>, vol. 9, pp. 1940&ndash;1945, 2025. <a href="https://doi.org/10.1109/lcsys.2025.3582622">doi:10.1109/lcsys.2025.3582622</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/range-fov.js?v=20261228p"></script>
+<script src="js/range-fov-app.js?v=20261228p"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

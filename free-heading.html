@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins paths with free final heading | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest curvature-bounded paths to a point with a free final heading, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/free-heading.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins paths with free final heading | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest curvature-bounded paths to a point with a free final heading, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/free-heading.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/free-heading.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two paths to a point: a turn followed by a straight segment, and two turns in opposite directions.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins paths with free final heading | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest curvature-bounded paths to a point with a free final heading, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/free-heading.png">
+<meta name="twitter:image:alt" content="Two paths to a point: a turn followed by a straight segment, and two turns in opposite directions.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/free-heading.html#webpage", "name": "Free final heading", "description": "Shortest curvature-bounded paths to a point with a free final heading, with an interactive visualization and references.", "url": "https://dubinspaths.com/free-heading.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/free-heading.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Free final heading", "item": "https://dubinspaths.com/free-heading.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Free final heading</h1>
+  <p class="lede">Shortest curvature-bounded path from a pose to a point when the heading at the point is not prescribed.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with the final heading left free.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider the Dubins car, a forward-moving vehicle with unit speed and bounded turning rate,</p>
+  <p>$$\begin{aligned} \frac{dx}{ds} &= \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \\ \frac{d\theta}{ds} &= u, \quad |u| \le 1/\rho \end{aligned}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, \(u\) is the curvature, and \(\rho\) is the minimum turning radius. The initial position and heading are given. The vehicle must reach a goal position, and the heading on arrival is free.</p>
+
+  <h2>2. Method</h2>
+  <p>The free-final-heading synthesis of Boissonnat and Bui shows that only two forms of path are needed. A CS path is a circular arc followed by a line segment (LS or RS). A CC path is an arc followed by an arc in the opposite direction (LR or RL), in which the second arc is longer than half of a circle. A single arc and a single line are special cases.</p>
+  <p>Both forms have a closed-form construction from the turning circles. For a CS path, the line is tangent to the first turning circle and passes through the goal. For a CC path, the center of the second circle is at a distance \(2\rho\) from the center of the first and \(\rho\) from the goal. All such paths are computed, and the shortest is selected.</p>
+
+  <figure class="method-fig"><img src="img/method/free-heading.svg" alt="Two paths to a point: a turn followed by a straight segment, and two turns in opposite directions." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The two forms of path. When the goal is close to the start, two opposite turns can give the shortest path (right).</figcaption></figure>
+
+  <h3 id="quick-rule">Quick selection rule</h3>
+  <p>The path word can be selected from the position of the goal before any length is computed. Boissonnat and Bui (1994, Sec. 3.3) show that the plane divides into four regions, one for each of the words LS, RS, LR, and RL. Tian et al. (2025) state the corresponding selection rule for a fixed-wing aircraft that must reach a landing area after a loss of thrust, where the area may be approached from any direction. The model is planar and does not include altitude or wind. Let \(q\) be the goal, and let \(c_L\) and \(c_R\) be the centers of the left and right turning circles at the start. The selected word is</p>
+  <p>$$ \begin{cases} LR, & \|q - c_R\| &lt; \rho, \\ RL, & \|q - c_L\| &lt; \rho, \\ RS, & \text{else, if } \|q - c_R\| \le \|q - c_L\|, \\ LS, & \text{otherwise.} \end{cases} $$</p>
+  <p>A goal outside both circles is reached by a turn toward its side and a straight segment. For a goal inside one of the circles, the path first turns away from it. Only the selected path is then computed.</p>
+  <figure class="method-fig"><img src="img/method/forced-landing.svg" alt="Two turning circles at the start, a point outside them reached by a right turn and a straight segment, and a point inside the left circle reached by a right turn followed by a left turn" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A point outside both turning circles is reached by a turn toward its side. For a point inside a circle, the path first turns away.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at the start to change the initial heading. The goal marker points along the final heading of the shortest path. The selected path is orange, and the dashed gray path is the Dubins path to the same point with the final heading set by the slider. The quick selection rule option shades the region of each path word and reports the word selected by the rule.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><span>Compared final heading</span> <span class="val" id="cmp-val"></span></label>
+          <input type="range" id="cmp" data-key="cmp" min="0" max="360" step="1" value="90">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-fixed" checked> Show path with compared heading</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show all candidates</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-rule"> Quick selection rule</label>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;">final heading: <span id="head-out">&ndash;</span></div>
+          <div>compared heading: <span id="fixed-out">&ndash;</span></div>
+          <div id="rule-line" hidden>word selected by the rule: <span class="word" id="rule-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. The speed is constant, so the travel time is proportional to the path length.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Length against final heading</h3>
+  <p>The gray curve is the length of the Dubins path to the goal position as a function of the final heading. The dashed orange line is the free-heading length, and the dot marks the final heading of that path.</p>
+  <canvas id="chart" style="width:100%;height:220px;border:1px solid var(--panel-border);"></canvas>
+
+  <h2>4. Reference code</h2>
+  <p>Code: <a href="https://github.com/robotics-uncc/DubinsFreeHeadingPlanner">DubinsFreeHeadingPlanner</a> (MIT). Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J.-D. Boissonnat and X.-N. Bui, &ldquo;Accessibility region for a car that only moves forwards along optimal paths,&rdquo; INRIA Research Report RR-2181, Jan. 1994. <a href="https://inria.hal.science/inria-00074491">inria-00074491</a></div></li>
+    <li><div class="cite">M. Tian, Y. Shi, R. Li, and E. Tlelo-Cuautle, &ldquo;Rapid generation of the shortest generalized Dubins path in forced landing,&rdquo; <em>International Journal of Applied Mathematics and Computer Science</em>, vol. 35, no. 2, pp. 195&ndash;207, 2025. <a href="https://doi.org/10.61822/amcs-2025-0014">doi:10.61822/amcs-2025-0014</a> (open access, CC BY-NC-ND)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/free-heading.js?v=20261226q"></script>
+<script src="js/forced-landing.js?v=20261226v"></script>
+<script src="js/free-heading-app.js?v=20261229a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

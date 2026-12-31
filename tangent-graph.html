@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tangent Graph for Dubins Paths | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest Dubins path among circular obstacles computed on a directed bitangent graph with Dijkstra search, with an interactive visualizer and reference.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/tangent-graph.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tangent Graph for Dubins Paths | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest Dubins path among circular obstacles computed on a directed bitangent graph with Dijkstra search, with an interactive visualizer and reference.">
+<meta property="og:url" content="https://dubinspaths.com/tangent-graph.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/tangent-graph.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two circular obstacles with tangent segments between turning circles and obstacles, and the shortest route.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tangent Graph for Dubins Paths | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest Dubins path among circular obstacles computed on a directed bitangent graph with Dijkstra search, with an interactive visualizer and reference.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/tangent-graph.png">
+<meta name="twitter:image:alt" content="Two circular obstacles with tangent segments between turning circles and obstacles, and the shortest route.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/tangent-graph.html#webpage", "name": "Tangent graph among circular obstacles", "description": "Shortest Dubins path among circular obstacles computed on a directed bitangent graph with Dijkstra search, with an interactive visualizer and reference.", "url": "https://dubinspaths.com/tangent-graph.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/tangent-graph.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Tangent graph among circular obstacles", "item": "https://dubinspaths.com/tangent-graph.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Tangent graph among circular obstacles</h1>
+  <p class="lede">Paths with a bounded turning radius built from tangent segments and arcs around circular obstacles.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This finds Dubins-type paths among circular obstacles from arcs and tangent segments.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car that moves forward at unit speed with minimum turning radius \(r\):</p>
+  <p>$$\begin{gathered} dx/dt = \cos\theta, \quad dy/dt = \sin\theta, \\ d\theta/dt = u, \quad |u| \le 1/r \end{gathered}$$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the turn rate. The objective is to find the shortest path connecting the start pose to the goal pose without entering any of a set of disjoint disks of radius \(r\).</p>
+
+  <h2>2. Method</h2>
+  <p>Boissonnat and Lazard (1996) gave a polynomial-time exact algorithm for <em>moderate</em> obstacles: disjoint convex obstacles whose boundaries are differentiable curves made of line segments and circular arcs of radius \(r\). The case of disks is implemented here. A shortest path is made of obstacle boundary arcs \(O\), free arcs \(C\) of radius \(r\), and straight segments \(S\). The paper shows that every free arc belongs to one of a few families, so that only finitely many circles need to be considered:</p>
+  <ul>
+    <li>the two turning circles at the start and at the goal, and the obstacle boundaries;</li>
+    <li>anchored circles, which touch two obstacles, or one obstacle and a turning circle at the start or goal;</li>
+    <li>circles that complete a sequence of three arcs at the start or goal, and free circles that touch an obstacle next to an anchored circle;</li>
+    <li>pairs of touching free circles, each touching an obstacle, between two straight segments.</li>
+  </ul>
+  <p>Straight segments are the common tangents of these directed circles. For the last family, let the first circle touch obstacle \(O\), so that its center is \(I(t)=p_O+2r(\cos t,\sin t)\). The center of the second circle is then fixed by tangency to the first circle and to obstacle \(O'\), and the subpath length is a function \(L(t)\) of one variable. The paper finds the optimal positions by solving a system of polynomial equations. Here the same local minima of \(L(t)\) are found by sampling \(t\) at 48 values and refining by golden-section search. In the random scenes tested, this last family never shortened the path, so its use here is not confirmed by a test.</p>
+  <p>All arcs and segments that do not enter a disk form a graph, and Dijkstra&rsquo;s algorithm returns the shortest path in it. Collisions are tested with the exact distance from each disk center to each arc or segment.</p>
+  <p><strong>Scope:</strong> the paper also treats obstacles with straight sides, which are not implemented. Disks must not overlap and have the turning radius as their radius. Lengths agree with an independent search over sampled boundary configurations to within its sampling error in the random scenes tested; the implementation is not a proof of optimality.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. Obstacles can be dragged, added, and removed, and they push one another apart so that they do not overlap. The orange curve is the shortest path, the faint blue curves are the straight segments and paired free arcs of the graph, and the dashed circles are the turning circles at the start and goal.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Turning radius and obstacle radius \(r\) <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.3" max="1.4" step="0.05" value="1">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add obstacle</button>
+          <button class="btn secondary" id="remove-btn">Remove selected</button>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-graph"> Show graph</label>
+        </div>
+        <div class="readout">
+          <div>path: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">length: <span id="len-out">&ndash;</span></div>
+          <div id="graph-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units, and the path may extend beyond it.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J.-D. Boissonnat and S. Lazard, &ldquo;A polynomial-time algorithm for computing a shortest path of bounded curvature amidst moderate obstacles (extended abstract),&rdquo; <em>Proceedings of the Twelfth Annual Symposium on Computational Geometry</em>, pp. 242&ndash;251, 1996. <a href="https://doi.org/10.1145/237218.237393">doi:10.1145/237218.237393</a> (full report: <a href="https://inria.hal.science/inria-00073803">INRIA RR-2887</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/tangent-graph.js?v=20261228a"></script>
+<script src="js/tangent-graph-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

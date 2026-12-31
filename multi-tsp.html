@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-vehicle Dubins TSP | Dubins Paths Explorer</title>
+<meta name="description" content="The Dubins traveling salesman problem with several vehicles and depots, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/multi-tsp.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multi-vehicle Dubins TSP | Dubins Paths Explorer">
+<meta property="og:description" content="The Dubins traveling salesman problem with several vehicles and depots, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/multi-tsp.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/multi-tsp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tours of two vehicles for the two objectives, smallest total length and shortest longest tour.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multi-vehicle Dubins TSP | Dubins Paths Explorer">
+<meta name="twitter:description" content="The Dubins traveling salesman problem with several vehicles and depots, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/multi-tsp.png">
+<meta name="twitter:image:alt" content="Tours of two vehicles for the two objectives, smallest total length and shortest longest tour.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/multi-tsp.html#webpage", "name": "Multi-vehicle Dubins traveling salesman problem", "description": "The Dubins traveling salesman problem with several vehicles and depots, with an interactive visualization and references.", "url": "https://dubinspaths.com/multi-tsp.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/multi-tsp.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Multi-vehicle Dubins traveling salesman problem", "item": "https://dubinspaths.com/multi-tsp.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Multi-vehicle Dubins traveling salesman problem</h1>
+  <p class="lede">Closed tours for several Dubins cars that share a set of targets.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins traveling salesman problem with several vehicles and depots.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider \(m\) Dubins cars with unit speed and minimum turning radius \(r\), \(D\) depots, and \(n\) target points in the plane. Vehicle \(k\) starts and ends at its assigned depot, and each target is visited by exactly one vehicle. The kinematics of each vehicle are</p>
+  <p>$$ \begin{gathered} \frac{dx}{dt} = \cos\theta, \quad \frac{dy}{dt} = \sin\theta, \\ \frac{d\theta}{dt} = u, \quad |u| \le 1/r \end{gathered} $$</p>
+  <p>where \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the turn rate. Let \(L_k\) denote the length of the shortest closed path of vehicle \(k\) through its depot and its targets, optimized over the visiting order and the headings (\(L_k = 0\) for a vehicle with no targets). The assignment of targets to vehicles is chosen to minimize one of two objectives,</p>
+  <p>$$ J_{\text{total}} = \sum_k L_k, \qquad J_{\max} = \max_k L_k $$</p>
+  <p>where \(J_{\text{total}}\) is the total distance traveled and \(J_{\max}\) is the longest tour. Since all vehicles have the same speed, \(J_{\max}\) is also the time at which the last vehicle returns. A solution that minimizes the total length may leave some vehicles unused.</p>
+
+  <h2>2. Method</h2>
+  <p>In default point-target mode, the routing search follows the heuristic framework of Nayak and Rathinam (2023) (Algorithms 1, 2, 8, and 9): each depot and target is discretized with \(K = 16\) uniformly spaced headings (equal arrival and departure headings at each node) and evaluated by exact cyclic dynamic programming. Initial feasible partitions are constructed by Cheapest Insertion into the shortest tour (Algorithm 2), \(k\)-SPLITOUR and Euclidean TSP tour seeds, and Farthest, Nearest, and seeded random insertions (Algorithm 1). Each candidate is improved by sequential Variable Neighborhood Descent (\(\mathrm{VND}_{\mathrm{seq}}\), Algorithm 9) cycling through four inter- and intra-tour neighborhoods (one-point relocation, two-point swap, or-opt2 adjacent-pair relocation, and three-point pair-for-single swap) with intra-tour 2-opt and 3-opt applied after every improvement, followed by General Variable Neighborhood Search (GVNS, Algorithm 8) shaking to escape local optima. Top distinct partitions are then re-evaluated with exact cyclic dynamic programming over \(K = 32\) uniform plus geometric chord and bisector headings, followed by continuous golden-section heading coordinate descent, and the shortest continuous-heading solution is selected. Vehicles are assigned to depots in cyclic order (vehicle 1 to depot A, vehicle 2 to depot B, and so on).</p>
+  <figure class="method-fig"><img src="img/method/multi-tsp.svg" alt="Tours of two vehicles for the two objectives, smallest total length and shortest longest tour." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Tours for the same targets and two depots. In this example, the smallest total length leaves one vehicle unused, while the longest-tour objective divides the targets between both vehicles.</figcaption></figure>
+  <p>An optional neighborhood mode expands each target into a disk of radius \(\rho\), extending the single-base, longest-tour \(k\)-Dubins traveling salesman problem with neighborhoods (\(k\)-DTSPN) of Macharet et al. (2013) to multiple depots and both objectives. A target is visited at any point inside its disk; targets whose disks contain an active depot are covered with zero detour. Candidate partitions combine the point-visit routes, the \(k\)-SPLITOUR partitioning step of Algorithm 1 in Macharet et al. (2013), greedy overlapping-disk intersection grouping (Sec. III.A of Macharet et al., 2013), and neighborhood-aware insertions evaluated with Euclidean disk pull-in, Alternating Algorithm, and Mean Angle headings. Top partitions are refined by cross-vehicle moves, exact cyclic boundary-and-heading dynamic programming, and continuous coordinate optimization of visit positions and headings inside each disk.</p>
+  <p>An optional refueling mode extends the single-vehicle refueling formulation of Sundar and Rathinam (2014) to multiple Dubins vehicles, capping each vehicle&rsquo;s fuel capacity at \(F\) (measured in path length) and resetting remaining fuel to \(F\) whenever a vehicle visits a refueling depot. Each target is visited once, and every strand between consecutive depot visits has Dubins length at most \(F\). Candidate target orders are built from the unconstrained tours, nearest-neighbor and multi-start insertions under the exact shortest feasible target-to-target metric \(l_{xy}\) (Eq. 1 of Sundar and Rathinam, 2014), and exact greedy insertion. For any fixed target sequence on a vehicle, optimal refueling-depot insertions, multi-depot hops, and discrete headings are computed by exact dynamic programming, and local search applies 2-opt, 3-opt (Algorithm 1 and Fig. 7 of Sundar and Rathinam, 2014), relocations, and cross-vehicle swaps until no shorter feasible tour is found. Finally, each reconstructed tour is polished with fuel-feasible continuous golden-section heading optimization along all strands.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag a target (circle) or a depot (square) to move it, click an empty location to add a target, and shift-click a target to remove it. Selecting <strong>Non-zero sensing radius</strong> expands each target into a disk of radius \(\rho\) and adds a sensing-radius slider. Selecting <strong>Fuel capacity and refueling depots</strong> caps the path length between depot visits at \(F\), adds fuel-capacity and refueling-depot sliders, highlights refueling legs in dashed teal, and plots remaining fuel along each tour.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Objective</label>
+          <select id="objective">
+            <option value="max" selected>Longest tour</option>
+            <option value="sum">Total length</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>Number of vehicles <span class="val" id="vehicles-val">3</span></label>
+          <input type="range" id="vehicles" min="1" max="5" step="1" value="3">
+        </div>
+        <div class="control" id="depots-control">
+          <label>Number of depots <span class="val" id="depots-val">2</span></label>
+          <input type="range" id="depots" min="1" max="5" step="1" value="2">
+        </div>
+        <div class="control">
+          <label>Number of targets <span class="val" id="count-val">10</span></label>
+          <input type="range" id="count" min="3" max="20" step="1" value="10">
+        </div>
+        <div class="control">
+          <label>Turning radius <span class="val" id="radius-val">0.80</span></label>
+          <input type="range" id="radius" min="0.2" max="2" step="0.05" value="0.8">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="animate"> Animate vehicles</label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="neighborhood-mode"> Non-zero sensing radius (Macharet et al., 2013)</span></label>
+        </div>
+        <div id="neighborhood-controls" hidden>
+          <div class="control">
+            <label><span>Sensing radius \(\rho\)</span> <span class="val" id="rho-val">0.80</span></label>
+            <input type="range" id="rho" min="0" max="2" step="0.05" value="0.8">
+          </div>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="refuel-mode"> Fuel capacity and refueling depots (Sundar and Rathinam, 2014)</span></label>
+        </div>
+        <div id="refuel-controls" hidden>
+          <div class="control">
+            <label><span>Fuel capacity \(F\)</span> <span class="val" id="fuel-cap-val">20.0</span></label>
+            <input type="range" id="fuel-cap" min="12" max="36" step="0.5" value="20">
+          </div>
+          <div class="control">
+            <label>Refueling depots <span class="val" id="depot-count-val">3</span></label>
+            <input type="range" id="depot-count" min="2" max="4" step="1" value="3">
+          </div>
+        </div>
+        <div class="readout">
+          <div><span class="word" id="word-out">&ndash;</span></div>
+          <div class="len"><span id="len-out">&ndash;</span></div>
+          <div id="other-out"></div>
+          <div id="savings-out" hidden></div>
+          <div id="refuel-out" hidden>
+            <div id="refuel-compare"></div>
+            <div id="refuel-summary"></div>
+            <canvas id="fuel-chart" style="display:block;width:100%;height:76px;margin-top:8px;border:1px solid var(--panel-border);border-radius:4px;background:var(--panel);"></canvas>
+          </div>
+          <div id="tours-out" style="margin-top:8px;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="new-btn">New targets</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. In default and sensing-radius modes, the number of depots does not exceed the number of vehicles. While a point is dragged, the visiting orders are held fixed.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">D. G. Macharet, A. Alves Neto, V. F. da Camara Neto, and M. F. M. Campos, &ldquo;Efficient target visiting path planning for multiple vehicles with bounded curvature,&rdquo; <em>2013 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</em>, pp. 3830&ndash;3836, 2013. <a href="https://doi.org/10.1109/iros.2013.6696904">doi:10.1109/iros.2013.6696904</a></div></li>
+    <li><div class="cite">A. Nayak and S. Rathinam, &ldquo;Heuristics and learning models for Dubins minmax traveling salesman problem,&rdquo; <em>Sensors</em>, vol. 23, no. 14, 6432, 2023. <a href="https://doi.org/10.3390/s23146432">doi:10.3390/s23146432</a></div></li>
+    <li><div class="cite">K. Sundar and S. Rathinam, &ldquo;Algorithms for routing an unmanned aerial vehicle in the presence of refueling depots,&rdquo; <em>IEEE Transactions on Automation Science and Engineering</em>, vol. 11, no. 1, pp. 287&ndash;294, Jan. 2014. <a href="https://doi.org/10.1109/tase.2013.2279544">doi:10.1109/tase.2013.2279544</a> (<a href="https://arxiv.org/abs/1304.0494">preprint</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-tsp.js?v=20261226v"></script>
+<script src="js/multi-tsp.js?v=20261228b"></script>
+<script src="js/multi-tsp-app.js?v=20261227r2"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

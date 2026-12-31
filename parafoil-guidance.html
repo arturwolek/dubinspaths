@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parafoil terminal guidance | Dubins Paths Explorer</title>
+<meta name="description" content="In-flight trajectory planning for an autonomous parafoil landing into the wind at zero altitude using altitude-parameterized Modified Dubins Paths.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/parafoil-guidance.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Parafoil terminal guidance | Dubins Paths Explorer">
+<meta property="og:description" content="In-flight trajectory planning for an autonomous parafoil landing into the wind at zero altitude using altitude-parameterized Modified Dubins Paths.">
+<meta property="og:url" content="https://dubinspaths.com/parafoil-guidance.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/parafoil-guidance.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Top view of a wind-fixed Modified Dubins path shifted by wind drift into a curved ground track terminating at the landing site facing into the wind.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Parafoil terminal guidance | Dubins Paths Explorer">
+<meta name="twitter:description" content="In-flight trajectory planning for an autonomous parafoil landing into the wind at zero altitude using altitude-parameterized Modified Dubins Paths.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/parafoil-guidance.png">
+<meta name="twitter:image:alt" content="Top view of a wind-fixed Modified Dubins path shifted by wind drift into a curved ground track terminating at the landing site facing into the wind.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/parafoil-guidance.html#webpage", "name": "Parafoil terminal guidance", "description": "In-flight trajectory planning for an autonomous parafoil landing into the wind at zero altitude using altitude-parameterized Modified Dubins Paths.", "url": "https://dubinspaths.com/parafoil-guidance.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/parafoil-guidance.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Parafoil terminal guidance", "item": "https://dubinspaths.com/parafoil-guidance.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Parafoil terminal guidance</h1>
+  <p class="lede">Three-dimensional gliding paths that dissipate excess altitude and guide a civilian recovery parafoil to a landing site facing into the wind.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> Dubins paths are extended with altitude and wind to guide a descending parafoil.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider an autonomous ram-air parafoil carrying a scientific or weather-sonde recovery payload in a constant horizontal wind \((w_x, w_y)\) toward a landing site at the origin \((0, 0, h = 0)\), with the \(+x\) axis pointing into the wind so that the desired touchdown heading is \(\psi_f = 0\) (Rademacher, Lu, Strahan, and Cerimele, 2009). In quasi-equilibrium gliding flight with straight-line lift-to-drag ratio \(L/D\) (\(\tan|\gamma_G| = D/L\)), straight-line glide airspeed \(V_G\), and pseudo-bank angle \(\sigma \in (0, \sigma_{\max}]\), turning steepens the glide-path angle \(\gamma(\sigma)\) and increases the airspeed \(V(\sigma)\), with turning radius \(r(\sigma)\) and gravitational acceleration \(g\):</p>
+  <p>$$ \begin{gathered} \tan|\gamma(\sigma)| = \frac{\tan|\gamma_G|}{\cos\sigma}, \\ V(\sigma) = V_G \sqrt{\frac{\cos\gamma(\sigma)}{\cos\gamma_G \cos\sigma}}, \\ r(\sigma) = \frac{V(\sigma)^2 \cos\gamma(\sigma)}{g\tan\sigma}. \end{gathered} $$</p>
+  <p>Changing the independent variable from time to altitude lost \(\tau = h_0 - h \in [0, h_0]\) and shifting into a wind-fixed coordinate frame \((x_w, y_w)\) that coincides with the landing site at touchdown converts the 3D free-final-time landing problem into a 2D fixed-final-altitude-drop boundary-value problem. Unlike <a href="free-heading.html#quick-rule">planar forced landing</a> (which omits altitude and wind), parafoil terminal guidance must dissipate all excess altitude to reach \(h = 0\) with the prescribed into-wind heading.</p>
+
+  <h2>2. Method</h2>
+  <p>At maximum bank \(\sigma_{\max}\), let \(\tau_{\min}\) denote the altitude lost along the minimum-altitude Dubins path among \(\{\mathrm{RSR}, \mathrm{LSL}, \mathrm{RSL}, \mathrm{LSR}, \mathrm{LRL}, \mathrm{RLR}\}\) in the wind-fixed frame. The altitude margin is \(\Delta h = h_0 - \tau_{\min}\), and the normalized altitude margin is \(\eta = \Delta h / (2\pi r_{\min}\tan|\gamma(\sigma_{\max})|)\). If \(\Delta h < 0\), the maximum-bank path cannot reach the landing site with the required heading.</p>
+  <figure class="method-fig"><img src="img/method/parafoil-guidance.svg" alt="Top view of a wind-fixed Modified Dubins path shifted by wind drift into a curved ground track terminating at the landing site facing into the wind." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>Shifting the release point into a wind-fixed frame reduces the 3D glide in wind to a 2D Modified Dubins path whose bank angle is adjusted so that altitude reaches zero at the landing site.</figcaption></figure>
+  <p>For \(0 \le \eta \le 1\), Rademacher et al. compute a <strong>Modified Dubins Path</strong> (Sec. III.F) by reducing the bank angle \(\sigma \in (0, \sigma_{\max}]\) (which increases the turning radius \(r(\sigma)\)) until the total altitude loss equals \(h_0\),</p>
+  <p>$$ \tau(\sigma) = r(\sigma)\tan|\gamma(\sigma)|\,\Phi_{\mathrm{turn}} + p\,\tan|\gamma_G| = h_0, $$</p>
+  <p>where \(\Phi_{\mathrm{turn}}\) is the total turning angle (in radians), \(p\) is the horizontal length of the straight segment, and the six Dubins words are searched in the preferred order of Rademacher et al. (minimum-altitude word first, then \(\mathrm{RSR}, \mathrm{LSL}, \mathrm{RSL}, \mathrm{LSR}, \mathrm{LRL}, \mathrm{RLR}\)). In Rademacher et al. (Sec. IV), a hybrid guidance law pairs Modified Dubins Paths (\(0 \le \eta \le 1\)) with minimum-control-energy trajectories (\(1 < \eta \le 5\)) and an energy-management holding circle (\(\eta > 5\)). On this page, only the Modified Dubins Path planner is used under constant horizontal wind and air density: when \(\eta \ge 1\) and no single three-segment path matches \(h_0\), full \(360^\circ\) holding turns are prepended before solving for \(\sigma\), and if the ordered scan finds no root, \(\tau(\sigma) = h_0\) and the landing condition are solved across all words and holding-turn counts as a one-dimensional problem in \(\sigma\) (including cases with \(\Delta h < 0\) in which a smaller bank angle still reaches the landing site).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>release</strong> point (blue) or its heading handle to change the initial position and heading of the parafoil. The solid orange curve is the ground track in wind, the dashed gray curve is the corresponding Modified Dubins path in the wind-fixed frame, and the lower plot shows altitude against flight time as it descends to \(h = 0\) at touchdown.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div style="min-width:0;">
+        <canvas id="canvas" style="touch-action:none;"></canvas>
+        <canvas id="profile" style="width:100%;height:110px;display:block;margin-top:8px" aria-label="Altitude versus flight time"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label><span>Release altitude \(h_0\)</span> <span class="val" id="alt-val"></span></label>
+          <input type="range" id="alt" min="120" max="650" step="10" value="240">
+        </div>
+        <div class="control">
+          <label><span>Wind speed \(V_W\)</span> <span class="val" id="wind-val"></span></label>
+          <input type="range" id="wind" min="0" max="8" step="0.5" value="3.5">
+        </div>
+        <div class="control">
+          <label><span>Glide ratio \(L/D\)</span> <span class="val" id="glide-val"></span></label>
+          <input type="range" id="glide" min="2.0" max="4.5" step="0.1" value="3.0">
+        </div>
+        <div class="control">
+          <label><span>Max bank angle \(\sigma_{\max}\)</span> <span class="val" id="sigma-max-val"></span></label>
+          <input type="range" id="sigma-max" min="20" max="60" step="5" value="45">
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-wind-frame" checked> <span>Show wind-fixed Dubins path</span></label>
+        </div>
+        <div class="readout">
+          <div class="len">path type: <span class="word" id="word-out">&ndash;</span></div>
+          <div>chosen bank / radius: <span id="bank-out">&ndash;</span></div>
+          <div>altitude margin \(\Delta h\): <span id="margin-out">&ndash;</span></div>
+          <div>normalized margin \(\eta\): <span id="eta-out">&ndash;</span></div>
+          <div>flight time: <span id="time-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Parameters</h3>
+  <div style="position:relative;overflow-x:auto;max-width:100%;">
+  <table class="words">
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+    <tr><td>Equilibrium turn glide law</td><td>\(\tan|\gamma| = \tan|\gamma_G|/\cos\sigma\),<br>\(r = V^2\cos\gamma/(g\tan\sigma)\)</td><td>Rademacher et al., Sects. II.B.1 and III.F</td></tr>
+    <tr><td>Preferred word search order</td><td>min-altitude word, then \(\mathrm{RSR}\), \(\mathrm{LSL}\), \(\mathrm{RSL}\), \(\mathrm{LSR}\), \(\mathrm{LRL}\), \(\mathrm{RLR}\)</td><td>Rademacher et al., Sec. III.F</td></tr>
+    <tr><td>Straight glide speed \(V_G\), \(L/D\)</td><td>\(12\,\mathrm{m/s}\), \(3.0\) by default</td><td>representative civilian recovery parafoil</td></tr>
+    <tr><td>Release pose, altitude, wind</td><td>\((-200, 130)\,\mathrm{m}\), \(h_0 = 240\,\mathrm{m}\), \(3.5\,\mathrm{m/s}\)</td><td>chosen for this page</td></tr>
+  </table>
+  </div>
+
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">B. J. Rademacher, P. Lu, A. L. Strahan, and C. J. Cerimele, &ldquo;In-Flight Trajectory Planning and Guidance for Autonomous Parafoils,&rdquo; <em>Journal of Guidance, Control, and Dynamics</em>, vol. 32, no. 6, pp. 1697&ndash;1712, Nov.&ndash;Dec. 2009. <a href="https://doi.org/10.2514/1.44862" target="_blank" rel="noopener">doi:10.2514/1.44862</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/parafoil-guidance.js?v=20261228a"></script>
+<script src="js/parafoil-guidance-app.js?v=20261229v"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

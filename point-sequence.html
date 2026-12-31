@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Path through a sequence of points | Dubins Paths Explorer</title>
+<meta name="description" content="Upper and lower bounds on the shortest Dubins path through an ordered sequence of points with free headings, with an interactive visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/point-sequence.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Path through a sequence of points | Dubins Paths Explorer">
+<meta property="og:description" content="Upper and lower bounds on the shortest Dubins path through an ordered sequence of points with free headings, with an interactive visualization.">
+<meta property="og:url" content="https://dubinspaths.com/point-sequence.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/point-sequence.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path through four points with a heading interval at each point, and the relaxed legs of the lower bound.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Path through a sequence of points | Dubins Paths Explorer">
+<meta name="twitter:description" content="Upper and lower bounds on the shortest Dubins path through an ordered sequence of points with free headings, with an interactive visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/point-sequence.png">
+<meta name="twitter:image:alt" content="A path through four points with a heading interval at each point, and the relaxed legs of the lower bound.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/point-sequence.html#webpage", "name": "Path through a sequence of points", "description": "Upper and lower bounds on the shortest Dubins path through an ordered sequence of points with free headings, with an interactive visualization.", "url": "https://dubinspaths.com/point-sequence.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/point-sequence.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Path through a sequence of points", "item": "https://dubinspaths.com/point-sequence.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Path through a sequence of points</h1>
+  <p class="lede">Bounds on the shortest path of bounded curvature that visits a given sequence of points in order, when the heading at each point is not prescribed.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> A Dubins car visits points in a given order, and the headings are chosen.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a Dubins car, i.e., a vehicle that moves forward with unit speed and turns with a radius of at least \(\rho\),</p>
+  <p>$$ \frac{dx}{ds} = \cos\theta, \quad \frac{dy}{ds} = \sin\theta, \quad \frac{d\theta}{ds} = u, \quad |u| \le \frac{1}{\rho} $$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, and \(u\) is the curvature. The vehicle must visit the points \(p_1, \ldots, p_n\) in the given order. Let \(\theta_i\) denote the heading at \(p_i\), and let \(D_i(\theta_i, \theta_{i+1})\) denote the Dubins path length from \(p_i\) to \(p_{i+1}\) with these headings. The shortest path through the sequence has length</p>
+  <p>$$ L^* = \min_{\theta_1, \ldots, \theta_n} \sum_{i=1}^{n-1} D_i(\theta_i, \theta_{i+1}). $$</p>
+  <p>That is, the headings are the only unknowns, and each heading is shared by the two legs that meet at its point.</p>
+
+  <h2>2. Method</h2>
+  <p>Any choice of headings gives a feasible path, and thus an upper bound on \(L^*\). Lower bounds follow from two relaxations due to Manyam et al. (2017). The heading circle is divided into \(m\) equal intervals \(I_1,\ldots,I_m\).</p>
+  <p><strong>Two-point relaxation</strong> (Algorithm 1). At each point, the arrival and departure headings must lie in the same interval, but they need not be equal. Each leg then becomes a <a href="dubins-interval.html">Dubins interval problem</a>,</p>
+  <p>$$ c_i(I_a, I_b) = \min_{\alpha \in I_a,\ \beta \in I_b} D_i(\alpha, \beta), $$</p>
+  <p>which is solved by comparing the candidate paths of Theorem 1 of the paper. The best sequence of intervals is found by dynamic programming.</p>
+  <p><strong>Three-point relaxation</strong> (Algorithm 2). Only every other point \(p_1, p_3, \ldots\) is relaxed, and the heading is continuous at the points in between. Each pair of legs has the cost</p>
+  <p>$$ c_i(I_a, I_b) = \min_{\psi}\Big[\min_{\alpha\in I_a} D_i(\alpha,\psi) + \min_{\beta\in I_b} D_{i+1}(\psi,\beta)\Big]. $$</p>
+  <p>If the number of points is even, the last leg has a free heading at its end. The paper solves the three-point problem approximately by discretizing \(\psi\). Here 180 values are sampled, the headings at which a leg length can jump (where a turning circle at the middle point passes through a neighboring point, or becomes tangent to or meets the critical distance from a turning circle there) are added, and the candidates that can affect the result are refined by golden-section search. The three-point values are therefore numerical minima rather than certified ones.</p>
+  <p>Since every feasible path satisfies the relaxed constraints, both lengths are at most \(L^*\), up to the accuracy of these minimizations. Both increase toward the upper bound as \(m\) grows in typical examples.</p>
+  <p><strong>Upper bound.</strong> As in the paper, dynamic programming selects the best of 128 uniformly spaced headings at each point (64 while dragging). The headings of this solution and of the two relaxed solutions are then improved one point at a time by golden-section searches, a step added here. The result is a feasible path that may be only locally optimal.</p>
+  <figure class="method-fig"><img src="img/method/point-sequence.svg" alt="A path through four points with a heading interval at each point, and the relaxed legs of the lower bound." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>The two-point relaxation. The solid path gives an upper bound. In the relaxed problem (dashed), the arrival and departure headings at a point must lie in the same interval but need not be equal. Four wide intervals are used here for visibility.</figcaption></figure>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the numbered points to move them. The path that gives the upper bound is orange, and the short blue lines mark its headings. The dashed gray legs solve the relaxed problem, so their headings may not match at a point. The dashed legs shown are those of the three-point relaxation. While a point is dragged, at most eight intervals and coarser sampling are used.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Minimum turning radius \(\rho\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" min="0.3" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label for="intervals">Number of heading intervals \(m\)</label>
+          <select id="intervals">
+            <option value="4">4</option>
+            <option value="8">8</option>
+            <option value="16" selected>16</option>
+            <option value="32">32</option>
+          </select>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-lower" checked> Show the relaxed path</label>
+        </div>
+        <div class="readout">
+          <div class="len">upper bound: <span id="upper-out">&ndash;</span></div>
+          <div class="len">lower bound (three-point): <span id="lower-out">&ndash;</span></div>
+          <div>lower bound (two-point): <span id="two-out">&ndash;</span></div>
+          <div>gap: <span id="gap-out">&ndash;</span></div>
+          <div>intervals used: <span id="used-out">&ndash;</span></div>
+          <div style="margin-top:6px;">path words: <span class="word" id="words-out">&ndash;</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="add-btn">Add point</button>
+          <button class="btn secondary" id="remove-btn">Remove last point</button>
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">The canvas spans \(\pm 6\) length units. The gap is the difference between the upper bound and the three-point lower bound, divided by the upper bound.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the paper listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. G. Manyam, S. Rathinam, D. Casbeer, and E. Garcia, &ldquo;Tightly bounding the shortest Dubins paths through a sequence of points,&rdquo; <em>Journal of Intelligent &amp; Robotic Systems</em>, vol. 88, no. 2&ndash;4, pp. 495&ndash;511, 2017. <a href="https://doi.org/10.1007/s10846-016-0459-4">doi:10.1007/s10846-016-0459-4</a></div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/free-heading.js?v=20261226q"></script>
+<script src="js/dubins-interval.js?v=20261225q"></script>
+<script src="js/path-to-circle.js?v=20261225q"></script>
+<script src="js/point-sequence.js?v=20261228a"></script>
+<script src="js/point-sequence-app.js?v=20261228a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

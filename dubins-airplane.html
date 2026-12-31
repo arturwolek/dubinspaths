@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins airplane (3D) | Dubins Paths Explorer</title>
+<meta name="description" content="Minimum-length 3D Dubins airplane paths with a bounded turn radius and flight path angle, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-airplane.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins airplane (3D) | Dubins Paths Explorer">
+<meta property="og:description" content="Minimum-length 3D Dubins airplane paths with a bounded turn radius and flight path angle, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-airplane.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-airplane.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A climbing path with one full helical turn at the start, followed by a path to the goal.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins airplane (3D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Minimum-length 3D Dubins airplane paths with a bounded turn radius and flight path angle, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-airplane.png">
+<meta name="twitter:image:alt" content="A climbing path with one full helical turn at the start, followed by a path to the goal.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-airplane.html#webpage", "name": "Dubins airplane", "description": "Minimum-length 3D Dubins airplane paths with a bounded turn radius and flight path angle, with an interactive visualization and references.", "url": "https://dubinspaths.com/dubins-airplane.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-airplane.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins airplane", "item": "https://dubinspaths.com/dubins-airplane.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins airplane</h1>
+  <p class="lede">Paths between two positions and headings in three dimensions for a fixed-wing aircraft with a minimum turn radius and a maximum flight path angle.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins car with altitude added and a limit on the flight path angle.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle with position \((x, y, z)\) and heading \(\psi\) that moves along its path with flight path angle \(\gamma\):</p>
+  <p>$$\begin{gathered} dx/d\sigma = \cos\psi, \quad dy/d\sigma = \sin\psi, \\ dz/d\sigma = \tan\gamma, \quad d\psi/d\sigma = u \end{gathered}$$</p>
+  <p>$$|u| \le 1/R_{\min}, \quad |\gamma| \le \gamma_{\max}$$</p>
+  <p>where \(\sigma\) is the horizontal distance traveled, \(u\) is the horizontal path curvature, \(R_{\min}\) is the minimum turn radius in the horizontal plane, and \(\gamma_{\max}\) is the maximum flight path angle. At constant airspeed, a minimum-length path is also a minimum-time path. The paths on this page have a constant flight path angle, and so a path with horizontal length \(H\) and altitude change \(\Delta z\) has length \((H^2 + \Delta z^2)^{1/2}\).</p>
+
+  <h2>2. Method</h2>
+  <p>Let \(L\) be the length of the shortest planar Dubins path with radius \(R_{\min}\), and let \(H^* = |\Delta z| / \tan\gamma_{\max}\) be the horizontal length needed to change altitude at the maximum flight path angle. Three cases are considered (Owen, Beard, and McLain), organized here as in OwenStateSpace of the Open Motion Planning Library:</p>
+  <ul>
+    <li><strong>Low altitude</strong> (\(H^* \le L\)): the planar path is flown with \(\gamma = \operatorname{atan}(\Delta z / L)\).</li>
+    <li><strong>High altitude</strong> (\(H^* \gt L + 2\pi R_{\min}\)): \(k\) full turns (a helix) are added, and the turn radius is increased until the horizontal length equals \(H^*\).</li>
+    <li><strong>Medium altitude</strong> (otherwise): an intermediate arc is added so that the horizontal length equals \(H^*\).</li>
+  </ul>
+  <p>The candidate list also includes other planar words and both placements (start or end) of the helix or arc. Among paths of equal length, the helix or arc is placed at the start for a climb and at the end for a descent. Every path of this model is at least as long as \(\max\{(L^2 + \Delta z^2)^{1/2},\ |\Delta z| / \sin\gamma_{\max}\}\), and this lower bound is listed with each candidate. The shortest candidate does not always attain this bound.</p>
+  <figure class="method-fig"><img src="img/method/dubins-airplane.svg" alt="A climbing path with one full helical turn at the start, followed by a path to the goal." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>An example of the high altitude case. One full turn is added at the start, and the turn radius is increased so that the climb ends at the goal altitude.</figcaption></figure>
+  <p>For low-altitude navigation over steep terrain, Lim et al. (2024) constrain the vehicle to stay between lower and upper offset collision surfaces \(D^-\) and \(D^+\) defined by minimum and maximum shortest 3D Euclidean distance to the terrain elevation map. Because a fixed-wing vehicle has a minimum turn radius and bounded climb rate, reaching an arbitrary collision-free pose can still place it in an inevitable collision state (ICS). To verify safety over an infinite horizon, Lim et al. use horizontal periodic loiter circles (typically of radius \(R_{\min}\)) as terminal sets: if an entire \(360^\circ\) circular orbit stays between \(D^-\) and \(D^+\), every state on that circle is non-ICS, and any collision-free 3D Dubins airplane path terminating in a safe loiter circle avoids ICS. They precompute horizontal disk-offset surfaces \(H_R^-\) and \(H_R^+\) to identify valid 2D loiter centers where \(H_R^+ &gt; H_R^-\), automatically place the goal loiter at the midpoint altitude \((H_R^+ + H_R^-)/2\) as the union of clockwise and counterclockwise circular paths (making goal selection yaw-agnostic), and plan collision-free 3D Dubins airplane paths between start and goal circular sets with RRT*.</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the view to rotate it, and scroll to zoom. The lower plots show altitude and pitch angle against horizontal distance. The dashed line in the 3D view is the ground track. Checking <strong>Steep terrain with safe loiter circles (Lim et al., 2024)</strong> displays an analytical 3D mountain surface and compares a terrain-clearing 3D Dubins airplane path against the unconstrained baseline. For interactive speed, the terrain mode here uses a vertical height band above the terrain, tangent loiter circles at the chosen start and goal poses, and a Dijkstra search over a layered roadmap instead.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Turn radius \(1\) and flight path angle limit \(15^\circ\).</li>
+      <li>Start heading \(0^\circ\); goal \((4, 2, 5)\), heading \(90^\circ\).</li>
+    </ul>
+    <div><strong>Source:</strong> All values were chosen for this site (lengths are in arbitrary units).</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <div>
+        <canvas id="canvas" style="aspect-ratio: 5 / 4;"></canvas>
+        <canvas id="profile" style="width:100%; aspect-ratio: 20 / 11;"></canvas>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn secondary" id="view-3d">3D</button>
+          <button class="btn secondary" id="view-top">Top</button>
+          <button class="btn secondary" id="view-side">Side</button>
+        </div>
+        <div class="control">
+          <label for="solution">Candidate solution</label>
+          <select id="solution" style="width:100%; font-family:inherit;"></select>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="show-all"> Show all candidates</span></label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="terrain-loiter-mode"> Steep terrain with safe loiter circles (Lim et al., 2024)</span></label>
+        </div>
+        <div id="terrain-controls" hidden>
+          <div class="control">
+            <label for="terrain-preset">Terrain preset</label>
+            <select id="terrain-preset" style="width:100%; font-family:inherit;">
+              <option value="canyon">Canyon pass</option>
+              <option value="peak">Mountain peak</option>
+              <option value="ridge" selected>Valley ridge</option>
+            </select>
+          </div>
+          <div class="control">
+            <label><span>Minimum clearance \(h_{\min}\)</span> <span class="val" id="hmin-val"></span></label>
+            <input type="range" id="hmin" data-key="hmin" data-unit="" min="0.1" max="2.0" step="0.05" value="0.5">
+          </div>
+          <div class="control">
+            <label><span>Maximum altitude AGL \(h_{\max}\)</span> <span class="val" id="hmax-val"></span></label>
+            <input type="range" id="hmax" data-key="hmax" data-unit="" min="1.2" max="6.0" step="0.1" value="3.0">
+          </div>
+        </div>
+        <div class="readout" id="readout" style="white-space:pre-line;"></div>
+        <div class="hint" id="message"></div>
+        <div class="control">
+          <label><span>Goal \(x\)</span> <span class="val" id="x-val"></span></label>
+          <input type="range" id="x" data-key="x" data-unit="" min="-8" max="8" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label><span>Goal \(y\)</span> <span class="val" id="y-val"></span></label>
+          <input type="range" id="y" data-key="y" data-unit="" min="-8" max="8" step="0.1" value="2">
+        </div>
+        <div class="control">
+          <label><span>Goal altitude</span> <span class="val" id="z-val"></span></label>
+          <input type="range" id="z" data-key="z" data-unit="" min="-12" max="12" step="0.1" value="5">
+        </div>
+        <div class="control">
+          <label><span>Start heading</span> <span class="val" id="th0-val"></span></label>
+          <input type="range" id="th0" data-key="th0" data-unit=" deg" min="-180" max="180" step="5" value="0">
+        </div>
+        <div class="control">
+          <label><span>Goal heading</span> <span class="val" id="th1-val"></span></label>
+          <input type="range" id="th1" data-key="th1" data-unit=" deg" min="-180" max="180" step="5" value="90">
+        </div>
+        <div class="control">
+          <label><span>Minimum turn radius</span> <span class="val" id="r-val"></span></label>
+          <input type="range" id="r" data-key="r" data-unit="" min="0.3" max="3" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label><span>Maximum flight path angle</span> <span class="val" id="gmax-val"></span></label>
+          <input type="range" id="gmax" data-key="gmax" data-unit=" deg" min="3" max="45" step="1" value="15">
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset</button>
+        </div>
+        <p class="hint">The start position is fixed at the origin of the coordinate frame. Lengths and positions share one arbitrary length unit, and the three axes have equal scale.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Adapted unofficially from <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/OwenStateSpace.cpp">OMPL OwenStateSpace</a> (BSD 3-Clause). Terrain-aware navigation code by Lim et al. is at <a href="https://github.com/ethz-asl/terrain-navigation">ethz-asl/terrain-navigation</a> (BSD 3-Clause); the browser terrain mode is a clean-room implementation from the paper.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">J. Lim, F. Achermann, R. Girod, N. Lawrance, and R. Siegwart, &ldquo;Safe low-altitude navigation in steep terrain with fixed-wing aerial vehicles,&rdquo; <em>IEEE Robotics and Automation Letters</em>, vol. 9, no. 5, pp. 4599&ndash;4606, May 2024. <a href="https://doi.org/10.1109/lra.2024.3368800">doi:10.1109/lra.2024.3368800</a> (<a href="https://arxiv.org/abs/2401.04831">arXiv:2401.04831</a>)</div>
+    <div class="meta">Code by the authors: <a href="https://github.com/ethz-asl/terrain-navigation">ethz-asl/terrain-navigation</a> (C++/ROS, BSD 3-Clause)</div></li>
+    <li><div class="cite">M. Owen, R. W. Beard, and T. W. McLain, &ldquo;Implementing Dubins airplane paths on fixed-wing UAVs,&rdquo; in <em>Handbook of Unmanned Aerial Vehicles</em>, Springer, Dordrecht, 2015, pp. 1677&ndash;1701. <a href="https://doi.org/10.1007/978-90-481-9707-1_120">doi:10.1007/978-90-481-9707-1_120</a> (<a href="https://scholarsarchive.byu.edu/facpub/1900/">free copy, BYU ScholarsArchive</a>)</div>
+    <div class="meta">Code: <a href="https://github.com/ompl/ompl/blob/main/src/ompl/base/spaces/src/OwenStateSpace.cpp">OMPL OwenStateSpace</a> (C++, BSD 3-Clause)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/dubins-airplane.js?v=20261226z"></script>
+<script src="js/dubins-airplane-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

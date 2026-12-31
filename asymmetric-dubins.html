@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asymmetric turning radii | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest paths for a forward vehicle whose minimum turning radius differs between left and right turns, with an interactive visualization and references.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/asymmetric-dubins.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Asymmetric turning radii | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest paths for a forward vehicle whose minimum turning radius differs between left and right turns, with an interactive visualization and references.">
+<meta property="og:url" content="https://dubinspaths.com/asymmetric-dubins.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/asymmetric-dubins.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A right turn, a straight segment, and a left turn, where the right turning circle is larger than the left turning circle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Asymmetric turning radii | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest paths for a forward vehicle whose minimum turning radius differs between left and right turns, with an interactive visualization and references.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/asymmetric-dubins.png">
+<meta name="twitter:image:alt" content="A right turn, a straight segment, and a left turn, where the right turning circle is larger than the left turning circle">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/asymmetric-dubins.html#webpage", "name": "Asymmetric turning radii", "description": "Shortest paths for a forward vehicle whose minimum turning radius differs between left and right turns, with an interactive visualization and references.", "url": "https://dubinspaths.com/asymmetric-dubins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/asymmetric-dubins.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Asymmetric turning radii", "item": "https://dubinspaths.com/asymmetric-dubins.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Asymmetric turning radii</h1>
+  <p class="lede">Shortest paths for a forward-moving vehicle whose minimum turning radius to the left differs from its minimum turning radius to the right.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem with different minimum turn radii to the left and to the right.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle that moves forward at unit speed in the plane,</p>
+  <p>$$\begin{gathered} dx/ds = \cos\theta, \quad dy/ds = \sin\theta, \\ d\theta/ds = u, \quad -1/r_R \le u \le 1/r_L \end{gathered}$$</p>
+  <p>where \(s\) is the arc length, \((x, y)\) is the position, \(\theta\) is the heading, \(u\) is the signed curvature, and \(r_L\) and \(r_R\) are the minimum turning radii for left and right turns. The objective is the shortest path between two poses. Such an asymmetry can arise from a biased steering linkage or from a damaged control surface on a small uncrewed aircraft. The classical Dubins car is the case \(r_L = r_R\).</p>
+  <p>Under a stronger steering or actuator failure, turning in one direction can become impossible. Choi studied the unidirectional Dubins car in which the curvature keeps a single sign, either bounded strictly away from zero as \(1/r_{\max} \le u \le 1/r_{\min}\) (left turns only, no straight flight) or \(-1/r_{\min} \le u \le -1/r_{\max}\) (right turns only), with \(0 &lt; r_{\min} &lt; r_{\max}\). Taking the limit \(r_{\max} \to \infty\) recovers one-sided turning with straight segments allowed, \(0 \le u \le 1/r_L\) or \(-1/r_R \le u \le 0\).</p>
+
+  <h2>2. Method</h2>
+  <p>Bakolas and Tsiotras showed that a shortest path belongs to the same six families as in the Dubins problem (LSL, RSR, LSR, RSL, RLR, and LRL), where each L arc has radius \(r_L\) and each R arc has radius \(r_R\). The synthesis (i.e., which family is shortest for a given goal) differs from the symmetric case.</p>
+  <figure class="method-fig"><img src="img/method/asymmetric-dubins.svg" alt="A right turn, a straight segment, and a left turn, where the right turning circle is larger than the left turning circle" width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>In this example of an RSL path, the straight segment is tangent to two turning circles of different radii.</figcaption></figure>
+  <p>Here, each family is solved in closed form. A signed radius is assigned to each segment (positive for L and negative for R). For CSC paths, the straight segment is tangent to the two turning circles. For CCC paths, the middle circle is tangent to the two outer circles, and both of its possible positions are evaluated before the shortest feasible candidate is selected. The regions of optimality derived in the paper are not used.</p>
+  <p>An optional one-sided mode implements the planar unidirectional Dubins solver of Choi. For strictly unidirectional turning (\(1/r_{\max} \le u \le 1/r_{\min}\) for left turns, or its reflection for right turns), Pontryagin&rsquo;s minimum principle shows that every optimal path is either a single circular arc of radius \(r_{\min}\) or \(r_{\max}\), or a concatenation of alternating arcs of radius \(r_{\max}\) (interior angular sweep \(\Delta\phi \in [0, \pi]\)) and radius \(r_{\min}\) (interior angular sweep \(2\pi - \Delta\phi\)) whose switching points all lie on one switching line \(L\), with the initial and final arcs truncated at the start and goal headings. Each of the four initial-and-final radius combinations \((r_0, r_T) \in \{r_{\min}, r_{\max}\}^2\) is solved in constant time using the reference angle \(\Delta\phi_R \in (0, \pi)\) satisfying \(\tan(\Delta\phi_R/2) - \Delta\phi_R/2 = \pi r_{\min}/(r_{\max} - r_{\min})\).</p>
+  <p>In the straight-flight limit \(r_{\max} \to \infty\) (straight segments allowed, opposite turn forbidden, corresponding to the one-sided boundary case noted by Bakolas and Tsiotras), each wide arc becomes a straight segment, and the complete optimal set reduces to \(\{\text{LSL}, \text{SLS}\}\) for left-only turning (\(0 \le u \le 1/r_L\)) and \(\{\text{RSR}, \text{SRS}\}\) for right-only turning (\(-1/r_R \le u \le 0\)). The \(\text{SLS}\) or \(\text{SRS}\) candidate can be shorter than \(\text{LSL}\) or \(\text{RSR}\) when the heading change exceeds \(\pi\) and both straight legs are positive, specifically when the straight-leg detour \(s_1 + s_2 - d\) is less than one full turn circumference \(2\pi r\), where \(s_1, s_2\) are the two straight legs and \(d\) is the straight segment of \(\text{LSL}\) or \(\text{RSR}\).</p>
+
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the <strong>start</strong> and <strong>goal</strong> markers to move them, and drag the small handle at each marker to change its heading. The selected path is orange, and the dashed gray path is the symmetric Dubins path that uses the active minimum turning radius for both turn directions. Selecting <strong>One-sided turning (Choi, 2014)</strong> disables the forbidden turn direction, computes the time-optimal unidirectional path, and draws Choi&rsquo;s switching line \(L\) and switching points in teal when straight flight is disallowed.</p>
+  <p class="hint">All CSC and CCC candidates are computed from circle tangency conditions, and the shortest one is selected. The canvas spans \(\pm 6\) length units.</p>
+
+  <div class="hint params" style="border-left:3px solid #c9c4b8;padding-left:12px;margin:12px 0">
+    <strong>Parameters of the default example</strong> (sliders and menus may change them)
+    <ul style="margin:4px 0">
+      <li>Unit speed, left turn radius \(r_L = 1\), and right turn radius \(r_R = 2\).</li>
+    </ul>
+    <div><strong>Source:</strong> Chosen for this site.</div>
+  </div>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label><span>Left turning radius \(r_L\)</span> <span class="val" id="radius-val"></span></label>
+          <input type="range" id="radius" data-key="r" min="0.3" max="3" step="0.01" value="1">
+        </div>
+        <div class="control">
+          <label><span>Right turning radius \(r_R\)</span> <span class="val" id="radius-r-val"></span></label>
+          <input type="range" id="radius-r" data-key="rR" min="0.3" max="3" step="0.01" value="2">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-dubins" checked> Show symmetric Dubins path</label>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-all"> Show all candidates</label>
+        </div>
+        <div class="control">
+          <label><span><input type="checkbox" id="one-sided-mode"> One-sided turning (Choi, 2014)</span></label>
+        </div>
+        <div id="one-sided-controls" hidden>
+          <div class="control">
+            <label for="one-sided-dir">Allowed turn direction</label>
+            <select id="one-sided-dir">
+              <option value="left" selected>Left turns only</option>
+              <option value="right">Right turns only</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="one-sided-bound">Curvature lower bound</label>
+            <select id="one-sided-bound">
+              <option value="straight">Straight segments allowed</option>
+              <option value="strict" selected>Strictly unidirectional</option>
+            </select>
+          </div>
+          <div class="control" id="max-ratio-wrap">
+            <label><span>Radius ratio \(r_{\max} / r_{\min}\)</span> <span class="val" id="max-ratio-val"></span></label>
+            <input type="range" id="max-ratio" data-key="rRatio" min="1.25" max="8" step="0.05" value="4">
+          </div>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+          <div style="margin-top:6px;"><span id="dubins-lbl-l">Dubins with \(r_L\)</span><span id="dubins-lbl-r" hidden>Dubins with \(r_R\)</span>: <span id="dubins-out">&ndash;</span></div>
+          <div id="ratio-row" style="margin-top:6px;" hidden>Length ratio vs Dubins: <span id="ratio-out">&ndash;</span></div>
+        </div>
+        <div class="control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Reference code</h2>
+  <p>Implemented based on the references listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">E. Bakolas and P. Tsiotras, &ldquo;Optimal synthesis of the asymmetric sinistral/dextral Markov&ndash;Dubins problem,&rdquo; <em>Journal of Optimization Theory and Applications</em>, vol. 150, no. 2, pp. 233&ndash;250, 2011. <a href="https://doi.org/10.1007/s10957-011-9841-3">doi:10.1007/s10957-011-9841-3</a></div></li>
+    <li><div class="cite">H. Choi, &ldquo;Time-Optimal Paths for a Dubins Car and Dubins Airplane with a Unidirectional Turning Constraint,&rdquo; Ph.D. dissertation, Department of Aerospace Engineering, University of Michigan, 2014.</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-core.js?v=20261226v"></script>
+<script src="js/planar-viz.js?v=202612301200"></script>
+<script src="js/asymmetric-dubins.js?v=20261226z"></script>
+<script src="js/asymmetric-dubins-app.js?v=20261226z"></script>
+<script src="js/reachable-sets.js?v=20261225a"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>

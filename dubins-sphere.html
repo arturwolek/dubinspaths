@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubins on a sphere (3D) | Dubins Paths Explorer</title>
+<meta name="description" content="Shortest Dubins paths with bounded geodesic curvature on a sphere, including free-heading and spherical clothoid modes, with interactive 3D visualization.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261226v">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<link rel="canonical" href="https://dubinspaths.com/dubins-sphere.html">
+<meta property="og:site_name" content="Dubins Paths Explorer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dubins on a sphere (3D) | Dubins Paths Explorer">
+<meta property="og:description" content="Shortest Dubins paths with bounded geodesic curvature on a sphere, including free-heading and spherical clothoid modes, with interactive 3D visualization.">
+<meta property="og:url" content="https://dubinspaths.com/dubins-sphere.html">
+<meta property="og:image" content="https://dubinspaths.com/img/og/dubins-sphere.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path on a sphere with a right turn, a great circle arc, and a left turn.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dubins on a sphere (3D) | Dubins Paths Explorer">
+<meta name="twitter:description" content="Shortest Dubins paths with bounded geodesic curvature on a sphere, including free-heading and spherical clothoid modes, with interactive 3D visualization.">
+<meta name="twitter:image" content="https://dubinspaths.com/img/og/dubins-sphere.png">
+<meta name="twitter:image:alt" content="A path on a sphere with a right turn, a great circle arc, and a left turn.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://dubinspaths.com/dubins-sphere.html#webpage", "name": "Dubins paths on a sphere", "description": "Shortest Dubins paths with bounded geodesic curvature on a sphere, including free-heading and spherical clothoid modes, with interactive 3D visualization.", "url": "https://dubinspaths.com/dubins-sphere.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Dubins Paths Explorer", "url": "https://dubinspaths.com/"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://dubinspaths.com/img/og/dubins-sphere.png", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://dubinspaths.com/"}, {"@type": "ListItem", "position": 2, "name": "All planners", "item": "https://dubinspaths.com/mindmap.html"}, {"@type": "ListItem", "position": 3, "name": "Dubins paths on a sphere", "item": "https://dubinspaths.com/dubins-sphere.html"}]}]}</script>
+<!-- /seo -->
+</head>
+<body>
+
+<header class="site">
+  <div class="site-nav">
+    <a class="brand" href="index.html"><span class="mark">&#9679;</span> Dubins Paths Explorer</a>
+    <nav>
+      <a class="home" href="index.html">&#8962; Home</a>
+      <div class="menu"><button type="button">More &#9662;</button><div class="drop">
+        <a href="mindmap.html">All planners</a>
+        <a href="submit.html">Submit a planner or comment</a>
+        <a href="about.html">About this site</a>
+      </div></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dubins paths on a sphere</h1>
+  <p class="lede">Shortest paths for a vehicle on a sphere with a bounded geodesic curvature.</p>
+<p class="dubins-link"><strong>Connection to Dubins paths:</strong> This is the Dubins problem on a sphere, with a bound on geodesic curvature.</p>
+</div>
+
+<main>
+
+  <h2>1. The model</h2>
+  <p>Consider a vehicle that moves at unit speed on the unit sphere. Let \(X\) be its position, \(T\) its unit tangent, and \(N = X \times T\). With arc length \(s\) as the independent variable, the equations of motion are (<a href="https://doi.org/10.1007/s10957-023-02206-3">Darbha et al.</a>; <a href="https://arxiv.org/abs/2203.16426">preprint</a> used for this page)</p>
+  <p>$$\begin{gathered} dX/ds = T, \quad dT/ds = -X + u_g N, \\ dN/ds = -u_g T, \quad |u_g| \le U_{\max} \end{gathered}$$</p>
+  <p>where \(u_g\) is the geodesic curvature, which is the control input. The problem is to find the shortest path between two configurations \(R = [X\ T\ N]\), or, when the final heading is free, from an initial configuration to a prescribed final position \(X_f\).</p>
+
+  <h2>2. Path types</h2>
+  <p>A maximum turn (\(|u_g| = U_{\max}\)) traces a small circle of radius \(r = 1/\sqrt{1 + U_{\max}^2}\) (denoted C, with L and R viewed from outside), while \(u_g = 0\) gives a great circle arc (G). For fixed final heading, the sufficient candidate set (including subpaths) depends on \(r\):</p>
+  <ul>
+    <li>\(r \le 1/2\): CGC and CCC (Darbha et al.)</li>
+    <li>\(1/2 \lt r \le 1/\sqrt{2}\): CGC, CCC, and CCCC (Kumar et al.)</li>
+    <li>\(1/\sqrt{2} \lt r \le \sqrt{3}/2\): CGC, CCC, CCCC, CCCCC, and \(\mathrm{CC}_\pi\mathrm{C}\) (Kumar et al.)</li>
+  </ul>
+  <p>In CCCC and CCCCC paths, middle arcs share an equal angle greater than \(\pi\); Kumar et al. found no case where CCCCC is shortest and left \(r \gt \sqrt{3}/2\) open (the slider stops at 0.86). For free final heading, Kumar, Darbha, Manyam, Tran, and Casbeer (2023) established the CG and CC candidate set for \(r \le 1/2\), and Kumar, Darbha, Manyam, and Casbeer (2024) generalized the result to \(r \le \sqrt{3}/2\): there are seven candidate optimal path types (LG, RG, LR, RL, L, R, and G), with the great-circle arc angle in \([0, \pi]\) for CG paths (the second CG branch is no shorter for any \(r \in (0, 1)\)) and the second turn angle strictly greater than \(\pi\) for non-degenerate CC paths.</p>
+  <figure class="method-fig"><img src="img/method/dubins-sphere.svg" alt="A path on a sphere with a right turn, a great circle arc, and a left turn." width="640" height="360" loading="lazy" style="max-width:100%;height:auto"><figcaption>A path of type CGC on the sphere with turn radius 0.4. The turns are arcs of small circles, and the middle segment is an arc of a great circle.</figcaption></figure>
+  <p>Each segment rotates the body frame about \((\pm\sqrt{1 - r^2}, 0, r)\) (turn) or \((0, 0, 1)\) (great circle). Here, CGC and CCC angles are obtained in closed form from the rotation-matrix product, while CCCC and CCCCC solve one scalar trigonometric equation numerically for the middle angle. For free final heading, \(\phi_1\) and \(\phi_2\) follow in closed form from \(R_{S_1}(\phi_1) R_{S_2}(\phi_2) e_1 = R_0^T X_f\) (with \(R_{S_i}\) the segment rotation, \(R_0\) the initial frame, and \(e_1 = [1, 0, 0]^T\)), keeping the \(\phi_2 \in [0, \pi]\) CG branch and the \(\phi_2 \gt \pi\) (or \(\phi_2 = 0\)) CC branch.</p>
+  <p>As a smooth-curvature comparison, the optional spherical clothoid mode replaces piecewise-constant geodesic curvature with linear geodesic curvature \(\kappa_g(s) = \kappa_0 + \alpha s\) in the same frame equations, \(dX/ds = T\), \(dT/ds = -X + \kappa_g(s) N\), and \(dN/ds = -\kappa_g(s) T\). For \(\kappa_0 = 0\), this yields the fourth-order equation \(X'''' + (\alpha^2 s^2 + 1) X'' + 3\alpha^2 s X' = 0\), which Ionu&#x021b; (2022) expresses in closed form with confluent hypergeometric functions \({}_1F_1\) and stereographic projection.</p>
+  <h2>3. Interactive visualization</h2>
+  <p>Drag the sphere to rotate the view. The sliders set the turn radius, the start heading, and the goal configuration. The start position is at zero latitude and longitude, and headings are measured counterclockwise from east. Select Free final heading to compute paths to a prescribed goal position with a free final heading for \(r \le \sqrt{3}/2\) (slider up to 0.86). When this option is selected, the goal heading slider is disabled and the goal marker points along the arrival heading of the selected path. Select Spherical clothoid to integrate a unit-sphere curve with linear geodesic curvature \(\kappa_g(s) = \kappa_0 + \alpha s\) from the start frame, with sliders for \(\kappa_0\), sharpness \(\alpha\), and arc length \(L\); when Compare with Dubins path is checked and \(r_{\mathrm{eff}} = 1/\sqrt{1 + \max |\kappa_g|^2} \le \sqrt{3}/2\), the shortest fixed-heading Dubins path between the same start and end frames at radius \(r_{\mathrm{eff}}\) is drawn in orange. The selected candidate (by default, the shortest) is drawn thick with open circles at the switching points, and parts on the far side of the sphere are faint. Select Animate to move a vehicle along the active curve.</p>
+
+  <div class="viz-wrap">
+    <div class="viz-layout">
+      <canvas id="canvas"></canvas>
+      <div class="controls">
+        <div class="control" id="radius-control">
+          <label><span>Turn radius \(r\)</span> <span class="val" id="radius-val">0.40</span></label>
+          <input type="range" id="radius" min="0.05" max="0.86" step="0.01" value="0.4">
+        </div>
+        <div class="control">
+          <label>Start heading <span class="val" id="start-head-val">0 deg</span></label>
+          <input type="range" id="start-head" min="-180" max="180" step="1" value="0">
+        </div>
+        <div class="control" id="goal-lat-control">
+          <label>Goal latitude <span class="val" id="goal-lat-val">30 deg</span></label>
+          <input type="range" id="goal-lat" min="-90" max="90" step="1" value="30">
+        </div>
+        <div class="control" id="goal-lon-control">
+          <label>Goal longitude <span class="val" id="goal-lon-val">70 deg</span></label>
+          <input type="range" id="goal-lon" min="-180" max="180" step="1" value="70">
+        </div>
+        <div class="control" id="goal-head-control">
+          <label>Goal heading <span class="val" id="goal-head-val">120 deg</span></label>
+          <input type="range" id="goal-head" min="-180" max="180" step="1" value="120">
+        </div>
+        <div id="clothoid-controls" hidden>
+          <div class="control">
+            <label><span>Initial curvature \(\kappa_0\)</span> <span class="val" id="clothoid-k0-val">0.00</span></label>
+            <input type="range" id="clothoid-k0" min="-3" max="3" step="0.05" value="0">
+          </div>
+          <div class="control">
+            <label><span>Sharpness \(\alpha\)</span> <span class="val" id="clothoid-alpha-val">1.00</span></label>
+            <input type="range" id="clothoid-alpha" min="-3" max="3" step="0.05" value="1">
+          </div>
+          <div class="control">
+            <label><span>Arc length \(L\)</span> <span class="val" id="clothoid-len-val">5.0</span></label>
+            <input type="range" id="clothoid-len" min="0.2" max="10" step="0.1" value="5">
+          </div>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="free-heading"> <span>Free final heading (Kumar et al., 2023, 2024)</span></label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="spherical-clothoid"> <span>Spherical clothoid (Ionu&#x021b;, 2022)</span></label>
+        </div>
+        <div class="control">
+          <label style="justify-content:flex-start;gap:6px;"><input type="checkbox" id="show-all" checked> <span id="show-all-label">Show all candidates</span></label>
+        </div>
+        <div class="readout">
+          <div>path word: <span class="word" id="word-out">&ndash;</span></div>
+          <div class="len">path length: <span id="len-out">&ndash;</span></div>
+          <div id="head-row" hidden>arrival heading: <span id="head-out">&ndash;</span></div>
+          <div id="seg-out" style="margin-top:6px;color:var(--ink-faint);"></div>
+        </div>
+        <div class="control" id="cand-control">
+          <label>Candidate paths (select one)</label>
+          <div id="cand-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="play-btn">Animate</button>
+          <button class="btn secondary" id="ex-cccc">CCCC example (\(r = 0.55\))</button>
+          <button class="btn secondary" id="ex-pi">Middle arc near \(\pi\) (\(r = 0.75\))</button>
+          <button class="btn secondary" id="reset-btn">Reset configuration</button>
+        </div>
+        <p class="hint">Lengths are in units of the sphere radius. The radius \(r\) is the radius of the small circle in three dimensions.</p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <h2>4. Reference code</h2>
+  <p>Authors&rsquo; code: <a href="https://github.com/DeepakPrakashKumar/Motion-planning-on-sphere">Motion-planning-on-sphere</a>. Implemented based on the papers listed below.</p>
+
+  <section id="references">
+  <h2>5. References</h2>
+  <ul class="refs">
+    <li><div class="cite">S. Darbha, A. Pavan, R. Kumbakonam, S. Rathinam, D. W. Casbeer, and S. G. Manyam, &ldquo;Optimal geodesic curvature constrained Dubins&rsquo; paths on a sphere,&rdquo; <em>Journal of Optimization Theory and Applications</em>, vol. 197, no. 3, pp. 966&ndash;992, 2023. <a href="https://doi.org/10.1007/s10957-023-02206-3">doi:10.1007/s10957-023-02206-3</a> (<a href="https://arxiv.org/abs/2203.16426">preprint</a>)</div></li>
+    <li><div class="cite">A. Ionu&#x021b;, &ldquo;On the spherical clothoid,&rdquo; <em>arXiv preprint</em>, 2022. <a href="https://arxiv.org/abs/2203.07963" target="_blank" rel="noopener">arXiv:2203.07963</a></div></li>
+    <li><div class="cite">D. P. Kumar, S. Darbha, S. G. Manyam, and D. W. Casbeer, &ldquo;A new approach to motion planning in 3-D for a Dubins vehicle: Special case on a sphere,&rdquo; <em>IEEE Transactions on Robotics</em>, vol. 42, pp. 2068&ndash;2086, 2026. <a href="https://doi.org/10.1109/tro.2026.3688102" target="_blank" rel="noopener">doi:10.1109/tro.2026.3688102</a> (<a href="https://arxiv.org/abs/2504.01215" target="_blank" rel="noopener">arXiv:2504.01215</a>)</div>
+    <div class="meta">Authors&rsquo; code (fixed final heading): <a href="https://github.com/DeepakPrakashKumar/Motion-planning-on-sphere" target="_blank" rel="noopener">DeepakPrakashKumar/Motion-planning-on-sphere</a></div></li>
+    <li><div class="cite">D. P. Kumar, S. Darbha, S. G. Manyam, D. Tran, and D. W. Casbeer, &ldquo;Optimal geodesic curvature constrained Dubins&rsquo; path on sphere with free terminal orientation,&rdquo; <em>2023 Ninth Indian Control Conference (ICC)</em>, 2023, pp. 377&ndash;382. <a href="https://doi.org/10.1109/ICC61519.2023.10441900" target="_blank" rel="noopener">doi:10.1109/ICC61519.2023.10441900</a> (<a href="https://arxiv.org/abs/2409.10363" target="_blank" rel="noopener">arXiv:2409.10363</a>)</div>
+    <div class="meta">Free final heading option.</div></li>
+    <li><div class="cite">D. P. Kumar, S. Darbha, S. G. Manyam, and D. Casbeer, &ldquo;Generalization of optimal geodesic curvature constrained Dubins&rsquo; path on sphere with free terminal orientation,&rdquo; <em>IEEE Control Systems Letters</em>, vol. 8, pp. 2991&ndash;2996, 2024. <a href="https://doi.org/10.1109/LCSYS.2024.3520026" target="_blank" rel="noopener">doi:10.1109/LCSYS.2024.3520026</a> (<a href="https://arxiv.org/abs/2409.09954" target="_blank" rel="noopener">arXiv:2409.09954</a>)</div></li>
+  </ul>
+  </section>
+  <p class="hint unofficial">The planner on this page is an unofficial reimplementation and may have errors. The visualization is representative and qualitative: because of the computational limits of a website implementation, it may not exactly reproduce the reported algorithms. Is this your planner? <a href="submit.html">Send a correction or make a comment</a>. See <a href="about.html">About this website</a>.</p>
+</main>
+
+<footer class="site">
+  Dubins Paths Explorer &middot; <a href="index.html">home</a> &middot; <a href="mindmap.html">extensions map</a> &middot; <a href="about.html">About this website</a>
+</footer>
+
+<script defer src="js/embed.js?v=20261226x"></script>
+<script src="js/dubins-sphere.js?v=20261226w"></script>
+<script src="js/dubins-sphere-app.js?v=202612301200"></script>
+<script src="js/math.js?v=20261226v"></script>
+<script defer src="js/search.js?v=20261227r1"></script>
+</body>
+</html>
