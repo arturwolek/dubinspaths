@@ -2,13 +2,13 @@
 // A page that is not listed appears under "Other".
 (function () {
   const G = {
-    'Basic car models': 'dubins-2d reeds-shepp hyperbolic-dubins',
+    'Basic car models': 'dubins-2d reeds-shepp',
     'Turning and speed': 'alysoid-paths asymmetric-dubins weighted-dubins multiradius multispeed variable-speed decaying-speed solar-aircraft',
     'Wind, currents, and disturbances': 'dubins-wind robust-dubins heterogeneous-media skid-to-turn',
     'Smooth paths': 'clothoid path-smoothing sharpness-continuous elastica minimax-curvature',
     'Turning, climb, and curvature limits': 'chitsaz dubins-airplane airplane-wind vana-owen dubins-3d-curvature curvature-3d pitch-yaw-dubins csc-3d torus-3d-paths seventh-order-3d',
     'Gliding and landing': 'glider-energy soaring-paths gliding-dubins parafoil-guidance parafoil-circle-homing',
-    'Sphere': 'dubins-sphere sphere-reeds-shepp so3-time-optimal',
+    'Curved surfaces': 'dubins-sphere hyperbolic-dubins sphere-reeds-shepp so3-time-optimal',
     'Heading and terminal constraints': 'free-heading dubins-interval range-fov',
     'Lines, circles, and arcs': 'path-to-line path-to-circle arc-to-arc moving-circle polygon-exit convex-dubins-hull',
     'Waypoints and length': 'three-point point-sequence prescribed-length',
